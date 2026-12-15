@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+@source '../../../../packages/ui/src';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Nexora-Designsystem: neutrale Graustufen mit Indigo/Violett-Akzent. */
+:root {
+  --background: oklch(0.985 0.002 270);
+  --foreground: oklch(0.2 0.02 270);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --muted: oklch(0.955 0.006 270);
+  --muted-foreground: oklch(0.5 0.02 270);
+  --border: oklch(0.91 0.008 270);
+  --input: oklch(0.88 0.01 270);
+  --primary: oklch(0.55 0.21 280);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.02 280);
+  --secondary-foreground: oklch(0.3 0.08 280);
+  --destructive: oklch(0.58 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.6 0.19 280);
+  --sidebar: oklch(0.975 0.004 270);
+}
+
+.dark {
+  --background: oklch(0.16 0.012 275);
+  --foreground: oklch(0.95 0.005 270);
+  --card: oklch(0.2 0.014 275);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.22 0.015 275);
+  --muted: oklch(0.25 0.015 275);
+  --muted-foreground: oklch(0.68 0.02 270);
+  --border: oklch(0.29 0.015 275);
+  --input: oklch(0.33 0.015 275);
+  --primary: oklch(0.65 0.19 282);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.28 0.04 280);
+  --secondary-foreground: oklch(0.92 0.02 280);
+  --destructive: oklch(0.62 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.65 0.19 282);
+  --sidebar: oklch(0.18 0.013 275);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+}
+
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Discord-ähnliche Vorschau (eigene, neutrale Gestaltung) */
+.discord-preview {
+  --dp-bg: #313338;
+  --dp-text: #dbdee1;
+  --dp-muted: #949ba4;
+  --dp-embed: #2b2d31;
+  background: var(--dp-bg);
+  color: var(--dp-text);
+}
+.discord-preview a {
+  color: #00a8fc;
+}

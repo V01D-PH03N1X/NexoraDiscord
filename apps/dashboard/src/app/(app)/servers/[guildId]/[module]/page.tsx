@@ -1,0 +1,65 @@
+'use client';
+import { EmptyState } from '@nexora/ui';
+import { FileQuestion } from 'lucide-react';
+import Link from 'next/link';
+import { use, type ComponentType } from 'react';
+import { AutomodPage } from '@/components/modules/automod';
+import { AutorolesPage } from '@/components/modules/autoroles';
+import { EmbedsPage, FeedsPage, RemindersPage, ScheduledPage } from '@/components/modules/automation';
+import { CustomCommandsPage, TriggersPage } from '@/components/modules/commands';
+import { FunPage, StarboardPage, StickyPage, SuggestionsPage, TempChannelsPage } from '@/components/modules/community';
+import { AuditPage, BrandingPage, CommandsPage, LiveEventsPage, PremiumPage } from '@/components/modules/extras';
+import { GeneralSettings } from '@/components/modules/general';
+import { LevelsPage } from '@/components/modules/levels';
+import { LoggingPage } from '@/components/modules/logging';
+import { CasesPage, ModerationSettings } from '@/components/modules/moderation';
+import { ReactionRolesPage } from '@/components/modules/reaction-roles';
+import { WelcomePage } from '@/components/modules/welcome';
+
+/** Zuordnung Navigationspfad → Seite (siehe components/layout/nav.ts). */
+const PAGES: Record<string, ComponentType> = {
+  settings: GeneralSettings,
+  commands: CommandsPage,
+  branding: BrandingPage,
+  moderation: ModerationSettings,
+  cases: CasesPage,
+  automod: AutomodPage,
+  'reaction-roles': ReactionRolesPage,
+  autoroles: AutorolesPage,
+  welcome: WelcomePage,
+  levels: LevelsPage,
+  suggestions: SuggestionsPage,
+  starboard: StarboardPage,
+  sticky: StickyPage,
+  'temp-channels': TempChannelsPage,
+  fun: FunPage,
+  'custom-commands': CustomCommandsPage,
+  triggers: TriggersPage,
+  scheduled: ScheduledPage,
+  reminders: RemindersPage,
+  embeds: EmbedsPage,
+  logging: LoggingPage,
+  feeds: FeedsPage,
+  premium: PremiumPage,
+  audit: AuditPage,
+  notifications: LiveEventsPage,
+};
+
+export default function ModulePage({ params }: { params: Promise<{ guildId: string; module: string }> }) {
+  const { guildId, module } = use(params);
+  const Page = PAGES[module];
+  if (!Page) {
+    return (
+      <EmptyState
+        icon={<FileQuestion />}
+        title="Seite nicht gefunden"
+        action={
+          <Link href={`/servers/${guildId}`} className="text-sm text-primary hover:underline">
+            Zur Übersicht
+          </Link>
+        }
+      />
+    );
+  }
+  return <Page />;
+}

@@ -1,0 +1,64 @@
+# Nexora
+
+Modulare Discord-Bot-Plattform mit Web-Dashboard: Moderation, Automod, Reaction Roles, Logging, Welcome, Custom Commands mit TagScript, Trigger, Levels, Suggestions, Starboard, Sticky Messages, Temp Channels, Feeds, geplante Nachrichten, Erinnerungen, Embed-Builder und Premium-Pakete.
+
+- Architektur: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Roadmap / offene Punkte: [TODO.md](TODO.md)
+- Produktivbetrieb: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), Backup & Monitoring: [docs/OPERATIONS.md](docs/OPERATIONS.md)
+
+## Voraussetzungen
+
+- Node.js ≥ 22 (getestet mit 24/26), pnpm 11 (`corepack enable`)
+- Docker (für PostgreSQL 17 und Redis 8 lokal oder den kompletten Stack)
+- Eine Discord-Anwendung mit Bot (https://discord.com/developers/applications)
+  - Bot → Privileged Gateway Intents: **Server Members** und **Message Content** aktivieren
+  - OAuth2 → Redirects: `http://localhost:4000/auth/callback` (lokal) bzw. `https://<domain>/api/auth/callback`
+
+## Lokale Entwicklung
+
+```bash
+pnpm install
+cp .env.example .env            # Werte eintragen, für lokal:
+#   DATABASE_URL=postgresql://nexora:nexora@localhost:5432/nexora
+#   REDIS_URL=redis://localhost:6379
+#   PUBLIC_DASHBOARD_URL=http://localhost:3000
+#   PUBLIC_API_URL=http://localhost:4000
+#   COOKIE_SECURE=false  NODE_ENV=development
+pnpm infra:up                   # PostgreSQL + Redis in Docker
+pnpm db:generate
+pnpm db:deploy                  # Migrationen anwenden
+pnpm commands:deploy            # Slash-Commands registrieren (mit DEV_GUILD_ID sofort)
+
+# je ein Terminal:
+pnpm dev:api
+pnpm dev:bot
+pnpm dev:worker
+pnpm dev:dashboard              # http://localhost:3000
+```
+
+Das Dashboard ruft die API same-origin unter `/api/*` auf; Next.js leitet lokal an `http://localhost:4000` weiter (`API_INTERNAL_URL`). Die Live-Verbindung (WebSocket) wird von Next-Rewrites nicht weitergereicht – lokal funktioniert alles, Live-Updates erscheinen dann nach dem nächsten Neuladen. Mit dem Docker-Stack (Caddy) funktioniert auch der WebSocket.
+
+Die Umgebungsvariablen werden beim Start jedes Dienstes validiert; fehlende Werte werden mit Klartext-Meldung gemeldet.
+
+### Bekannte Stolpersteine unter Windows
+
+- Bricht `pnpm install` mit `readStream must be readable` im Prisma-Preinstall ab: `pnpm install --ignore-scripts`, danach `pnpm db:generate`.
+- Liegt das Projekt in einem sehr tief verschachtelten Ordner, kann Node `esbuild.exe` bzw. die Prisma-Schema-Engine nicht starten (`spawn … ENOENT`, Windows-Pfadlänge). Abhilfe: Projekt in einen kurzen Pfad (z. B. `C:\dev\nexora`) legen oder `ESBUILD_BINARY_PATH` / `PRISMA_SCHEMA_ENGINE_BINARY` auf eine Kopie der Binärdatei setzen.
+
+## Tests
+
+```bash
+pnpm typecheck      # alle Pakete
+pnpm test           # Vitest: Unit- und API-Integrationstests
+pnpm test:e2e       # Playwright gegen das gebaute Dashboard (vorher: pnpm --filter @nexora/dashboard build)
+                    # ohne gebündeltes Chromium: PW_CHANNEL=msedge pnpm test:e2e
+```
+
+## Produktion
+
+```bash
+cp .env.example .env    # ausfüllen
+docker compose up -d --build
+```
+
+Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

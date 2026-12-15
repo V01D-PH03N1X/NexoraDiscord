@@ -1,0 +1,66 @@
+'use client';
+import { useQueryClient } from '@tanstack/react-query';
+import { LogOut, Moon, Shield, Sun, User } from 'lucide-react';
+import Link from 'next/link';
+import { useTheme } from 'next-themes';
+import { useEffect, useRef, useState } from 'react';
+import { useMe } from '@/hooks/use-me';
+import { api } from '@/lib/api';
+
+export function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+      className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+      aria-label="Farbschema wechseln"
+    >
+      {mounted && resolvedTheme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
+  );
+}
+
+export function UserMenu() {
+  const { data: me } = useMe();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const qc = useQueryClient();
+  useEffect(() => {
+    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+  if (!me) return null;
+  const logout = async () => {
+    await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
+    qc.clear();
+    location.href = '/';
+  };
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-muted" aria-haspopup="menu" aria-expanded={open}>
+        <img src={me.avatarUrl} alt="" className="size-7 rounded-full" />
+        <span className="hidden text-sm font-medium sm:inline">{me.globalName ?? me.username}</span>
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full z-40 mt-1 w-56 rounded-lg border border-border bg-popover p-1 shadow-xl">
+          <p className="px-2 py-1.5 text-xs text-muted-foreground">@{me.username}</p>
+          <Link href="/account" role="menuitem" className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted" onClick={() => setOpen(false)}>
+            <User className="size-4" /> Konto & Abrechnung
+          </Link>
+          {me.isPlatformAdmin && (
+            <Link href="/admin" role="menuitem" className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted" onClick={() => setOpen(false)}>
+              <Shield className="size-4" /> Administration
+            </Link>
+          )}
+          <button type="button" role="menuitem" onClick={logout} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-destructive hover:bg-muted">
+            <LogOut className="size-4" /> Abmelden
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

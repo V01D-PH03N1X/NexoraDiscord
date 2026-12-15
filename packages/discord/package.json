@@ -1,0 +1,13 @@
+{
+  "name": "@nexora/discord",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "dependencies": {
+    "@discordjs/rest": "^2.6.3",
+    "@nexora/shared": "workspace:*",
+    "discord-api-types": "^0.38.63"
+  }
+}

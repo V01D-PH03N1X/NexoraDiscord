@@ -1,0 +1,38 @@
+{
+  "name": "nexora",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Nexora – modulare Discord-Bot-Plattform mit Web-Dashboard",
+  "packageManager": "pnpm@11.13.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/** run build && pnpm -r --filter ./apps/** run build",
+    "dev:api": "pnpm --filter @nexora/api dev",
+    "dev:bot": "pnpm --filter @nexora/bot dev",
+    "dev:worker": "pnpm --filter @nexora/worker dev",
+    "dev:dashboard": "pnpm --filter @nexora/dashboard dev",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "db:generate": "pnpm --filter @nexora/database generate",
+    "db:migrate": "pnpm --filter @nexora/database migrate:dev",
+    "db:deploy": "pnpm --filter @nexora/database migrate:deploy",
+    "commands:deploy": "pnpm --filter @nexora/bot commands:deploy",
+    "test:e2e": "pnpm --filter @nexora/dashboard test:e2e",
+    "infra:up": "docker compose -f docker-compose.dev.yml up -d"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
+}

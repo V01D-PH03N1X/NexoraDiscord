@@ -1,0 +1,83 @@
+import { CHANNELS, botCommandResultKey, type BotCommandMessage, type BotCommandResult, type MessageTemplate } from '@nexora/shared';
+import type { Guild } from 'discord.js';
+import type { Redis } from 'ioredis';
+import type { BotContext } from '../lib/context.js';
+import { buildMessage } from '../lib/send.js';
+import { buildTagContext } from '../lib/tag-context.js';
+import { publishReactionRole } from './reaction-roles.js';
+import { repostSticky } from './sticky.js';
+import { decideSuggestion } from './suggestions.js';
+
+/**
+ * Empfängt Befehle aus der API über Redis. Nur der Shard, der die Guild im Cache hat, antwortet –
+ * so funktioniert die Brücke auch mit mehreren Shards/Prozessen.
+ */
+export function startBridge(ctx: BotContext, sub: Redis): void {
+  void sub.subscribe(CHANNELS.botCommand, CHANNELS.configInvalidate);
+  sub.on('message', (channel, raw) => {
+    if (channel === CHANNELS.configInvalidate) {
+      const { guildId, scope } = JSON.parse(raw) as { guildId: string; scope: string };
+      if (scope === 'global') void ctx.settings.loadGlobal();
+      ctx.settings.invalidate(guildId);
+      return;
+    }
+    if (channel !== CHANNELS.botCommand) return;
+    const cmd = JSON.parse(raw) as BotCommandMessage;
+    const guild = ctx.client.guilds.cache.get(cmd.guildId);
+    if (!guild) return; // anderer Shard zuständig
+    void handle(ctx, cmd, guild).then(async (result) => {
+      const key = botCommandResultKey(cmd.requestId);
+      await ctx.redis.multi().rpush(key, JSON.stringify(result)).expire(key, 60).exec();
+    });
+  });
+}
+
+async function handle(ctx: BotContext, cmd: BotCommandMessage, guild: Guild): Promise<BotCommandResult> {
+  try {
+    switch (cmd.type) {
+      case 'reactionRole.publish':
+        return { requestId: cmd.requestId, ok: true, data: await publishReactionRole(ctx, guild, cmd.reactionRoleId) };
+      case 'reactionRole.delete': {
+        const ch = guild.channels.cache.get(cmd.channelId);
+        if (ch?.isTextBased()) await ch.messages.delete(cmd.messageId).catch(() => undefined);
+        return { requestId: cmd.requestId, ok: true };
+      }
+      case 'sticky.refresh':
+        await repostSticky(ctx, guild, cmd.stickyId);
+        return { requestId: cmd.requestId, ok: true };
+      case 'commands.sync':
+        ctx.settings.invalidate(guild.id);
+        return { requestId: cmd.requestId, ok: true };
+      case 'suggestion.decide': {
+        const s = await decideSuggestion(ctx, guild, cmd.suggestionId, cmd.status, cmd.reason, cmd.moderatorId);
+        return { requestId: cmd.requestId, ok: true, data: { status: s.status } };
+      }
+      case 'embed.send': {
+        const ch = guild.channels.cache.get(cmd.channelId);
+        if (!ch?.isTextBased()) throw new Error('Kanal nicht gefunden');
+        const rt = await ctx.settings.get(guild.id);
+        const msg = buildMessage(cmd.message as MessageTemplate, buildTagContext({ guild, user: ctx.client.user!, channel: ch }), { ent: rt.entitlements, defaultColor: rt.settings.configs.general.embedColor, allowUserPings: false });
+        if (!msg) throw new Error('Nachricht ist leer');
+        const sent = await ch.send(msg);
+        return { requestId: cmd.requestId, ok: true, data: { messageId: sent.id, url: sent.url } };
+      }
+      case 'branding.apply': {
+        const b = await ctx.prisma.botBranding.findUnique({ where: { guildId: guild.id } });
+        if (!b) throw new Error('Kein Branding gespeichert');
+        // Discord: PATCH /guilds/{id}/members/@me unterstützt nick, avatar, banner und bio.
+        await ctx.client.rest.patch(`/guilds/${guild.id}/members/@me`, { body: { nick: b.nickname, avatar: b.avatar, banner: b.banner, bio: b.bio } });
+        await ctx.prisma.botBranding.update({ where: { guildId: guild.id }, data: { appliedAt: new Date() } });
+        return { requestId: cmd.requestId, ok: true };
+      }
+      case 'message.send': {
+        const ch = guild.channels.cache.get(cmd.channelId);
+        if (!ch?.isTextBased()) throw new Error('Kanal nicht gefunden');
+        await ch.send(cmd.payload as never);
+        return { requestId: cmd.requestId, ok: true };
+      }
+    }
+  } catch (err) {
+    ctx.logger.warn({ err, cmd: cmd.type, guildId: cmd.guildId }, 'Bot-Befehl fehlgeschlagen');
+    return { requestId: cmd.requestId, ok: false, error: err instanceof Error ? err.message : 'Unbekannter Fehler' };
+  }
+}

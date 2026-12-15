@@ -1,0 +1,32 @@
+{
+  "name": "@nexora/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "build": "tsup",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@discordjs/rest": "^2.6.3",
+    "@nexora/config": "workspace:*",
+    "@nexora/database": "workspace:*",
+    "@nexora/discord": "workspace:*",
+    "@nexora/shared": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bullmq": "^6.7.14",
+    "cron-parser": "^5.10.7",
+    "discord-api-types": "^0.38.63",
+    "ioredis": "^5.8.0",
+    "pg": "^8.16.0",
+    "pino": "^10.4.0",
+    "rss-parser": "^3.13.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0"
+  }
+}

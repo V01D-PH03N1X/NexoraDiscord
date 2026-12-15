@@ -1,0 +1,68 @@
+import type { GuildChannelDTO, GuildRoleDTO } from '@nexora/shared';
+import type { FastifyInstance } from 'fastify';
+import { ApiError } from './errors.js';
+
+async function cached<T>(app: FastifyInstance, key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+  const hit = await app.deps.redis.get(key);
+  if (hit) return JSON.parse(hit) as T;
+  const value = await load();
+  await app.deps.redis.set(key, JSON.stringify(value), 'EX', ttl);
+  return value;
+}
+
+export function getGuildChannels(app: FastifyInstance, guildId: string): Promise<GuildChannelDTO[]> {
+  return cached(app, `nexora:dc:channels:${guildId}`, 60, async () => {
+    const channels = await app.deps.discord.getChannels(guildId);
+    return channels
+      .map((c) => ({
+        id: c.id,
+        name: 'name' in c && c.name ? c.name : c.id,
+        type: c.type,
+        parentId: 'parent_id' in c ? (c.parent_id ?? null) : null,
+        position: 'position' in c ? c.position : 0,
+      }))
+      .sort((a, b) => a.position - b.position);
+  });
+}
+
+export function getGuildRoles(app: FastifyInstance, guildId: string): Promise<GuildRoleDTO[]> {
+  return cached(app, `nexora:dc:roles:${guildId}`, 60, async () => {
+    const [roles, me] = await Promise.all([
+      app.deps.discord.getRoles(guildId),
+      app.deps.discord.getMember(guildId, app.deps.env.DISCORD_CLIENT_ID),
+    ]);
+    const byId = new Map(roles.map((r) => [r.id, r]));
+    const botTop = Math.max(0, ...me.roles.map((id) => byId.get(id)?.position ?? 0));
+    return roles
+      .filter((r) => r.id !== guildId)
+      .map((r) => ({ id: r.id, name: r.name, color: r.color, position: r.position, managed: r.managed, assignable: !r.managed && r.position < botTop }))
+      .sort((a, b) => b.position - a.position);
+  });
+}
+
+export function getGuildEmojis(app: FastifyInstance, guildId: string) {
+  return cached(app, `nexora:dc:emojis:${guildId}`, 300, async () =>
+    (await app.deps.discord.getEmojis(guildId)).map((e) => ({ id: e.id ?? '', name: e.name ?? '', animated: Boolean(e.animated) })),
+  );
+}
+
+/** Prüft, ob die angegebenen Rollen vom Bot vergeben werden können. */
+export async function assertAssignableRoles(app: FastifyInstance, guildId: string, roleIds: string[]): Promise<void> {
+  if (roleIds.length === 0) return;
+  const roles = await getGuildRoles(app, guildId);
+  const map = new Map(roles.map((r) => [r.id, r]));
+  for (const id of roleIds) {
+    const r = map.get(id);
+    if (!r) throw new ApiError(400, 'INVALID_ROLE', `Rolle ${id} existiert nicht`);
+    if (!r.assignable) throw new ApiError(400, 'ROLE_NOT_ASSIGNABLE', `Die Rolle „${r.name}“ liegt über der Bot-Rolle oder wird verwaltet`);
+  }
+}
+
+/** Prüft, ob Kanäle zum Server gehören. */
+export async function assertGuildChannels(app: FastifyInstance, guildId: string, channelIds: (string | null | undefined)[]): Promise<void> {
+  const ids = channelIds.filter((c): c is string => Boolean(c));
+  if (ids.length === 0) return;
+  const channels = await getGuildChannels(app, guildId);
+  const known = new Set(channels.map((c) => c.id));
+  for (const id of ids) if (!known.has(id)) throw new ApiError(400, 'INVALID_CHANNEL', `Kanal ${id} gehört nicht zu diesem Server`);
+}

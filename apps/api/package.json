@@ -1,0 +1,38 @@
+{
+  "name": "@nexora/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "build": "tsup",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@discordjs/rest": "^2.6.3",
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/websocket": "^11.3.8",
+    "@nexora/config": "workspace:*",
+    "@nexora/database": "workspace:*",
+    "@nexora/discord": "workspace:*",
+    "@nexora/shared": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "cron-parser": "^5.10.7",
+    "discord-api-types": "^0.38.63",
+    "fastify": "^5.12.9",
+    "ioredis": "^5.8.0",
+    "pg": "^8.16.0",
+    "pino": "^10.4.0",
+    "stripe": "^23.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/ioredis-mock": "^8.2.9",
+    "ioredis-mock": "^8.13.0",
+    "tsup": "^8.5.0"
+  }
+}

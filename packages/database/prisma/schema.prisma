@@ -1,0 +1,557 @@
+// Nexora – Datenbankschema
+// Discord-IDs (Snowflakes) werden als String gespeichert.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Benutzer & Abrechnung ─────────────────────────────
+
+model User {
+  id               String    @id
+  username         String
+  globalName       String?
+  avatar           String?
+  /// AES-256-GCM verschlüsselt (siehe apps/api/src/lib/crypto.ts)
+  accessTokenEnc   String?
+  refreshTokenEnc  String?
+  tokenExpiresAt   DateTime?
+  stripeCustomerId String?   @unique
+  /// Plattformweit gesperrt (Missbrauch)
+  blocked          Boolean   @default(false)
+  blockedReason    String?
+  createdAt        DateTime  @default(now())
+  lastLoginAt      DateTime  @default(now())
+
+  subscriptions Subscription[]
+  invoices      Invoice[]
+}
+
+enum PlanTier {
+  FREE
+  PREMIUM
+  PREMIUM_PLUS
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  userId               String
+  tier                 PlanTier
+  status               SubscriptionStatus @default(ACTIVE)
+  /// "stripe" oder "manual"
+  provider             String
+  interval             String?
+  stripeSubscriptionId String?            @unique
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+  grantedById          String?
+  note                 String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guilds GuildPremium[]
+
+  @@index([userId])
+}
+
+/// Verknüpft ein Abonnement (oder eine manuelle Vergabe) mit einem Server.
+model GuildPremium {
+  guildId        String        @id
+  tier           PlanTier
+  subscriptionId String?
+  grantedById    String?
+  expiresAt      DateTime?
+  note           String?
+  createdAt      DateTime      @default(now())
+
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  guild        Guild         @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+}
+
+model EntitlementOverride {
+  guildId     String
+  feature     String
+  limit       Int
+  note        String?
+  createdById String
+  createdAt   DateTime @default(now())
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@id([guildId, feature])
+}
+
+model Invoice {
+  id              String   @id @default(cuid())
+  userId          String
+  stripeInvoiceId String   @unique
+  amountCents     Int
+  currency        String
+  status          String
+  hostedUrl       String?
+  pdfUrl          String?
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// ───────────────────────────── Server & Konfiguration ─────────────────────────────
+
+model Guild {
+  id          String    @id
+  name        String
+  icon        String?
+  ownerId     String
+  memberCount Int       @default(0)
+  botPresent  Boolean   @default(true)
+  joinedAt    DateTime  @default(now())
+  leftAt      DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  modules       GuildModule[]
+  premium       GuildPremium?
+  overrides     EntitlementOverride[]
+  branding      BotBranding?
+  dailyStats    GuildDailyStats[]
+}
+
+/// Modulstatus und JSON-Konfiguration (validiert durch Zod-Schemas in @nexora/shared).
+model GuildModule {
+  guildId   String
+  module    String
+  enabled   Boolean
+  config    Json     @default("{}")
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@id([guildId, module])
+}
+
+/// Atomare Zähler pro Server (Case-Nummern, Vorschlagsnummern).
+model GuildCounter {
+  guildId String
+  key     String
+  value   Int    @default(0)
+
+  @@id([guildId, key])
+}
+
+model BotBranding {
+  guildId   String   @id
+  nickname  String?
+  bio       String?
+  /// Data-URL (PNG/JPEG/GIF), max. ~10 MB laut Discord; wir begrenzen auf 2 MB
+  avatar    String?
+  banner    String?
+  appliedAt DateTime?
+  updatedAt DateTime @updatedAt
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+}
+
+model CommandPermission {
+  guildId           String
+  command           String
+  enabled           Boolean  @default(true)
+  allowedRoleIds    String[]
+  deniedRoleIds     String[]
+  allowedChannelIds String[]
+  deniedChannelIds  String[]
+  updatedAt         DateTime @updatedAt
+
+  @@id([guildId, command])
+}
+
+// ───────────────────────────── Moderation ─────────────────────────────
+
+enum CaseType {
+  WARN
+  UNWARN
+  TIMEOUT
+  UNTIMEOUT
+  KICK
+  BAN
+  TEMPBAN
+  SOFTBAN
+  UNBAN
+  NOTE
+  PURGE
+  LOCK
+  UNLOCK
+  SLOWMODE
+  NICKNAME
+}
+
+model ModCase {
+  id              String    @id @default(cuid())
+  guildId         String
+  caseNumber      Int
+  type            CaseType
+  userId          String
+  userTag         String?
+  moderatorId     String
+  reason          String?
+  durationSeconds Int?
+  expiresAt       DateTime?
+  /// Für zeitlich begrenzte Strafen: noch aktiv? Für Warnungen: zählt noch?
+  active          Boolean   @default(true)
+  automod         Boolean   @default(false)
+  modlogMessageId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([guildId, caseNumber])
+  @@index([guildId, userId])
+  @@index([guildId, createdAt])
+  @@index([active, expiresAt])
+}
+
+model ModNote {
+  id        String   @id @default(cuid())
+  guildId   String
+  userId    String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([guildId, userId])
+}
+
+model AutomodRule {
+  id        String   @id @default(cuid())
+  guildId   String
+  name      String
+  type      String
+  enabled   Boolean  @default(true)
+  priority  Int      @default(0)
+  /// Vollständige Regeldefinition (automodRuleInputSchema)
+  data      Json
+  hits      Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([guildId, priority])
+}
+
+// ───────────────────────────── Rollen ─────────────────────────────
+
+model ReactionRole {
+  id                  String   @id @default(cuid())
+  guildId             String
+  name                String
+  channelId           String
+  messageId           String?
+  type                String
+  mode                String
+  /// messageTemplateSchema
+  message             Json
+  /// reactionRoleOptionSchema[]
+  options             Json
+  tempDurationSeconds Int      @default(0)
+  maxSelect           Int      @default(25)
+  requiredRoleIds     String[]
+  blacklistedRoleIds  String[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([guildId])
+  @@index([messageId])
+}
+
+/// Zeitlich begrenzte Rollen (Reaction Roles, Trigger); werden vom Worker entfernt.
+model TemporaryRole {
+  id        String   @id @default(cuid())
+  guildId   String
+  userId    String
+  roleId    String
+  expiresAt DateTime
+  source    String
+
+  @@unique([guildId, userId, roleId])
+  @@index([expiresAt])
+}
+
+model StickyRoleSnapshot {
+  guildId   String
+  userId    String
+  roleIds   String[]
+  updatedAt DateTime @updatedAt
+
+  @@id([guildId, userId])
+}
+
+// ───────────────────────────── Community ─────────────────────────────
+
+enum SuggestionStatus {
+  PENDING
+  APPROVED
+  DENIED
+  CONSIDERED
+  IMPLEMENTED
+}
+
+model Suggestion {
+  id             String           @id @default(cuid())
+  guildId        String
+  number         Int
+  authorId       String
+  anonymous      Boolean          @default(false)
+  content        String
+  status         SuggestionStatus @default(PENDING)
+  channelId      String
+  messageId      String?
+  upvotes        Int              @default(0)
+  downvotes      Int              @default(0)
+  decidedById    String?
+  decisionReason String?
+  decidedAt      DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  votes SuggestionVote[]
+
+  @@unique([guildId, number])
+  @@index([guildId, status])
+}
+
+model SuggestionVote {
+  suggestionId String
+  userId       String
+  value        Int
+
+  suggestion Suggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+
+  @@id([suggestionId, userId])
+}
+
+model StarboardEntry {
+  guildId            String
+  sourceMessageId    String
+  sourceChannelId    String
+  starboardMessageId String?
+  authorId           String
+  stars              Int      @default(0)
+  createdAt          DateTime @default(now())
+
+  @@id([guildId, sourceMessageId])
+}
+
+model StickyMessage {
+  id                  String   @id @default(cuid())
+  guildId             String
+  channelId           String
+  message             Json
+  enabled             Boolean  @default(true)
+  repostAfterMessages Int      @default(1)
+  lastMessageId       String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([guildId, channelId])
+}
+
+model LevelMember {
+  guildId   String
+  userId    String
+  xp        Int       @default(0)
+  level     Int       @default(0)
+  messages  Int       @default(0)
+  lastXpAt  DateTime?
+  /// Vom Levelsystem ausgeschlossen
+  excluded  Boolean   @default(false)
+  updatedAt DateTime  @updatedAt
+
+  @@id([guildId, userId])
+  @@index([guildId, xp(sort: Desc)])
+}
+
+model TempChannel {
+  channelId     String   @id
+  guildId       String
+  ownerId       String
+  generatorId   String
+  textChannelId String?
+  createdAt     DateTime @default(now())
+
+  @@index([guildId])
+}
+
+// ───────────────────────────── Automatisierung ─────────────────────────────
+
+model CustomCommand {
+  id        String   @id @default(cuid())
+  guildId   String
+  name      String
+  kind      String   @default("command")
+  aliases   String[]
+  /// customCommandInputSchema
+  data      Json
+  uses      Int      @default(0)
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guildId, name])
+}
+
+model Trigger {
+  id        String   @id @default(cuid())
+  guildId   String
+  name      String
+  event     String
+  priority  Int      @default(50)
+  enabled   Boolean  @default(true)
+  /// triggerInputSchema
+  data      Json
+  fired     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([guildId, event, priority])
+}
+
+model Reminder {
+  id            String    @id @default(cuid())
+  guildId       String?
+  userId        String
+  channelId     String?
+  content       String
+  remindAt      DateTime
+  repeatSeconds Int       @default(0)
+  mentionRoleId String?
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([userId])
+  @@index([guildId])
+  @@index([sentAt, remindAt])
+}
+
+model ScheduledMessage {
+  id            String    @id @default(cuid())
+  guildId       String
+  name          String
+  channelId     String
+  message       Json
+  cron          String?
+  runAt         DateTime?
+  timezone      String    @default("Europe/Berlin")
+  mentionRoleId String?
+  enabled       Boolean   @default(true)
+  lastRunAt     DateTime?
+  nextRunAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([guildId])
+}
+
+model Feed {
+  id            String    @id @default(cuid())
+  guildId       String
+  type          String
+  source        String
+  channelId     String
+  mentionRoleId String?
+  message       String    @default("")
+  embed         Json?
+  enabled       Boolean   @default(true)
+  /// Zustand des Pollers (zuletzt gesehene IDs, Live-Status …)
+  state         Json      @default("{}")
+  lastCheckedAt DateTime?
+  lastError     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([guildId])
+  @@index([type, enabled])
+}
+
+model EmbedTemplate {
+  id        String   @id @default(cuid())
+  guildId   String
+  name      String
+  message   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guildId, name])
+}
+
+// ───────────────────────────── Statistik, Audit, Plattform ─────────────────────────────
+
+model GuildDailyStats {
+  guildId      String
+  day          DateTime @db.Date
+  messages     Int      @default(0)
+  joins        Int      @default(0)
+  leaves       Int      @default(0)
+  commands     Int      @default(0)
+  modActions   Int      @default(0)
+  automodHits  Int      @default(0)
+  memberCount  Int      @default(0)
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@id([guildId, day])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  guildId   String?
+  actorId   String
+  action    String
+  target    String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([guildId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model FeatureFlag {
+  key         String   @id
+  enabled     Boolean  @default(false)
+  description String?
+  /// Leer = global; sonst nur für diese Server aktiv
+  guildIds    String[]
+  updatedAt   DateTime @updatedAt
+}
+
+model GlobalConfig {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ErrorLog {
+  id        String   @id @default(cuid())
+  service   String
+  message   String
+  stack     String?
+  context   Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

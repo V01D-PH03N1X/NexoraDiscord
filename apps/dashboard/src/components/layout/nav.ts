@@ -1,0 +1,99 @@
+import type { ModuleKey, PlanTier } from '@nexora/shared';
+import {
+  Bell,
+  BookOpen,
+  CalendarClock,
+  ClipboardList,
+  Crown,
+  Gavel,
+  Hash,
+  LayoutDashboard,
+  ListChecks,
+  MessageSquareQuote,
+  MessagesSquare,
+  Mic,
+  Pin,
+  Rss,
+  ScrollText,
+  Settings,
+  ShieldAlert,
+  Smile,
+  Sparkles,
+  Star,
+  Tags,
+  TerminalSquare,
+  TrendingUp,
+  UserPlus,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
+
+export interface NavItem {
+  slug: string;
+  label: string;
+  icon: LucideIcon;
+  module?: ModuleKey;
+  requiredTier?: PlanTier;
+}
+
+export const NAV: { section: string; items: NavItem[] }[] = [
+  {
+    section: 'Allgemein',
+    items: [
+      { slug: '', label: 'Übersicht', icon: LayoutDashboard },
+      { slug: 'settings', label: 'Einstellungen', icon: Settings, module: 'general' },
+      { slug: 'commands', label: 'Befehle & Rechte', icon: TerminalSquare },
+      { slug: 'branding', label: 'Bot-Branding', icon: Sparkles, requiredTier: 'PREMIUM_PLUS' },
+    ],
+  },
+  {
+    section: 'Moderation',
+    items: [
+      { slug: 'moderation', label: 'Moderation', icon: Gavel, module: 'moderation' },
+      { slug: 'cases', label: 'Fälle', icon: ClipboardList, module: 'moderation' },
+      { slug: 'automod', label: 'Automod', icon: ShieldAlert, module: 'automod' },
+    ],
+  },
+  {
+    section: 'Rollen',
+    items: [
+      { slug: 'reaction-roles', label: 'Reaction Roles', icon: Smile, module: 'reactionRoles' },
+      { slug: 'autoroles', label: 'Autorollen', icon: UserPlus, module: 'autoroles' },
+    ],
+  },
+  {
+    section: 'Community',
+    items: [
+      { slug: 'welcome', label: 'Welcome & Farewell', icon: MessagesSquare, module: 'welcome' },
+      { slug: 'levels', label: 'Levels & XP', icon: TrendingUp, module: 'levels' },
+      { slug: 'suggestions', label: 'Suggestions', icon: MessageSquareQuote, module: 'suggestions' },
+      { slug: 'starboard', label: 'Starboard', icon: Star, module: 'starboard' },
+      { slug: 'sticky', label: 'Sticky Messages', icon: Pin, module: 'sticky' },
+      { slug: 'temp-channels', label: 'Temp Channels', icon: Mic, module: 'tempChannels' },
+      { slug: 'fun', label: 'Fun', icon: Sparkles, module: 'fun' },
+    ],
+  },
+  {
+    section: 'Automatisierung',
+    items: [
+      { slug: 'custom-commands', label: 'Custom Commands', icon: Tags, module: 'customCommands' },
+      { slug: 'triggers', label: 'Trigger', icon: Zap, module: 'triggers' },
+      { slug: 'scheduled', label: 'Geplante Nachrichten', icon: CalendarClock, module: 'scheduled' },
+      { slug: 'reminders', label: 'Reminders', icon: ListChecks, module: 'reminders' },
+      { slug: 'embeds', label: 'Embed Builder', icon: BookOpen },
+    ],
+  },
+  { section: 'Logging', items: [{ slug: 'logging', label: 'Logging', icon: ScrollText, module: 'logging' }] },
+  { section: 'Benachrichtigungen', items: [{ slug: 'feeds', label: 'Feeds', icon: Rss, module: 'feeds' }] },
+  {
+    section: 'Erweitert',
+    items: [
+      { slug: 'premium', label: 'Premium', icon: Crown },
+      { slug: 'audit', label: 'Audit-Log', icon: Hash },
+      { slug: 'notifications', label: 'Live-Ereignisse', icon: Bell },
+    ],
+  },
+];
+
+export const TIER_LABEL: Record<PlanTier, string> = { FREE: 'Free', PREMIUM: 'Premium', PREMIUM_PLUS: 'Premium Plus' };
+export const TIER_RANK: Record<PlanTier, number> = { FREE: 0, PREMIUM: 1, PREMIUM_PLUS: 2 };

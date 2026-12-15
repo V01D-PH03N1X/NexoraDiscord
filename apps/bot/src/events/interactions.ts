@@ -1,0 +1,83 @@
+import { EntitlementError, cacheKeys } from '@nexora/shared';
+import { PermissionFlagsBits, type ChatInputCommandInteraction, type Interaction } from 'discord.js';
+import { COMMAND_MAP } from '../commands/index.js';
+import { handleTagModal } from '../commands/community.js';
+import type { BotContext } from '../lib/context.js';
+import { errEmbed } from '../lib/embeds.js';
+import { ModerationError } from '../lib/moderation.js';
+import { handleRoleButton, handleRoleSelect } from '../modules/reaction-roles.js';
+import { handleVote } from '../modules/suggestions.js';
+
+/** Server-spezifische Befehlsrechte aus dem Dashboard (Command Permissions). */
+async function permissionDenied(ctx: BotContext, i: ChatInputCommandInteraction<'cached'>): Promise<string | null> {
+  const rt = await ctx.settings.get(i.guildId);
+  const cmd = COMMAND_MAP.get(i.commandName);
+  if (cmd?.module && !rt.settings.enabled[cmd.module]) return 'Dieses Modul ist auf diesem Server deaktiviert.';
+  if (cmd?.module === 'fun' && rt.settings.configs.fun.disabledCommands.includes(i.commandName)) return 'Dieser Befehl ist auf diesem Server deaktiviert.';
+  const p = rt.commandPermissions.get(i.commandName);
+  if (!p) return null;
+  if (i.memberPermissions.has(PermissionFlagsBits.Administrator)) return null;
+  if (!p.enabled) return 'Dieser Befehl ist auf diesem Server deaktiviert.';
+  const channelIds = [i.channelId, i.channel?.isThread() ? i.channel.parentId : null].filter(Boolean) as string[];
+  if (p.allowedChannelIds.length && !channelIds.some((c) => p.allowedChannelIds.includes(c))) return 'Dieser Befehl ist in diesem Kanal nicht erlaubt.';
+  if (channelIds.some((c) => p.deniedChannelIds.includes(c))) return 'Dieser Befehl ist in diesem Kanal nicht erlaubt.';
+  const roles = i.member.roles.cache;
+  if (p.deniedRoleIds.some((r) => roles.has(r))) return 'Du darfst diesen Befehl nicht verwenden.';
+  if (p.allowedRoleIds.length && !p.allowedRoleIds.some((r) => roles.has(r))) return 'Dir fehlt eine erforderliche Rolle.';
+  return null;
+}
+
+function userMessage(err: unknown): string | null {
+  if (err instanceof ModerationError) return err.message;
+  if (err instanceof EntitlementError) return `${err.message} Upgrade im Dashboard unter „Premium“.`;
+  const code = (err as { code?: number }).code;
+  if (code === 50013) return 'Mir fehlen die nötigen Berechtigungen für diese Aktion.';
+  if (code === 50007) return 'Ich kann diesem Benutzer keine Direktnachricht senden.';
+  if (err instanceof Error && /Kanal|Vorschlag|konfiguriert|deaktiviert/.test(err.message)) return err.message;
+  return null;
+}
+
+export async function handleInteraction(ctx: BotContext, i: Interaction): Promise<void> {
+  if (!i.inCachedGuild()) {
+    if (i.isRepliable()) await i.reply({ content: 'Befehle sind nur auf Servern verfügbar.', ephemeral: true }).catch(() => undefined);
+    return;
+  }
+  try {
+    if (i.isChatInputCommand()) {
+      const maintenance = await ctx.redis.get(cacheKeys.maintenance);
+      if (maintenance) {
+        await i.reply({ embeds: [errEmbed(maintenance)], ephemeral: true });
+        return;
+      }
+      const cmd = COMMAND_MAP.get(i.commandName);
+      if (!cmd) return;
+      const denied = await permissionDenied(ctx, i);
+      if (denied) {
+        await i.reply({ embeds: [errEmbed(denied)], ephemeral: true });
+        return;
+      }
+      ctx.stats.inc(i.guildId, 'commands');
+      await cmd.execute(ctx, i);
+      return;
+    }
+    if (i.isAutocomplete()) {
+      await COMMAND_MAP.get(i.commandName)?.autocomplete?.(ctx, i);
+      return;
+    }
+    if (i.isButton()) {
+      if (i.customId.startsWith('rr:')) return await handleRoleButton(ctx, i);
+      if (i.customId.startsWith('sug:')) return await handleVote(ctx, i);
+      return;
+    }
+    if (i.isStringSelectMenu() && i.customId.startsWith('rrs:')) return await handleRoleSelect(ctx, i);
+    if (i.isModalSubmit() && i.customId === 'tag:create') return await handleTagModal(ctx, i);
+  } catch (err) {
+    const msg = userMessage(err);
+    if (!msg) ctx.logger.error({ err, guildId: i.guildId, interaction: i.isCommand() ? i.commandName : i.type }, 'Interaktion fehlgeschlagen');
+    const embed = errEmbed(msg ?? 'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.');
+    if (i.isRepliable()) {
+      if (i.deferred || i.replied) await i.editReply({ embeds: [embed] }).catch(() => undefined);
+      else await i.reply({ embeds: [embed], ephemeral: true }).catch(() => undefined);
+    }
+  }
+}
