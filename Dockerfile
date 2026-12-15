@@ -7,7 +7,8 @@ ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable && apk add --no-cache libc6-compat openssl
 WORKDIR /app
 
-FROM base AS deps
+# Nur die Manifeste – Grundlage für die volle und die reine Produktionsinstallation
+FROM base AS manifests
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/bot/package.json apps/bot/
@@ -20,6 +21,8 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/
 COPY packages/database/prisma packages/database/prisma
 COPY packages/database/prisma.config.ts packages/database/
+
+FROM manifests AS deps
 # Lifecycle-Skripte werden übersprungen (pnpm 11 bricht bei Prismas Preinstall-Skript teils ab);
 # die benötigten Schritte – Schema-Engine laden, Client erzeugen – laufen danach explizit.
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts \
@@ -32,14 +35,21 @@ RUN pnpm --filter @nexora/database exec prisma generate \
  && pnpm --filter @nexora/api --filter @nexora/bot --filter @nexora/worker run build \
  && pnpm --filter @nexora/dashboard run build
 
-# Laufzeit-Abhängigkeiten für Node-Dienste (ohne Dev-Abhängigkeiten)
-FROM build AS prod-deps
-RUN pnpm prune --prod || true
+# Laufzeit-Abhängigkeiten für Node-Dienste (ohne Dev-Abhängigkeiten).
+# Eigene Installation statt `pnpm prune --prod`: prune entfernt in diesem Workspace
+# die node_modules der Apps vollständig (u. a. zod, fastify) – die Dienste starten dann nicht.
+FROM manifests AS prod-deps
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --prod --frozen-lockfile --ignore-scripts
 
+# Die Bundles (tsup) enthalten den Code der Workspace-Pakete inkl. des erzeugten
+# Prisma-Clients; zur Laufzeit werden nur die externen Abhängigkeiten benötigt.
 FROM base AS node-runtime
 ENV NODE_ENV=production
 RUN addgroup -S nexora && adduser -S nexora -G nexora
 COPY --from=prod-deps --chown=nexora:nexora /app /app
+COPY --from=build --chown=nexora:nexora /app/apps/api/dist /app/apps/api/dist
+COPY --from=build --chown=nexora:nexora /app/apps/bot/dist /app/apps/bot/dist
+COPY --from=build --chown=nexora:nexora /app/apps/worker/dist /app/apps/worker/dist
 USER nexora
 
 FROM node-runtime AS api
