@@ -399,8 +399,10 @@ export function registerLogging(ctx: BotContext, client: Client): void {
         );
       else {
         const changes: string[] = [];
-        if (o.serverMute !== n.serverMute) changes.push(n.serverMute ? t('Server-Stumm: an') : t('Server-Stumm: aus'));
-        if (o.serverDeaf !== n.serverDeaf) changes.push(n.serverDeaf ? t('Server-Taub: an') : t('Server-Taub: aus'));
+        if (o.serverMute !== n.serverMute)
+          changes.push(n.serverMute ? t('Server-Stumm: an') : t('Server-Stumm: aus'));
+        if (o.serverDeaf !== n.serverDeaf)
+          changes.push(n.serverDeaf ? t('Server-Taub: an') : t('Server-Taub: aus'));
         if (o.streaming !== n.streaming) changes.push(n.streaming ? t('Streaming: an') : t('Streaming: aus'));
         if (changes.length)
           await logEvent(

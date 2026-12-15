@@ -7,13 +7,40 @@ import { expect, test, type Page } from '@playwright/test';
  * Automatische Prüfungen finden nur einen Teil der Probleme – sie ersetzen keinen manuellen Test.
  */
 
-const ME = { id: '100000000000000001', username: 'tester', globalName: 'Test Person', avatarUrl: '/icon.svg', isPlatformAdmin: false, csrfToken: 'csrf-test', announcement: null };
+const ME = {
+  id: '100000000000000001',
+  username: 'tester',
+  globalName: 'Test Person',
+  avatarUrl: '/icon.svg',
+  isPlatformAdmin: false,
+  csrfToken: 'csrf-test',
+  announcement: null,
+};
 const GUILD = '200000000000000001';
 
 const META = {
-  guild: { id: GUILD, name: 'Testserver', iconUrl: null, botPresent: true, canManage: true, memberCount: 42, tier: 'FREE', enabledModules: ['birthdays'], configuredModules: 1 },
+  guild: {
+    id: GUILD,
+    name: 'Testserver',
+    iconUrl: null,
+    botPresent: true,
+    canManage: true,
+    memberCount: 42,
+    tier: 'FREE',
+    enabledModules: ['birthdays'],
+    configuredModules: 1,
+  },
   channels: [{ id: '300000000000000001', name: 'allgemein', type: 0, parentId: null, position: 0 }],
-  roles: [{ id: '400000000000000001', name: 'Geburtstagskind', color: 0, position: 1, managed: false, assignable: true }],
+  roles: [
+    {
+      id: '400000000000000001',
+      name: 'Geburtstagskind',
+      color: 0,
+      position: 1,
+      managed: false,
+      assignable: true,
+    },
+  ],
   emojis: [],
   entitlements: { tier: 'FREE', limits: {}, features: {} },
   flags: [],
@@ -23,7 +50,16 @@ const MODULES = {
   enabled: { birthdays: true },
   platformDisabled: [],
   configs: {
-    birthdays: { channelId: null, message: { content: 'Alles Gute, {user(mention)}!' }, roleId: null, announceHour: 9, useMemberTimezone: true, allowYear: true, pingMember: true, allowedRoleIds: [] },
+    birthdays: {
+      channelId: null,
+      message: { content: 'Alles Gute, {user(mention)}!' },
+      roleId: null,
+      announceHour: 9,
+      useMemberTimezone: true,
+      allowYear: true,
+      pingMember: true,
+      allowedRoleIds: [],
+    },
   },
 };
 
@@ -40,13 +76,24 @@ async function mockGuild(page: Page) {
 }
 
 const axe = (page: Page) => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
-type Violation = { id: string; impact?: string | null; nodes: { target: unknown; failureSummary?: string }[] };
+type Violation = {
+  id: string;
+  impact?: string | null;
+  nodes: { target: unknown; failureSummary?: string }[];
+};
 const describeViolations = (v: Violation[]) =>
-  v.map((x) => `${x.id} (${x.impact}):\n${x.nodes.map((n) => `  ${JSON.stringify(n.target)} – ${n.failureSummary?.replace(/\s+/g, ' ') ?? ''}`).join('\n')}`).join('\n');
+  v
+    .map(
+      (x) =>
+        `${x.id} (${x.impact}):\n${x.nodes.map((n) => `  ${JSON.stringify(n.target)} – ${n.failureSummary?.replace(/\s+/g, ' ') ?? ''}`).join('\n')}`,
+    )
+    .join('\n');
 
 for (const path of ['/', '/login', '/privacy', '/terms']) {
   test(`axe: ${path} ohne schwerwiegende Verstöße`, async ({ page }) => {
-    await page.route('**/api/**', (route) => route.fulfill({ status: 401, json: { error: 'UNAUTHORIZED', message: 'Nicht angemeldet' } }));
+    await page.route('**/api/**', (route) =>
+      route.fulfill({ status: 401, json: { error: 'UNAUTHORIZED', message: 'Nicht angemeldet' } }),
+    );
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     const { violations } = await axe(page).analyze();

@@ -9,7 +9,8 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: 'http://localhost:3100', trace: 'retain-on-failure' },
+  // Tests prüfen deutsche Beschriftungen – Browsersprache fest auf Deutsch
+  use: { baseURL: 'http://localhost:3100', trace: 'retain-on-failure', locale: 'de-DE' },
   // PW_CHANNEL=msedge/chrome nutzt einen installierten Browser statt des gebündelten Chromium.
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) } }],
   webServer: {

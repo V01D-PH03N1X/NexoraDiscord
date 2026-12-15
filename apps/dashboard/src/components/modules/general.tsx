@@ -3,7 +3,7 @@ import { Input, NativeSelect } from '@nexora/ui';
 import { Controller } from 'react-hook-form';
 import { Field, NumberInput, RoleMultiSelect } from '@/components/forms/fields';
 import { ModuleConfigForm, PageHeader, Section } from './page';
-import { t } from '@nexora/shared';
+import { LOCALE_NAMES, LOCALES, t } from '@nexora/shared';
 
 const TIMEZONES =
   typeof Intl.supportedValuesOf === 'function'
@@ -32,6 +32,19 @@ export function GeneralSettings() {
                     {TIMEZONES.map((tz) => (
                       <option key={tz} value={tz}>
                         {tz}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </Field>
+                <Field
+                  label={t('Bot-Sprache')}
+                  description={t('Sprache der Bot-Antworten, Logs und Standardtexte auf diesem Server.')}
+                  error={f.formState.errors.language?.message}
+                >
+                  <NativeSelect {...f.register('language')}>
+                    {LOCALES.map((l) => (
+                      <option key={l} value={l}>
+                        {LOCALE_NAMES[l]}
                       </option>
                     ))}
                   </NativeSelect>

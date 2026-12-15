@@ -26,8 +26,8 @@ interface BirthdayRow {
 function Hint() {
   return (
     <>
-      {t('Variablen:')} <code>{'{user(mention)}'}</code>, <code>{'{user(name)}'}</code>, <code>{'{age}'}</code> (
-      {t('leer, wenn kein Jahr angegeben ist')}), <code>{'{server(name)}'}</code>
+      {t('Variablen:')} <code>{'{user(mention)}'}</code>, <code>{'{user(name)}'}</code>,{' '}
+      <code>{'{age}'}</code> ({t('leer, wenn kein Jahr angegeben ist')}), <code>{'{server(name)}'}</code>
     </>
   );
 }

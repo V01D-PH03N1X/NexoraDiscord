@@ -44,7 +44,10 @@ function Form({ f, limit }: { f: any; limit: number }) {
     <>
       <Section
         title={t('Begrüßung')}
-        description={t('{count} / {limit} Begrüßungen (z. B. in mehreren Kanälen)', { count: msgs.fields.length, limit: limit < 0 ? '∞' : limit })}
+        description={t('{count} / {limit} Begrüßungen (z. B. in mehreren Kanälen)', {
+          count: msgs.fields.length,
+          limit: limit < 0 ? '∞' : limit,
+        })}
         actions={
           <Button
             size="sm"

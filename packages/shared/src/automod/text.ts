@@ -80,8 +80,8 @@ export function capsPercent(content: string): { letters: number; percent: number
 export function combiningRatio(content: string): number {
   if (!content) return 0;
   // Absichtlich einzelne Kombinationszeichen zählen (Zalgo-Erkennung), nicht zusammengesetzte Grapheme.
-  // eslint-disable-next-line no-misleading-character-class
   const combining =
+    // eslint-disable-next-line no-misleading-character-class
     content.match(/[\u0300-\u036f\u0489\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]/g)?.length ?? 0;
   return combining / content.length;
 }

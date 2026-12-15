@@ -44,7 +44,9 @@ export default async function LoginPage({
           {t('Mit Discord anmelden')}
         </a>
         <p className="text-xs text-muted-foreground">
-          {t('Wir fragen nur die Berechtigungen „identify“ und „guilds“ an. Keine Nachrichten, keine E-Mail-Adresse.')}{' '}
+          {t(
+            'Wir fragen nur die Berechtigungen „identify“ und „guilds“ an. Keine Nachrichten, keine E-Mail-Adresse.',
+          )}{' '}
           <Link href="/privacy" className="underline">
             {t('Datenschutz')}
           </Link>

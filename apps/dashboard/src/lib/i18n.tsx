@@ -1,5 +1,12 @@
 'use client';
-import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, registerCatalog, setLocaleResolver, type Locale } from '@nexora/shared';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  isLocale,
+  registerCatalog,
+  setLocaleResolver,
+  type Locale,
+} from '@nexora/shared';
 import { EN_COMMON } from '@nexora/shared/i18n/en/common';
 import { EN_DASHBOARD } from '@nexora/shared/i18n/en/dashboard';
 import { createContext, use } from 'react';
@@ -13,12 +20,14 @@ const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
  * `t()` auch in Event-Handlern. Beim Server-Rendering kommt sie pro Anfrage aus dem React-Kontext.
  */
 let clientLocale: Locale =
-  typeof document !== 'undefined' && isLocale(document.documentElement.lang) ? document.documentElement.lang : DEFAULT_LOCALE;
+  typeof document !== 'undefined' && isLocale(document.documentElement.lang)
+    ? document.documentElement.lang
+    : DEFAULT_LOCALE;
 
 setLocaleResolver(() => {
   if (typeof window !== 'undefined') return clientLocale;
   try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- `use` ist außerhalb von Komponenten erlaubt, wird nur beim Rendern aufgerufen
+    // `use` darf außerhalb von Komponenten stehen; dieser Pfad läuft nur beim Server-Rendern.
     return use(LocaleContext);
   } catch {
     return DEFAULT_LOCALE;

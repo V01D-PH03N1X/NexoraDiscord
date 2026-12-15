@@ -63,7 +63,8 @@ function localizeNode(n: Node): void {
   if (enName && enName !== n.name) n.name_localizations = { ...n.name_localizations, ...both(enName) };
   if (n.description) {
     const en = tl('en', n.description);
-    if (en !== n.description) n.description_localizations = { ...n.description_localizations, ...both(en.slice(0, 100)) };
+    if (en !== n.description)
+      n.description_localizations = { ...n.description_localizations, ...both(en.slice(0, 100)) };
   }
   for (const c of n.choices ?? []) {
     const en = tl('en', c.name);
@@ -72,13 +73,18 @@ function localizeNode(n: Node): void {
   for (const o of n.options ?? []) localizeNode(o);
 }
 
-export function localizeCommands(body: RESTPostAPIApplicationCommandsJSONBody[]): RESTPostAPIApplicationCommandsJSONBody[] {
+export function localizeCommands(
+  body: RESTPostAPIApplicationCommandsJSONBody[],
+): RESTPostAPIApplicationCommandsJSONBody[] {
   for (const cmd of body) localizeNode(cmd as unknown as Node);
   return body;
 }
 
 /** Alle übersetzbaren Texte der Befehle (für Tests und das Katalog-Prüfskript). */
-export function commandTexts(body: RESTPostAPIApplicationCommandsJSONBody[]): { names: Set<string>; texts: Set<string> } {
+export function commandTexts(body: RESTPostAPIApplicationCommandsJSONBody[]): {
+  names: Set<string>;
+  texts: Set<string>;
+} {
   const names = new Set<string>();
   const texts = new Set<string>();
   const walk = (n: Node, top: boolean) => {

@@ -98,7 +98,10 @@ function LoggingForm({ f, limit }: { f: any; limit: number }) {
     <>
       <Section
         title={t('Log-Kanäle')}
-        description={t('{count} / {limit} Kanäle', { count: routes.fields.length, limit: limit < 0 ? '∞' : limit })}
+        description={t('{count} / {limit} Kanäle', {
+          count: routes.fields.length,
+          limit: limit < 0 ? '∞' : limit,
+        })}
         actions={
           <Button
             size="sm"

@@ -130,9 +130,10 @@ export function ModuleConfigForm<M extends ConfigurableModule>({
   const save = useSaveModule(module);
   const form = useForm<ModuleConfigs[M]>({
     // Embeds werden vor der Validierung bereinigt (leere optionale Felder entfernen)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    /* eslint-disable @typescript-eslint/no-explicit-any */
     resolver: ((values: any, ctx: any, opts: any) =>
       (zodResolver(MODULE_CONFIG_SCHEMAS[module] as any) as any)(deepCleanEmbeds(values), ctx, opts)) as any,
+    /* eslint-enable @typescript-eslint/no-explicit-any */
     defaultValues: settings.data?.configs[module] as never,
   });
   const loaded = settings.data?.configs[module];

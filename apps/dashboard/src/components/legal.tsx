@@ -12,7 +12,9 @@ export async function LegalLayout({ title, children }: { title: string; children
       <main className="mx-auto max-w-3xl space-y-4 px-4 pb-16 text-sm leading-relaxed [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc">
         <h1 className="text-3xl font-bold">{title}</h1>
         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
-          {t('Hinweis für Betreiber: Ergänze Verantwortlichen, Kontaktdaten und Hosting-Anbieter (Umgebungsvariablen LEGAL_OPERATOR_NAME und LEGAL_CONTACT_EMAIL) und lasse die Texte rechtlich prüfen.')}
+          {t(
+            'Hinweis für Betreiber: Ergänze Verantwortlichen, Kontaktdaten und Hosting-Anbieter (Umgebungsvariablen LEGAL_OPERATOR_NAME und LEGAL_CONTACT_EMAIL) und lasse die Texte rechtlich prüfen.',
+          )}
         </p>
         {children}
         <p className="pt-8">

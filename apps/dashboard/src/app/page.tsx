@@ -92,7 +92,7 @@ export default async function Home() {
       <main>
         <section className="mx-auto max-w-4xl px-4 py-20 text-center">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
-            <Sparkles className="size-3.5 text-primary" />{' '}{t('Ein Bot für Moderation, Rollen und Community')}
+            <Sparkles className="size-3.5 text-primary" /> {t('Ein Bot für Moderation, Rollen und Community')}
           </p>
           <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
             {t('Dein Discord-Server,')}{' '}
@@ -101,7 +101,9 @@ export default async function Home() {
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-            {t('Nexora vereint Moderation, Automod, Reaction Roles, Logging, Levels und Automatisierung in einem Bot – vollständig konfigurierbar über ein modernes Dashboard.')}
+            {t(
+              'Nexora vereint Moderation, Automod, Reaction Roles, Logging, Levels und Automatisierung in einem Bot – vollständig konfigurierbar über ein modernes Dashboard.',
+            )}
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <a
@@ -150,9 +152,9 @@ export default async function Home() {
                 </p>
                 <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
                   {item === 'FREE' &&
-                    [t('Alle Kernmodule'), t('10 Automod-Regeln'), t('50 Custom Commands'), t('3 Feeds')].map((x) => (
-                      <li key={x}>✓ {x}</li>
-                    ))}
+                    [t('Alle Kernmodule'), t('10 Automod-Regeln'), t('50 Custom Commands'), t('3 Feeds')].map(
+                      (x) => <li key={x}>✓ {x}</li>,
+                    )}
                   {item === 'PREMIUM' &&
                     [
                       t('1 Server'),
@@ -184,7 +186,9 @@ export default async function Home() {
             {t('Nutzungsbedingungen')}
           </Link>
         </div>
-        <p className="mt-2">{t('© {v} Nexora. Nicht mit Discord Inc. verbunden.', { v: new Date().getFullYear() })}</p>
+        <p className="mt-2">
+          {t('© {v} Nexora. Nicht mit Discord Inc. verbunden.', { v: new Date().getFullYear() })}
+        </p>
       </footer>
     </div>
   );

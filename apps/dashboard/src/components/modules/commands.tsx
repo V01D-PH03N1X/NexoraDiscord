@@ -78,7 +78,12 @@ function TagScriptTester({ template }: { template: string }) {
         { maxSteps: maxSteps < 0 ? 25000 : maxSteps },
       );
     } catch (e) {
-      return { output: t('Fehler: {message}', { message: (e as Error).message }), blocked: false, steps: 0, actions: null };
+      return {
+        output: t('Fehler: {message}', { message: (e as Error).message }),
+        blocked: false,
+        steps: 0,
+        actions: null,
+      };
     }
   }, [template, args, meta, maxSteps]);
   return (

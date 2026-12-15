@@ -57,7 +57,11 @@ interface Page<T> {
   pageSize: number;
 }
 
-function useAdminMutation<V>(fn: (v: V) => Promise<unknown>, invalidate: string[], success = t('Gespeichert')) {
+function useAdminMutation<V>(
+  fn: (v: V) => Promise<unknown>,
+  invalidate: string[],
+  success = t('Gespeichert'),
+) {
   const qc = useQueryClient();
   const toast = useToast();
   return useMutation({
@@ -960,7 +964,9 @@ function AuditTab() {
           <TBody>
             {list.data?.items.map((a) => (
               <Tr key={a.id}>
-                <Td className="whitespace-nowrap text-xs">{new Date(a.createdAt).toLocaleString(intlLocale())}</Td>
+                <Td className="whitespace-nowrap text-xs">
+                  {new Date(a.createdAt).toLocaleString(intlLocale())}
+                </Td>
                 <Td className="font-mono text-xs">{a.actorId}</Td>
                 <Td>
                   <Badge variant="secondary">{a.action}</Badge>

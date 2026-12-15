@@ -34,11 +34,11 @@ export function LanguageToggle() {
       type="button"
       onClick={() => changeLocale(next)}
       className="rounded-lg px-2 py-1.5 text-xs font-semibold uppercase text-muted-foreground hover:bg-muted hover:text-foreground"
-      aria-label={t('Sprache wechseln: {language}', { language: LOCALE_NAMES[next] })}
+      // Der sichtbare Kürzel-Text muss im zugänglichen Namen vorkommen (WCAG 2.5.3)
+      aria-label={`${next.toUpperCase()} – ${t('Sprache wechseln: {language}', { language: LOCALE_NAMES[next] })}`}
       title={LOCALE_NAMES[next]}
-      lang={next}
     >
-      {next}
+      {next.toUpperCase()}
     </button>
   );
 }

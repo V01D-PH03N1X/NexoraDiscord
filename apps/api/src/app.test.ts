@@ -133,6 +133,23 @@ describe('Sicherheit der API', () => {
     expect((await app.inject({ method: 'GET', url: `/guilds/${GUILD_OK}/modules` })).statusCode).toBe(401);
   });
 
+  it('antwortet in der gewählten Sprache (Cookie vor Accept-Language)', async () => {
+    const de = await app.inject({ method: 'GET', url: '/me' });
+    expect(de.json().message).toBe('Nicht angemeldet');
+    const en = await app.inject({
+      method: 'GET',
+      url: '/me',
+      headers: { 'accept-language': 'en-US,en;q=0.9' },
+    });
+    expect(en.json().message).toBe('Not logged in');
+    const cookie = await app.inject({
+      method: 'GET',
+      url: '/me',
+      headers: { 'accept-language': 'en-US', cookie: 'nexora_lang=de' },
+    });
+    expect(cookie.json().message).toBe('Nicht angemeldet');
+  });
+
   it('lehnt gefälschte Session-Cookies ab', async () => {
     const res = await app.inject({ method: 'GET', url: '/me', headers: { cookie: 'nx_sid=testsession' } });
     expect(res.statusCode).toBe(401);
