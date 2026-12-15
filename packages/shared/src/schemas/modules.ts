@@ -17,6 +17,7 @@ export const MODULE_KEYS = [
   'sticky',
   'levels',
   'tempChannels',
+  'birthdays',
   'feeds',
   'reminders',
   'scheduled',
@@ -53,6 +54,8 @@ export const LOG_EVENTS = [
 export type LogEvent = (typeof LOG_EVENTS)[number];
 
 export const generalConfigSchema = z.object({
+  /** Sprache der Bot-Antworten, Protokolle und Standardtexte auf diesem Server. */
+  language: z.enum(['de', 'en']).default('de'),
   /** Standard-Zeitzone für neue geplante Nachrichten und Datumsangaben im Dashboard. */
   timezone: timezone.default('Europe/Berlin'),
   embedColor: hexColor.default('#6366f1'),
@@ -103,7 +106,12 @@ export const automodGlobalSchema = z.object({
       action: z.enum(['kick', 'ban', 'timeout']).default('kick'),
       dmMessage: z.string().max(1000).default('Dein Account ist zu neu, um diesem Server beizutreten.'),
     })
-    .default({ enabled: false, minDays: 7, action: 'kick', dmMessage: 'Dein Account ist zu neu, um diesem Server beizutreten.' }),
+    .default({
+      enabled: false,
+      minDays: 7,
+      action: 'kick',
+      dmMessage: 'Dein Account ist zu neu, um diesem Server beizutreten.',
+    }),
   /** Eskalation bei wiederholten Automod-Verstößen innerhalb eines Zeitfensters. */
   escalation: z
     .array(
@@ -204,7 +212,10 @@ export const levelsConfigSchema = z.object({
   xpMax: z.number().int().min(1).max(1000).default(25),
   cooldownSeconds: z.number().int().min(0).max(3600).default(60),
   curve: z
-    .object({ base: z.number().int().min(10).max(10000).default(100), factor: z.number().int().min(0).max(1000).default(50) })
+    .object({
+      base: z.number().int().min(10).max(10000).default(100),
+      factor: z.number().int().min(0).max(1000).default(50),
+    })
     .default({ base: 100, factor: 50 }),
   announce: z
     .object({
@@ -212,8 +223,15 @@ export const levelsConfigSchema = z.object({
       channelId: snowflake.nullable().default(null),
       message: z.string().max(2000).default('GG {user(mention)}, du bist jetzt Level **{level}**! 🎉'),
     })
-    .default({ mode: 'current', channelId: null, message: 'GG {user(mention)}, du bist jetzt Level **{level}**! 🎉' }),
-  roleRewards: z.array(z.object({ level: z.number().int().min(1).max(1000), roleId: snowflake })).max(100).default([]),
+    .default({
+      mode: 'current',
+      channelId: null,
+      message: 'GG {user(mention)}, du bist jetzt Level **{level}**! 🎉',
+    }),
+  roleRewards: z
+    .array(z.object({ level: z.number().int().min(1).max(1000), roleId: snowflake }))
+    .max(100)
+    .default([]),
   /** true = alle bisherigen Belohnungen behalten, false = nur höchste Belohnung. */
   stackRewards: z.boolean().default(true),
   ignoredChannelIds: snowflakeList,
@@ -222,24 +240,65 @@ export const levelsConfigSchema = z.object({
     .array(z.object({ channelId: snowflake, multiplier: z.number().min(0).max(10) }))
     .max(100)
     .default([]),
-  roleMultipliers: z.array(z.object({ roleId: snowflake, multiplier: z.number().min(0).max(10) })).max(100).default([]),
+  roleMultipliers: z
+    .array(z.object({ roleId: snowflake, multiplier: z.number().min(0).max(10) }))
+    .max(100)
+    .default([]),
+});
+
+export const TEMP_VOICE_PRIVACY = ['open', 'locked', 'hidden'] as const;
+export type TempVoicePrivacy = (typeof TEMP_VOICE_PRIVACY)[number];
+
+export const tempChannelGeneratorSchema = z.object({
+  id: z.string().min(1).max(40),
+  lobbyChannelId: snowflake,
+  categoryId: snowflake.nullable().default(null),
+  nameTemplate: z.string().min(1).max(90).default("{user(name)}'s Kanal"),
+  userLimit: z.number().int().min(0).max(99).default(0),
+  /** Bitrate in kbit/s; null = Server-Standard. Wird auf das Maximum des Servers begrenzt. */
+  bitrate: z.number().int().min(8).max(384).nullable().default(null),
+  /** Sichtbarkeit neuer Kanäle: offen, gesperrt (nur Vertraute verbinden) oder versteckt. */
+  privacy: z.enum(TEMP_VOICE_PRIVACY).default('open'),
+  /** Steuerungs-Interface mit Buttons in den Chat des Sprachkanals senden. */
+  sendInterface: z.boolean().default(true),
+  createTextChannel: z.boolean().default(false),
+  /** Besitzer erhält zusätzlich Discord-Rechte (Kanal verwalten, verschieben, stummschalten). */
+  ownerCanManage: z.boolean().default(false),
 });
 
 export const tempChannelsConfigSchema = z.object({
-  generators: z
-    .array(
-      z.object({
-        id: z.string().min(1).max(40),
-        lobbyChannelId: snowflake,
-        categoryId: snowflake.nullable().default(null),
-        nameTemplate: z.string().min(1).max(90).default("{user(name)}'s Kanal"),
-        userLimit: z.number().int().min(0).max(99).default(0),
-        createTextChannel: z.boolean().default(false),
-        ownerCanManage: z.boolean().default(true),
-      }),
-    )
-    .max(20)
-    .default([]),
+  generators: z.array(tempChannelGeneratorSchema).max(20).default([]),
+  /** Kanal für das zentrale Steuerungs-Interface (wird über das Dashboard gesendet). */
+  interfaceChannelId: snowflake.nullable().default(null),
+  /** Verlässt der Besitzer den Kanal, geht er automatisch an das nächste Mitglied über. */
+  transferOnOwnerLeave: z.boolean().default(false),
+  /** Name, Limit, Privatsphäre, Region und Listen pro Mitglied speichern und wiederverwenden. */
+  rememberSettings: z.boolean().default(true),
+  /** Besitzer dürfen einen Warteraum aktivieren: Wer ihn betritt, bittet um Einlass. */
+  allowWaitingRoom: z.boolean().default(true),
+  /** Wörter, die in Kanalnamen nicht erlaubt sind (Groß-/Kleinschreibung egal). */
+  blockedNameWords: z.array(z.string().trim().min(1).max(50)).max(100).default([]),
+  /** Rollen, die jeden temporären Kanal verwalten dürfen (zusätzlich zu „Kanäle verwalten“). */
+  managerRoleIds: snowflakeList,
+});
+
+export const birthdaysConfigSchema = z.object({
+  channelId: snowflake.nullable().default(null),
+  message: messageTemplateSchema.default({
+    content: '🎂 Alles Gute zum Geburtstag, {user(mention)}!{if({age}!=): Du wirst heute **{age}**.|}',
+  }),
+  /** Rolle, die Geburtstagskinder für 24 Stunden erhalten. */
+  roleId: snowflake.nullable().default(null),
+  /** Uhrzeit (0–23) der Gratulation in der Zeitzone des Mitglieds bzw. des Servers. */
+  announceHour: z.number().int().min(0).max(23).default(9),
+  /** Persönliche Zeitzone der Mitglieder verwenden (sonst nur die Server-Zeitzone). */
+  useMemberTimezone: z.boolean().default(true),
+  /** Mitglieder dürfen ihr Geburtsjahr angeben; das Alter wird als {age} verfügbar. */
+  allowYear: z.boolean().default(true),
+  /** Mitglied in der Gratulation erwähnen (Ping). */
+  pingMember: z.boolean().default(true),
+  /** Nur Mitglieder mit einer dieser Rollen dürfen einen Geburtstag eintragen (leer = alle). */
+  allowedRoleIds: snowflakeList,
 });
 
 export const funConfigSchema = z.object({
@@ -257,6 +316,7 @@ export const MODULE_CONFIG_SCHEMAS = {
   suggestions: suggestionsConfigSchema,
   levels: levelsConfigSchema,
   tempChannels: tempChannelsConfigSchema,
+  birthdays: birthdaysConfigSchema,
   fun: funConfigSchema,
 } as const;
 
@@ -281,22 +341,137 @@ export interface ModuleMeta {
 }
 
 export const MODULES: ModuleMeta[] = [
-  { key: 'general', name: 'Allgemein', category: 'Allgemein', description: 'Sprache, Zeitzone, Farben', defaultEnabled: true },
-  { key: 'moderation', name: 'Moderation', category: 'Moderation', description: 'Fälle, Warnungen, Strafen, Modlog', defaultEnabled: true },
-  { key: 'automod', name: 'Automod', category: 'Moderation', description: 'Regelbasierte Automoderation', defaultEnabled: false },
-  { key: 'logging', name: 'Logging', category: 'Moderation', description: 'Server-Ereignisse protokollieren', defaultEnabled: false },
-  { key: 'autoroles', name: 'Autorollen', category: 'Rollen', description: 'Rollen beim Beitritt, Sticky Roles', defaultEnabled: false },
-  { key: 'reactionRoles', name: 'Reaction Roles', category: 'Rollen', description: 'Rollen per Reaktion, Button oder Menü', defaultEnabled: true },
-  { key: 'welcome', name: 'Welcome & Farewell', category: 'Community', description: 'Begrüßung und Abschied', defaultEnabled: false },
-  { key: 'suggestions', name: 'Suggestions', category: 'Community', description: 'Vorschläge mit Abstimmung', defaultEnabled: false },
-  { key: 'starboard', name: 'Starboard', category: 'Community', description: 'Beliebte Nachrichten hervorheben', defaultEnabled: false },
-  { key: 'sticky', name: 'Sticky Messages', category: 'Community', description: 'Nachrichten am Kanalende halten', defaultEnabled: false },
-  { key: 'levels', name: 'Levels & XP', category: 'Community', description: 'XP, Level, Belohnungen', defaultEnabled: false },
-  { key: 'tempChannels', name: 'Temp Channels', category: 'Community', description: 'Join-to-Create-Sprachkanäle', defaultEnabled: false },
-  { key: 'customCommands', name: 'Custom Commands', category: 'Automatisierung', description: 'Eigene Befehle und Tags mit TagScript', defaultEnabled: true },
-  { key: 'triggers', name: 'Trigger', category: 'Automatisierung', description: 'Automatische Reaktionen auf Ereignisse', defaultEnabled: false },
-  { key: 'reminders', name: 'Reminders', category: 'Automatisierung', description: 'Erinnerungen für Benutzer', defaultEnabled: true },
-  { key: 'scheduled', name: 'Geplante Nachrichten', category: 'Automatisierung', description: 'Cron-basierte Ankündigungen', defaultEnabled: false },
-  { key: 'feeds', name: 'Feeds', category: 'Benachrichtigungen', description: 'Twitch, YouTube, RSS, Gaming Deals', defaultEnabled: false },
-  { key: 'fun', name: 'Fun', category: 'Community', description: '8ball, Würfel, Umfragen …', defaultEnabled: true },
+  {
+    key: 'general',
+    name: 'Allgemein',
+    category: 'Allgemein',
+    description: 'Sprache, Zeitzone, Farben',
+    defaultEnabled: true,
+  },
+  {
+    key: 'moderation',
+    name: 'Moderation',
+    category: 'Moderation',
+    description: 'Fälle, Warnungen, Strafen, Modlog',
+    defaultEnabled: true,
+  },
+  {
+    key: 'automod',
+    name: 'Automod',
+    category: 'Moderation',
+    description: 'Regelbasierte Automoderation',
+    defaultEnabled: false,
+  },
+  {
+    key: 'logging',
+    name: 'Logging',
+    category: 'Moderation',
+    description: 'Server-Ereignisse protokollieren',
+    defaultEnabled: false,
+  },
+  {
+    key: 'autoroles',
+    name: 'Autorollen',
+    category: 'Rollen',
+    description: 'Rollen beim Beitritt, Sticky Roles',
+    defaultEnabled: false,
+  },
+  {
+    key: 'reactionRoles',
+    name: 'Reaction Roles',
+    category: 'Rollen',
+    description: 'Rollen per Reaktion, Button oder Menü',
+    defaultEnabled: true,
+  },
+  {
+    key: 'welcome',
+    name: 'Welcome & Farewell',
+    category: 'Community',
+    description: 'Begrüßung und Abschied',
+    defaultEnabled: false,
+  },
+  {
+    key: 'suggestions',
+    name: 'Suggestions',
+    category: 'Community',
+    description: 'Vorschläge mit Abstimmung',
+    defaultEnabled: false,
+  },
+  {
+    key: 'starboard',
+    name: 'Starboard',
+    category: 'Community',
+    description: 'Beliebte Nachrichten hervorheben',
+    defaultEnabled: false,
+  },
+  {
+    key: 'sticky',
+    name: 'Sticky Messages',
+    category: 'Community',
+    description: 'Nachrichten am Kanalende halten',
+    defaultEnabled: false,
+  },
+  {
+    key: 'levels',
+    name: 'Levels & XP',
+    category: 'Community',
+    description: 'XP, Level, Belohnungen',
+    defaultEnabled: false,
+  },
+  {
+    key: 'tempChannels',
+    name: 'Temp Voice',
+    category: 'Community',
+    description: 'Join-to-Create-Sprachkanäle mit Steuerungs-Interface',
+    defaultEnabled: false,
+  },
+  {
+    key: 'birthdays',
+    name: 'Geburtstage',
+    category: 'Community',
+    description: 'Gratulationen und Geburtstagsrolle',
+    defaultEnabled: false,
+  },
+  {
+    key: 'customCommands',
+    name: 'Custom Commands',
+    category: 'Automatisierung',
+    description: 'Eigene Befehle und Tags mit TagScript',
+    defaultEnabled: true,
+  },
+  {
+    key: 'triggers',
+    name: 'Trigger',
+    category: 'Automatisierung',
+    description: 'Automatische Reaktionen auf Ereignisse',
+    defaultEnabled: false,
+  },
+  {
+    key: 'reminders',
+    name: 'Reminders',
+    category: 'Automatisierung',
+    description: 'Erinnerungen für Benutzer',
+    defaultEnabled: true,
+  },
+  {
+    key: 'scheduled',
+    name: 'Geplante Nachrichten',
+    category: 'Automatisierung',
+    description: 'Cron-basierte Ankündigungen',
+    defaultEnabled: false,
+  },
+  {
+    key: 'feeds',
+    name: 'Feeds',
+    category: 'Benachrichtigungen',
+    description: 'Twitch, YouTube, RSS, Gaming Deals',
+    defaultEnabled: false,
+  },
+  {
+    key: 'fun',
+    name: 'Fun',
+    category: 'Community',
+    description: '8ball, Würfel, Umfragen …',
+    defaultEnabled: true,
+  },
 ];

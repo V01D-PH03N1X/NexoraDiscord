@@ -2,6 +2,7 @@ import type { ModuleKey, PlanTier } from '@nexora/shared';
 import {
   Bell,
   BookOpen,
+  Cake,
   CalendarClock,
   ClipboardList,
   Crown,
@@ -23,9 +24,9 @@ import {
   Tags,
   TerminalSquare,
   TrendingUp,
+  type LucideIcon,
   UserPlus,
   Zap,
-  type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -69,7 +70,8 @@ export const NAV: { section: string; items: NavItem[] }[] = [
       { slug: 'suggestions', label: 'Suggestions', icon: MessageSquareQuote, module: 'suggestions' },
       { slug: 'starboard', label: 'Starboard', icon: Star, module: 'starboard' },
       { slug: 'sticky', label: 'Sticky Messages', icon: Pin, module: 'sticky' },
-      { slug: 'temp-channels', label: 'Temp Channels', icon: Mic, module: 'tempChannels' },
+      { slug: 'temp-channels', label: 'Temp Voice', icon: Mic, module: 'tempChannels' },
+      { slug: 'birthdays', label: 'Geburtstage', icon: Cake, module: 'birthdays' },
       { slug: 'fun', label: 'Fun', icon: Sparkles, module: 'fun' },
     ],
   },
@@ -95,5 +97,9 @@ export const NAV: { section: string; items: NavItem[] }[] = [
   },
 ];
 
-export const TIER_LABEL: Record<PlanTier, string> = { FREE: 'Free', PREMIUM: 'Premium', PREMIUM_PLUS: 'Premium Plus' };
+export const TIER_LABEL: Record<PlanTier, string> = {
+  FREE: 'Free',
+  PREMIUM: 'Premium',
+  PREMIUM_PLUS: 'Premium Plus',
+};
 export const TIER_RANK: Record<PlanTier, number> = { FREE: 0, PREMIUM: 1, PREMIUM_PLUS: 2 };

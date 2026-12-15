@@ -26,12 +26,27 @@ describe('Schemas', () => {
     for (const schema of Object.values(MODULE_CONFIG_SCHEMAS)) expect(() => schema.parse({})).not.toThrow();
   });
   it('validiert Reaction Roles', () => {
-    const base = { name: 'x', channelId: '123456789012345678', type: 'reaction', message: { content: 'Wähle' }, options: [{ roleId: '123456789012345678' }] };
+    const base = {
+      name: 'x',
+      channelId: '123456789012345678',
+      type: 'reaction',
+      message: { content: 'Wähle' },
+      options: [{ roleId: '123456789012345678' }],
+    };
     expect(reactionRoleInputSchema.safeParse(base).success).toBe(false);
-    expect(reactionRoleInputSchema.safeParse({ ...base, options: [{ roleId: '123456789012345678', emoji: '✅' }] }).success).toBe(true);
+    expect(
+      reactionRoleInputSchema.safeParse({ ...base, options: [{ roleId: '123456789012345678', emoji: '✅' }] })
+        .success,
+    ).toBe(true);
   });
   it('validiert Trigger-Regex', () => {
-    const t = { name: 't', event: 'message', matchType: 'regex', pattern: '([', actions: [{ type: 'react', emoji: '👍' }] };
+    const t = {
+      name: 't',
+      event: 'message',
+      matchType: 'regex',
+      pattern: '([',
+      actions: [{ type: 'react', emoji: '👍' }],
+    };
     expect(triggerInputSchema.safeParse(t).success).toBe(false);
   });
 });

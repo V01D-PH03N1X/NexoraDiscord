@@ -1,6 +1,6 @@
 # Nexora
 
-Modulare Discord-Bot-Plattform mit Web-Dashboard: Moderation, Automod, Reaction Roles, Logging, Welcome, Custom Commands mit TagScript, Trigger, Levels, Suggestions, Starboard, Sticky Messages, Temp Channels, Feeds, geplante Nachrichten, Erinnerungen, Embed-Builder und Premium-Pakete.
+Modulare Discord-Bot-Plattform mit Web-Dashboard: Moderation, Automod, Reaction Roles, Logging, Welcome, Custom Commands mit TagScript, Trigger, Levels, Suggestions, Starboard, Sticky Messages, Temp Voice (Join-to-Create mit Steuerungs-Interface), Geburtstage, Feeds, geplante Nachrichten, Erinnerungen, Embed-Builder und Premium-Pakete.
 
 - Architektur: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Roadmap / offene Punkte: [TODO.md](TODO.md)

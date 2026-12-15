@@ -22,7 +22,9 @@ export class DiscordRest {
   }
 
   getGuild(guildId: string) {
-    return this.rest.get(Routes.guild(guildId), { query: new URLSearchParams({ with_counts: 'true' }) }) as Promise<APIGuild & { approximate_member_count?: number }>;
+    return this.rest.get(Routes.guild(guildId), {
+      query: new URLSearchParams({ with_counts: 'true' }),
+    }) as Promise<APIGuild & { approximate_member_count?: number }>;
   }
   getChannels(guildId: string) {
     return this.rest.get(Routes.guildChannels(guildId)) as Promise<APIChannel[]>;
@@ -40,7 +42,9 @@ export class DiscordRest {
     return this.rest.post(Routes.channelMessages(channelId), { body }) as Promise<APIMessage>;
   }
   async sendDm(userId: string, body: RESTPostAPIChannelMessageJSONBody) {
-    const channel = (await this.rest.post(Routes.userChannels(), { body: { recipient_id: userId } })) as { id: string };
+    const channel = (await this.rest.post(Routes.userChannels(), { body: { recipient_id: userId } })) as {
+      id: string;
+    };
     return this.sendMessage(channel.id, body);
   }
   removeBan(guildId: string, userId: string, reason: string) {
@@ -54,7 +58,10 @@ export class DiscordRest {
   }
   /** Timeout aufheben bzw. setzen (ISO-Zeitpunkt oder null). */
   setTimeout(guildId: string, userId: string, until: string | null, reason: string) {
-    return this.rest.patch(Routes.guildMember(guildId, userId), { body: { communication_disabled_until: until }, reason });
+    return this.rest.patch(Routes.guildMember(guildId, userId), {
+      body: { communication_disabled_until: until },
+      reason,
+    });
   }
   leaveGuild(guildId: string) {
     return this.rest.delete(Routes.userGuild(guildId));

@@ -17,6 +17,7 @@ import {
 import type { BotContext } from '../lib/context.js';
 import { buildMessage } from '../lib/send.js';
 import { buildTagContext } from '../lib/tag-context.js';
+import { t } from '@nexora/shared';
 
 interface Option {
   roleId: string;
@@ -60,27 +61,47 @@ function components(rr: ReactionRole, options: Option[]) {
   if (rr.type === 'select') {
     const menu = new StringSelectMenuBuilder()
       .setCustomId(`rrs:${rr.id}`)
-      .setPlaceholder('Rollen auswählen …')
+      .setPlaceholder(t('Rollen auswählen …'))
       .setMinValues(0)
       .setMaxValues(rr.mode === 'unique' ? 1 : Math.min(rr.maxSelect, options.length))
-      .addOptions(options.map((o) => ({ label: o.label ?? o.roleId, value: o.roleId, description: o.description, emoji: o.emoji })));
+      .addOptions(
+        options.map((o) => ({
+          label: o.label ?? o.roleId,
+          value: o.roleId,
+          description: o.description,
+          emoji: o.emoji,
+        })),
+      );
     return [new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu)];
   }
   return [];
 }
 
 /** Erstellt oder aktualisiert die Nachricht im Discord (Dashboard → Discord-Synchronisierung). */
-export async function publishReactionRole(ctx: BotContext, guild: Guild, id: string): Promise<{ messageId: string; url: string }> {
+export async function publishReactionRole(
+  ctx: BotContext,
+  guild: Guild,
+  id: string,
+): Promise<{ messageId: string; url: string }> {
   const rr = await ctx.prisma.reactionRole.findFirst({ where: { id, guildId: guild.id } });
-  if (!rr) throw new Error('Reaction-Role-Konfiguration nicht gefunden');
+  if (!rr) throw new Error(t('Reaction-Role-Konfiguration nicht gefunden'));
   const channel = await guild.channels.fetch(rr.channelId).catch(() => null);
-  if (!channel?.isTextBased()) throw new Error('Kanal nicht gefunden oder kein Textkanal');
+  if (!channel?.isTextBased()) throw new Error(t('Kanal nicht gefunden oder kein Textkanal'));
   const options = rr.options as unknown as Option[];
   const rt = await ctx.settings.get(guild.id);
   const tagCtx = buildTagContext({ guild, user: ctx.client.user!, channel });
-  const built = buildMessage(rr.message as unknown as MessageTemplate, tagCtx, { ent: rt.entitlements, defaultColor: rt.settings.configs.general.embedColor, allowUserPings: false });
-  if (!built) throw new Error('Nachricht ist leer');
-  const payload = { content: built.content ?? '', embeds: built.embeds, components: components(rr, options), allowedMentions: { parse: [] as never[] } };
+  const built = buildMessage(rr.message as unknown as MessageTemplate, tagCtx, {
+    ent: rt.entitlements,
+    defaultColor: rt.settings.configs.general.embedColor,
+    allowUserPings: false,
+  });
+  if (!built) throw new Error(t('Nachricht ist leer'));
+  const payload = {
+    content: built.content ?? '',
+    embeds: built.embeds,
+    components: components(rr, options),
+    allowedMentions: { parse: [] as never[] },
+  };
 
   let message = rr.messageId ? await channel.messages.fetch(rr.messageId).catch(() => null) : null;
   if (message) await message.edit(payload);
@@ -102,12 +123,20 @@ export async function publishReactionRole(ctx: BotContext, guild: Guild, id: str
 }
 
 /** Wendet den Modus an und liefert hinzugefügte/entfernte Rollen. */
-async function applyRole(ctx: BotContext, rr: ReactionRole, member: GuildMember, roleId: string, adding: boolean): Promise<{ added: string[]; removed: string[]; denied?: string }> {
+async function applyRole(
+  ctx: BotContext,
+  rr: ReactionRole,
+  member: GuildMember,
+  roleId: string,
+  adding: boolean,
+): Promise<{ added: string[]; removed: string[]; denied?: string }> {
   const options = rr.options as unknown as Option[];
-  if (rr.requiredRoleIds.length && !rr.requiredRoleIds.some((r) => member.roles.cache.has(r))) return { added: [], removed: [], denied: 'Dir fehlt eine erforderliche Rolle.' };
-  if (rr.blacklistedRoleIds.some((r) => member.roles.cache.has(r))) return { added: [], removed: [], denied: 'Du darfst diese Rollen nicht nutzen.' };
+  if (rr.requiredRoleIds.length && !rr.requiredRoleIds.some((r) => member.roles.cache.has(r)))
+    return { added: [], removed: [], denied: t('Dir fehlt eine erforderliche Rolle.') };
+  if (rr.blacklistedRoleIds.some((r) => member.roles.cache.has(r)))
+    return { added: [], removed: [], denied: t('Du darfst diese Rollen nicht nutzen.') };
   const has = member.roles.cache.has(roleId);
-  const reason = `Reaction Role: ${rr.name}`;
+  const reason = t('Reaction Role: {name}', { name: rr.name });
   const added: string[] = [];
   const removed: string[] = [];
   switch (rr.mode) {
@@ -127,7 +156,8 @@ async function applyRole(ctx: BotContext, rr: ReactionRole, member: GuildMember,
     case 'unique':
       if (adding) {
         if (!has) added.push(roleId);
-        for (const o of options) if (o.roleId !== roleId && member.roles.cache.has(o.roleId)) removed.push(o.roleId);
+        for (const o of options)
+          if (o.roleId !== roleId && member.roles.cache.has(o.roleId)) removed.push(o.roleId);
       } else if (has) removed.push(roleId);
       break;
     default:
@@ -149,11 +179,18 @@ async function applyRole(ctx: BotContext, rr: ReactionRole, member: GuildMember,
   return { added, removed };
 }
 
-export async function handleReaction(ctx: BotContext, reaction: MessageReaction | PartialMessageReaction, user: User | PartialUser, adding: boolean): Promise<void> {
+export async function handleReaction(
+  ctx: BotContext,
+  reaction: MessageReaction | PartialMessageReaction,
+  user: User | PartialUser,
+  adding: boolean,
+): Promise<void> {
   if (user.bot || !reaction.message.guildId) return;
   const rt = await ctx.settings.get(reaction.message.guildId);
   if (!rt.settings.enabled.reactionRoles || !rt.reactionRoleMessages.has(reaction.message.id)) return;
-  const rr = await ctx.prisma.reactionRole.findFirst({ where: { messageId: reaction.message.id, type: 'reaction' } });
+  const rr = await ctx.prisma.reactionRole.findFirst({
+    where: { messageId: reaction.message.id, type: 'reaction' },
+  });
   if (!rr) return;
   const option = (rr.options as unknown as Option[]).find((o) => matchEmoji(o.emoji, reaction));
   if (!option) return;
@@ -162,7 +199,11 @@ export async function handleReaction(ctx: BotContext, reaction: MessageReaction 
   if (!member) return;
   const result = await applyRole(ctx, rr, member, option.roleId, adding);
   // Bei Unique/Binding andere Reaktionen des Benutzers entfernen
-  if (adding && (rr.mode === 'unique' || (rr.mode === 'binding' && result.added.length === 0)) && reaction.message) {
+  if (
+    adding &&
+    (rr.mode === 'unique' || (rr.mode === 'binding' && result.added.length === 0)) &&
+    reaction.message
+  ) {
     const msg = reaction.message.partial ? await reaction.message.fetch() : reaction.message;
     for (const r of msg.reactions.cache.values()) {
       if (rr.mode === 'unique' && matchEmoji(option.emoji, r)) continue;
@@ -176,7 +217,7 @@ export async function handleRoleButton(ctx: BotContext, i: ButtonInteraction<'ca
   const [, rrId, roleId] = i.customId.split(':');
   const rr = await ctx.prisma.reactionRole.findFirst({ where: { id: rrId, guildId: i.guildId } });
   if (!rr || !roleId) {
-    await i.reply({ content: 'Diese Auswahl ist nicht mehr gültig.', ephemeral: true });
+    await i.reply({ content: t('Diese Auswahl ist nicht mehr gültig.'), ephemeral: true });
     return;
   }
   const adding = !i.member.roles.cache.has(roleId) || rr.mode === 'drop';
@@ -184,11 +225,14 @@ export async function handleRoleButton(ctx: BotContext, i: ButtonInteraction<'ca
   await i.reply({ content: res.denied ?? summary(res), ephemeral: true });
 }
 
-export async function handleRoleSelect(ctx: BotContext, i: StringSelectMenuInteraction<'cached'>): Promise<void> {
+export async function handleRoleSelect(
+  ctx: BotContext,
+  i: StringSelectMenuInteraction<'cached'>,
+): Promise<void> {
   const rrId = i.customId.split(':')[1];
   const rr = await ctx.prisma.reactionRole.findFirst({ where: { id: rrId, guildId: i.guildId } });
   if (!rr) {
-    await i.reply({ content: 'Diese Auswahl ist nicht mehr gültig.', ephemeral: true });
+    await i.reply({ content: t('Diese Auswahl ist nicht mehr gültig.'), ephemeral: true });
     return;
   }
   const options = rr.options as unknown as Option[];
@@ -211,7 +255,9 @@ export async function handleRoleSelect(ctx: BotContext, i: StringSelectMenuInter
 
 function summary(r: { added: string[]; removed: string[] }): string {
   const parts: string[] = [];
-  if (r.added.length) parts.push(`✅ Hinzugefügt: ${r.added.map((id) => `<@&${id}>`).join(', ')}`);
-  if (r.removed.length) parts.push(`➖ Entfernt: ${r.removed.map((id) => `<@&${id}>`).join(', ')}`);
-  return parts.join('\n') || 'Keine Änderungen.';
+  if (r.added.length)
+    parts.push(t('✅ Hinzugefügt: {v}', { v: r.added.map((id) => `<@&${id}>`).join(', ') }));
+  if (r.removed.length)
+    parts.push(t('➖ Entfernt: {v}', { v: r.removed.map((id) => `<@&${id}>`).join(', ') }));
+  return parts.join('\n') || t('Keine Änderungen.');
 }

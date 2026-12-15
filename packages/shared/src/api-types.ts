@@ -72,8 +72,22 @@ export interface OverviewDTO {
   memberCount: number;
   botOnline: boolean;
   tier: PlanTier;
-  daily: { day: string; messages: number; joins: number; leaves: number; modActions: number; automodHits: number; commands: number }[];
-  totals: { cases: number; activePunishments: number; automodRules: number; customCommands: number; reactionRoles: number };
+  daily: {
+    day: string;
+    messages: number;
+    joins: number;
+    leaves: number;
+    modActions: number;
+    automodHits: number;
+    commands: number;
+  }[];
+  totals: {
+    cases: number;
+    activePunishments: number;
+    automodRules: number;
+    customCommands: number;
+    reactionRoles: number;
+  };
   recentCases: CaseDTO[];
   enabledModules: ModuleKey[];
 }

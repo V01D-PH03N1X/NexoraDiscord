@@ -4,6 +4,7 @@ import type { BotContext } from '../lib/context.js';
 import { buildMessage } from '../lib/send.js';
 import type { GuildRuntime } from '../lib/settings-cache.js';
 import { buildTagContext } from '../lib/tag-context.js';
+import { t } from '@nexora/shared';
 
 function ordinalPosition(member: GuildMember): number {
   return member.guild.memberCount;
@@ -19,16 +20,28 @@ export async function sendWelcome(ctx: BotContext, rt: GuildRuntime, member: Gui
     if (!w.enabled) continue;
     const ch = member.guild.channels.cache.get(w.channelId);
     if (!ch?.isTextBased()) continue;
-    const msg = buildMessage(w.message, buildTagContext({ guild: member.guild, user: member.user, member, channel: ch, vars }), opts);
+    const msg = buildMessage(
+      w.message,
+      buildTagContext({ guild: member.guild, user: member.user, member, channel: ch, vars }),
+      opts,
+    );
     if (msg) await ch.send(msg).catch((err) => ctx.logger.debug({ err }, 'Welcome fehlgeschlagen'));
   }
   if (cfg.dm.enabled && cfg.dm.message && !member.user.bot) {
-    const msg = buildMessage(cfg.dm.message, buildTagContext({ guild: member.guild, user: member.user, member, vars }), opts);
+    const msg = buildMessage(
+      cfg.dm.message,
+      buildTagContext({ guild: member.guild, user: member.user, member, vars }),
+      opts,
+    );
     if (msg) await member.send(msg).catch(() => undefined);
   }
 }
 
-export async function sendFarewell(ctx: BotContext, rt: GuildRuntime, member: GuildMember | PartialGuildMember): Promise<void> {
+export async function sendFarewell(
+  ctx: BotContext,
+  rt: GuildRuntime,
+  member: GuildMember | PartialGuildMember,
+): Promise<void> {
   if (!rt.settings.enabled.welcome) return;
   const cfg = rt.settings.configs.welcome.farewell;
   if (!cfg.enabled || !cfg.channelId || !cfg.message) return;
@@ -39,7 +52,16 @@ export async function sendFarewell(ctx: BotContext, rt: GuildRuntime, member: Gu
   }
   const ch = member.guild.channels.cache.get(cfg.channelId);
   if (!ch?.isTextBased() || !member.user) return;
-  const msg = buildMessage(cfg.message, buildTagContext({ guild: member.guild, user: member.user, member: member.partial ? null : member, channel: ch }), { ent: rt.entitlements, defaultColor: rt.settings.configs.general.embedColor, allowUserPings: false });
+  const msg = buildMessage(
+    cfg.message,
+    buildTagContext({
+      guild: member.guild,
+      user: member.user,
+      member: member.partial ? null : member,
+      channel: ch,
+    }),
+    { ent: rt.entitlements, defaultColor: rt.settings.configs.general.embedColor, allowUserPings: false },
+  );
   if (msg) await ch.send(msg).catch(() => undefined);
 }
 
@@ -49,8 +71,12 @@ export async function sendBanAnnouncement(ctx: BotContext, rt: GuildRuntime, ban
   if (!cfg.enabled || !cfg.channelId) return;
   const ch = ban.guild.channels.cache.get(cfg.channelId);
   if (!ch?.isTextBased()) return;
-  const template: MessageTemplate = cfg.message ?? { content: '🔨 **{user}** wurde gebannt.' };
-  const msg = buildMessage(template, buildTagContext({ guild: ban.guild, user: ban.user, channel: ch, vars: { reason: ban.reason ?? '' } }), { ent: rt.entitlements, allowUserPings: false });
+  const template: MessageTemplate = cfg.message ?? { content: t('🔨 **{user}** wurde gebannt.') };
+  const msg = buildMessage(
+    template,
+    buildTagContext({ guild: ban.guild, user: ban.user, channel: ch, vars: { reason: ban.reason ?? '' } }),
+    { ent: rt.entitlements, allowUserPings: false },
+  );
   if (msg) await ch.send(msg).catch(() => undefined);
 }
 
@@ -73,28 +99,45 @@ export async function applyJoinRoles(ctx: BotContext, rt: GuildRuntime, member: 
       if (!assignable(r.roleId)) continue;
       if (r.delaySeconds > 0) {
         const job: DelayedAutoroleJob = { guildId: member.guild.id, userId: member.id, roleId: r.roleId };
-        await ctx.queues.autoroles.add('autorole', job, { delay: r.delaySeconds * 1000, attempts: 3, backoff: { type: 'exponential', delay: 30_000 }, removeOnComplete: true, removeOnFail: 100 });
+        await ctx.queues.autoroles.add('autorole', job, {
+          delay: r.delaySeconds * 1000,
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 30_000 },
+          removeOnComplete: true,
+          removeOnFail: 100,
+        });
       } else immediate.push(r.roleId);
     }
   }
   if (cfg.skipBots && member.user.bot && cfg.botRoleIds.length === 0) immediate.length = 0;
 
   if (cfg.sticky.enabled && !member.user.bot) {
-    const snap = await ctx.prisma.stickyRoleSnapshot.findUnique({ where: { guildId_userId: { guildId: member.guild.id, userId: member.id } } });
+    const snap = await ctx.prisma.stickyRoleSnapshot.findUnique({
+      where: { guildId_userId: { guildId: member.guild.id, userId: member.id } },
+    });
     if (snap) immediate.push(...snap.roleIds.filter(assignable));
   }
   const unique = [...new Set(immediate)].filter((id) => !member.roles.cache.has(id));
-  if (unique.length) await member.roles.add(unique, 'Autorollen / Sticky Roles').catch((err) => ctx.logger.debug({ err }, 'Autorollen fehlgeschlagen'));
+  if (unique.length)
+    await member.roles
+      .add(unique, t('Autorollen / Sticky Roles'))
+      .catch((err) => ctx.logger.debug({ err }, 'Autorollen fehlgeschlagen'));
 }
 
 /** Speichert Rollen beim Verlassen für Sticky Roles. */
-export async function snapshotRoles(ctx: BotContext, rt: GuildRuntime, member: GuildMember | PartialGuildMember): Promise<void> {
+export async function snapshotRoles(
+  ctx: BotContext,
+  rt: GuildRuntime,
+  member: GuildMember | PartialGuildMember,
+): Promise<void> {
   if (!rt.settings.enabled.autoroles) return;
   const cfg = rt.settings.configs.autoroles.sticky;
   if (!cfg.enabled || member.partial || member.user.bot) return;
   const roleIds = member.roles.cache
     .filter((r) => r.id !== member.guild.id && !r.managed)
-    .filter((r) => (cfg.roleIds.length === 0 || cfg.roleIds.includes(r.id)) && !cfg.excludedRoleIds.includes(r.id))
+    .filter(
+      (r) => (cfg.roleIds.length === 0 || cfg.roleIds.includes(r.id)) && !cfg.excludedRoleIds.includes(r.id),
+    )
     .map((r) => r.id);
   if (roleIds.length === 0) return;
   await ctx.prisma.stickyRoleSnapshot.upsert({

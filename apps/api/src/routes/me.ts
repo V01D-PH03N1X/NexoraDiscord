@@ -6,14 +6,18 @@ import { decrypt } from '../lib/crypto.js';
 import { ApiError, notFound } from '../lib/errors.js';
 import { destroySession, destroyUserSessions, requireSession } from '../lib/session.js';
 import { isPlatformAdmin } from '../lib/users.js';
+import { t } from '@nexora/shared';
 
 export async function meRoutes(app: FastifyInstance) {
   const { prisma } = app.deps;
 
   app.get('/me', async (req): Promise<MeDTO> => {
     const s = requireSession(req);
-    const [user, ann] = await Promise.all([prisma.user.findUnique({ where: { id: s.userId } }), prisma.globalConfig.findUnique({ where: { key: 'announcement' } })]);
-    if (!user) throw notFound('Benutzer');
+    const [user, ann] = await Promise.all([
+      prisma.user.findUnique({ where: { id: s.userId } }),
+      prisma.globalConfig.findUnique({ where: { key: 'announcement' } }),
+    ]);
+    if (!user) throw notFound(t('Benutzer'));
     const announcement = typeof ann?.value === 'string' && ann.value.trim() ? ann.value : null;
     return {
       announcement,
@@ -39,12 +43,40 @@ export async function meRoutes(app: FastifyInstance) {
   app.get('/me/export', { config: { rateLimit: { max: 3, timeWindow: '1 hour' } } }, async (req, reply) => {
     const s = requireSession(req);
     const uid = s.userId;
-    const [user, subscriptions, invoices, cases, casesAsModerator, notes, levels, reminders, suggestions, votes, stickyRoles, audits] = await Promise.all([
-      prisma.user.findUnique({ where: { id: uid }, select: { id: true, username: true, globalName: true, avatar: true, createdAt: true, lastLoginAt: true } }),
+    const [
+      user,
+      subscriptions,
+      invoices,
+      cases,
+      casesAsModerator,
+      notes,
+      levels,
+      reminders,
+      suggestions,
+      votes,
+      stickyRoles,
+      audits,
+      birthdays,
+      tempVoice,
+    ] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: uid },
+        select: {
+          id: true,
+          username: true,
+          globalName: true,
+          avatar: true,
+          createdAt: true,
+          lastLoginAt: true,
+        },
+      }),
       prisma.subscription.findMany({ where: { userId: uid }, include: { guilds: true } }),
       prisma.invoice.findMany({ where: { userId: uid } }),
       prisma.modCase.findMany({ where: { userId: uid } }),
-      prisma.modCase.findMany({ where: { moderatorId: uid }, select: { guildId: true, caseNumber: true, type: true, createdAt: true } }),
+      prisma.modCase.findMany({
+        where: { moderatorId: uid },
+        select: { guildId: true, caseNumber: true, type: true, createdAt: true },
+      }),
       prisma.modNote.findMany({ where: { OR: [{ userId: uid }, { authorId: uid }] } }),
       prisma.levelMember.findMany({ where: { userId: uid } }),
       prisma.reminder.findMany({ where: { userId: uid } }),
@@ -52,10 +84,28 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.suggestionVote.findMany({ where: { userId: uid } }),
       prisma.stickyRoleSnapshot.findMany({ where: { userId: uid } }),
       prisma.auditLog.findMany({ where: { actorId: uid }, orderBy: { createdAt: 'desc' }, take: 5000 }),
+      prisma.birthday.findMany({ where: { userId: uid } }),
+      prisma.tempVoicePreference.findMany({ where: { userId: uid } }),
     ]);
     await audit(app, { actorId: uid, action: 'gdpr.export' });
     reply.header('Content-Disposition', `attachment; filename="nexora-export-${uid}.json"`);
-    return { exportedAt: new Date().toISOString(), user, subscriptions, invoices, cases, casesAsModerator, notes, levels, reminders, suggestions, votes, stickyRoles, audits };
+    return {
+      exportedAt: new Date().toISOString(),
+      user,
+      subscriptions,
+      invoices,
+      cases,
+      casesAsModerator,
+      notes,
+      levels,
+      reminders,
+      suggestions,
+      votes,
+      stickyRoles,
+      audits,
+      birthdays,
+      tempVoice,
+    };
   });
 
   /**
@@ -66,18 +116,32 @@ export async function meRoutes(app: FastifyInstance) {
   app.delete('/me', { config: { rateLimit: { max: 3, timeWindow: '1 hour' } } }, async (req, reply) => {
     const s = requireSession(req);
     const uid = s.userId;
-    const activeSubs = await prisma.subscription.count({ where: { userId: uid, provider: 'stripe', status: { in: ['ACTIVE', 'TRIALING', 'PAST_DUE'] }, cancelAtPeriodEnd: false } });
-    if (activeSubs > 0) throw new ApiError(409, 'ACTIVE_SUBSCRIPTION', 'Bitte kündige zuerst dein aktives Abonnement.');
+    const activeSubs = await prisma.subscription.count({
+      where: {
+        userId: uid,
+        provider: 'stripe',
+        status: { in: ['ACTIVE', 'TRIALING', 'PAST_DUE'] },
+        cancelAtPeriodEnd: false,
+      },
+    });
+    if (activeSubs > 0)
+      throw new ApiError(409, 'ACTIVE_SUBSCRIPTION', t('Bitte kündige zuerst dein aktives Abonnement.'));
     const user = await prisma.user.findUnique({ where: { id: uid } });
-    if (user?.accessTokenEnc) await app.deps.oauth.revoke(decrypt(user.accessTokenEnc, app.deps.env.TOKEN_ENCRYPTION_KEY));
+    if (user?.accessTokenEnc)
+      await app.deps.oauth.revoke(decrypt(user.accessTokenEnc, app.deps.env.TOKEN_ENCRYPTION_KEY));
     await prisma.$transaction([
       prisma.levelMember.deleteMany({ where: { userId: uid } }),
       prisma.reminder.deleteMany({ where: { userId: uid } }),
+      prisma.birthday.deleteMany({ where: { userId: uid } }),
+      prisma.tempVoicePreference.deleteMany({ where: { userId: uid } }),
       prisma.suggestionVote.deleteMany({ where: { userId: uid } }),
       prisma.suggestion.updateMany({ where: { authorId: uid }, data: { authorId: '0', anonymous: true } }),
       prisma.stickyRoleSnapshot.deleteMany({ where: { userId: uid } }),
       prisma.modNote.deleteMany({ where: { userId: uid } }),
-      prisma.modCase.updateMany({ where: { userId: uid }, data: { userTag: null, reason: '[gelöscht auf Anfrage]' } }),
+      prisma.modCase.updateMany({
+        where: { userId: uid },
+        data: { userTag: null, reason: t('[gelöscht auf Anfrage]') },
+      }),
       prisma.auditLog.updateMany({ where: { actorId: uid }, data: { metadata: undefined } }),
       prisma.user.delete({ where: { id: uid } }),
     ]);

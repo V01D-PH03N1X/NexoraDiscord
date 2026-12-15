@@ -1,5 +1,6 @@
 import { DISCORD_API } from '@nexora/discord';
 import { ApiError } from './errors.js';
+import { t } from '@nexora/shared';
 
 export interface OAuthTokens {
   access_token: string;
@@ -67,7 +68,7 @@ export class DiscordOAuth {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ client_id: this.clientId, client_secret: this.clientSecret, ...body }),
     });
-    if (!res.ok) throw new ApiError(401, 'OAUTH_FAILED', 'Discord-Anmeldung fehlgeschlagen');
+    if (!res.ok) throw new ApiError(401, 'OAUTH_FAILED', t('Discord-Anmeldung fehlgeschlagen'));
     return (await res.json()) as OAuthTokens;
   }
 
@@ -88,13 +89,21 @@ export class DiscordOAuth {
   }
 
   private async get<T>(path: string, accessToken: string): Promise<T> {
-    const res = await this.fetchImpl(`${DISCORD_API}${path}`, { headers: { Authorization: `Bearer ${accessToken}` } });
-    if (res.status === 401) throw new ApiError(401, 'OAUTH_EXPIRED', 'Discord-Sitzung abgelaufen, bitte neu anmelden');
+    const res = await this.fetchImpl(`${DISCORD_API}${path}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (res.status === 401)
+      throw new ApiError(401, 'OAUTH_EXPIRED', t('Discord-Sitzung abgelaufen, bitte neu anmelden'));
     if (res.status === 429) {
       const retry = Number(res.headers.get('retry-after') ?? 1);
-      throw new ApiError(429, 'RATE_LIMITED', `Discord-Rate-Limit, bitte in ${Math.ceil(retry)}s erneut versuchen`);
+      throw new ApiError(
+        429,
+        'RATE_LIMITED',
+        t('Discord-Rate-Limit, bitte in {v}s erneut versuchen', { v: Math.ceil(retry) }),
+      );
     }
-    if (!res.ok) throw new ApiError(502, 'DISCORD_ERROR', `Discord-API-Fehler (${res.status})`);
+    if (!res.ok)
+      throw new ApiError(502, 'DISCORD_ERROR', t('Discord-API-Fehler ({status})', { status: res.status }));
     return (await res.json()) as T;
   }
 

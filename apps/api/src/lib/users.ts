@@ -1,4 +1,4 @@
-import { cacheKeys, canManageGuild } from '@nexora/shared';
+import { t, cacheKeys, canManageGuild } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import { decrypt, encrypt } from './crypto.js';
 import { ApiError } from './errors.js';
@@ -17,15 +17,21 @@ export function tokenFields(app: FastifyInstance, tokens: OAuthTokens) {
 export async function getAccessToken(app: FastifyInstance, userId: string): Promise<string> {
   const { prisma, env, oauth } = app.deps;
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user?.accessTokenEnc || !user.refreshTokenEnc) throw new ApiError(401, 'OAUTH_EXPIRED', 'Bitte erneut anmelden');
-  if (user.tokenExpiresAt && user.tokenExpiresAt > new Date()) return decrypt(user.accessTokenEnc, env.TOKEN_ENCRYPTION_KEY);
+  if (!user?.accessTokenEnc || !user.refreshTokenEnc)
+    throw new ApiError(401, 'OAUTH_EXPIRED', t('Bitte erneut anmelden'));
+  if (user.tokenExpiresAt && user.tokenExpiresAt > new Date())
+    return decrypt(user.accessTokenEnc, env.TOKEN_ENCRYPTION_KEY);
   const tokens = await oauth.refresh(decrypt(user.refreshTokenEnc, env.TOKEN_ENCRYPTION_KEY));
   await prisma.user.update({ where: { id: userId }, data: tokenFields(app, tokens) });
   return tokens.access_token;
 }
 
 /** Server des Benutzers (60 s gecacht, um Discord-Rate-Limits zu schonen). */
-export async function getUserGuilds(app: FastifyInstance, userId: string, fresh = false): Promise<DiscordPartialGuild[]> {
+export async function getUserGuilds(
+  app: FastifyInstance,
+  userId: string,
+  fresh = false,
+): Promise<DiscordPartialGuild[]> {
   const key = cacheKeys.userGuilds(userId);
   if (!fresh) {
     const cached = await app.deps.redis.get(key);
@@ -45,7 +51,11 @@ export function isPlatformAdmin(app: FastifyInstance, userId: string): boolean {
  * Prüft, ob der Benutzer eine im Dashboard hinterlegte Manager-Rolle besitzt (Einstellungen → Allgemein).
  * Rollen werden über den Bot-Token gelesen; das Ergebnis wird 60 s gecacht.
  */
-export async function hasManagerRole(app: FastifyInstance, guildId: string, userId: string): Promise<boolean> {
+export async function hasManagerRole(
+  app: FastifyInstance,
+  guildId: string,
+  userId: string,
+): Promise<boolean> {
   const key = `nexora:manager:${guildId}:${userId}`;
   const cached = await app.deps.redis.get(key);
   if (cached !== null) return cached === '1';
@@ -69,12 +79,16 @@ export async function hasManagerRole(app: FastifyInstance, guildId: string, user
  * oder eine vom Server festgelegte Manager-Rolle.
  * Plattform-Admins haben Lesezugriff auf alle Server mit Bot.
  */
-export async function assertGuildAccess(app: FastifyInstance, userId: string, guildId: string): Promise<DiscordPartialGuild | null> {
-  if (!/^\d{17,20}$/.test(guildId)) throw new ApiError(400, 'BAD_REQUEST', 'Ungültige Server-ID');
+export async function assertGuildAccess(
+  app: FastifyInstance,
+  userId: string,
+  guildId: string,
+): Promise<DiscordPartialGuild | null> {
+  if (!/^\d{17,20}$/.test(guildId)) throw new ApiError(400, 'BAD_REQUEST', t('Ungültige Server-ID'));
   const guilds = await getUserGuilds(app, userId);
   const guild = guilds.find((g) => g.id === guildId);
   if (guild && canManageGuild(guild.permissions, guild.owner)) return guild;
   if (guild && (await hasManagerRole(app, guildId, userId))) return guild;
   if (isPlatformAdmin(app, userId)) return null;
-  throw new ApiError(403, 'FORBIDDEN', 'Du hast keine Berechtigung, diesen Server zu verwalten');
+  throw new ApiError(403, 'FORBIDDEN', t('Du hast keine Berechtigung, diesen Server zu verwalten'));
 }

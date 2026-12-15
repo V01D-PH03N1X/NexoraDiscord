@@ -9,6 +9,7 @@
  * zur Anzeige – die Durchsetzung erfolgt immer serverseitig.
  */
 
+import { t } from '@nexora/shared';
 export const PLAN_TIERS = ['FREE', 'PREMIUM', 'PREMIUM_PLUS'] as const;
 export type PlanTier = (typeof PLAN_TIERS)[number];
 
@@ -234,8 +235,11 @@ export class EntitlementError extends Error {
   ) {
     super(
       limit === 0
-        ? `Die Funktion „${FEATURES[feature].label}“ erfordert ${requiredTier ?? 'ein höheres Paket'}.`
-        : `Limit erreicht: ${FEATURES[feature].label} (max. ${limit}).`,
+        ? t('Die Funktion „{label}“ erfordert {v}.', {
+            label: t(FEATURES[feature].label),
+            v: requiredTier ?? t('ein höheres Paket'),
+          })
+        : t('Limit erreicht: {label} (max. {limit}).', { label: t(FEATURES[feature].label), limit }),
     );
   }
 }
@@ -255,7 +259,12 @@ export function requiredTierFor(feature: FeatureKey, needed: number): PlanTier |
  * Prüft, ob nach dem Hinzufügen von `adding` Einträgen zu `current` das Limit eingehalten wird.
  * Wirft `EntitlementError`, wenn nicht.
  */
-export function assertWithinLimit(ctx: EntitlementContext, feature: FeatureKey, current: number, adding = 1): void {
+export function assertWithinLimit(
+  ctx: EntitlementContext,
+  feature: FeatureKey,
+  current: number,
+  adding = 1,
+): void {
   const limit = getLimit(ctx, feature);
   if (current + adding > limit) {
     throw new EntitlementError(feature, limit, requiredTierFor(feature, current + adding));

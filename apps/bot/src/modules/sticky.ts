@@ -22,7 +22,11 @@ export async function repostSticky(ctx: BotContext, guild: Guild, stickyId: stri
       return;
     }
     const rt = await ctx.settings.get(guild.id);
-    const msg = buildMessage(sticky.message as unknown as MessageTemplate, buildTagContext({ guild, user: ctx.client.user!, channel }), { ent: rt.entitlements, defaultColor: rt.settings.configs.general.embedColor, allowUserPings: false });
+    const msg = buildMessage(
+      sticky.message as unknown as MessageTemplate,
+      buildTagContext({ guild, user: ctx.client.user!, channel }),
+      { ent: rt.entitlements, defaultColor: rt.settings.configs.general.embedColor, allowUserPings: false },
+    );
     if (!msg) return;
     const posted = await channel.send(msg);
     await ctx.prisma.stickyMessage.update({ where: { id: sticky.id }, data: { lastMessageId: posted.id } });
@@ -32,10 +36,17 @@ export async function repostSticky(ctx: BotContext, guild: Guild, stickyId: stri
 }
 
 /** Nach neuen Nachrichten (gedrosselt) die Sticky Message ans Kanalende verschieben. */
-export async function handleStickyMessage(ctx: BotContext, message: Message<true>, enabled: boolean, stickyChannels: Set<string>): Promise<void> {
+export async function handleStickyMessage(
+  ctx: BotContext,
+  message: Message<true>,
+  enabled: boolean,
+  stickyChannels: Set<string>,
+): Promise<void> {
   if (!enabled || !stickyChannels.has(message.channelId)) return;
   if (message.author.id === ctx.client.user!.id) return;
-  const sticky = await ctx.prisma.stickyMessage.findUnique({ where: { guildId_channelId: { guildId: message.guildId, channelId: message.channelId } } });
+  const sticky = await ctx.prisma.stickyMessage.findUnique({
+    where: { guildId_channelId: { guildId: message.guildId, channelId: message.channelId } },
+  });
   if (!sticky?.enabled) return;
   const n = (counters.get(sticky.id) ?? 0) + 1;
   if (n < sticky.repostAfterMessages) {

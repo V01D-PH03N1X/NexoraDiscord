@@ -1,0 +1,13 @@
+# Prometheus-Konfiguration für das Compose-Profil "monitoring":
+#   docker compose --profile monitoring up -d
+# Die Metrik-Ports sind nur im internen Docker-Netz erreichbar.
+global:
+  scrape_interval: 30s
+
+scrape_configs:
+  - job_name: nexora-api
+    static_configs: [{ targets: ['api:9464'] }]
+  - job_name: nexora-bot
+    static_configs: [{ targets: ['bot:4100'] }]
+  - job_name: nexora-worker
+    static_configs: [{ targets: ['worker:4200'] }]

@@ -1,18 +1,30 @@
 import { createCase } from '@nexora/database';
 import { renderMessage } from '@nexora/discord';
-import { cacheKeys, nextCronRun, type MessageTemplate } from '@nexora/shared';
-import type { WorkerContext } from '../context.js';
+import { DEFAULT_LOCALE, t, tl, cacheKeys, nextCronRun, type MessageTemplate } from '@nexora/shared';
+import { guildLocale, inGuild, type WorkerContext } from '../context.js';
 import { workerTagContext } from '../tag.js';
 
 /** Fällige Erinnerungen versenden. Atomare Übernahme verhindert Doppelversand bei mehreren Workern. */
 export async function processReminders(ctx: WorkerContext): Promise<number> {
-  const due = await ctx.prisma.reminder.findMany({ where: { sentAt: null, remindAt: { lte: new Date() } }, take: 100, orderBy: { remindAt: 'asc' } });
+  const due = await ctx.prisma.reminder.findMany({
+    where: { sentAt: null, remindAt: { lte: new Date() } },
+    take: 100,
+    orderBy: { remindAt: 'asc' },
+  });
   let sent = 0;
   for (const r of due) {
-    const claimed = await ctx.prisma.reminder.updateMany({ where: { id: r.id, sentAt: null }, data: { sentAt: new Date() } });
+    const claimed = await ctx.prisma.reminder.updateMany({
+      where: { id: r.id, sentAt: null },
+      data: { sentAt: new Date() },
+    });
     if (claimed.count === 0) continue;
+    const locale = r.guildId ? await guildLocale(ctx, r.guildId) : DEFAULT_LOCALE;
     const body = {
-      content: `⏰ <@${r.userId}>${r.mentionRoleId ? ` <@&${r.mentionRoleId}>` : ''} Erinnerung: ${r.content}`.slice(0, 2000),
+      content: tl(locale, '⏰ <@{userId}>{v} Erinnerung: {content}', {
+        userId: r.userId,
+        v: r.mentionRoleId ? ` <@&${r.mentionRoleId}>` : '',
+        content: r.content,
+      }).slice(0, 2000),
       allowed_mentions: { users: [r.userId], roles: r.mentionRoleId ? [r.mentionRoleId] : [] },
     };
     try {
@@ -27,7 +39,10 @@ export async function processReminders(ctx: WorkerContext): Promise<number> {
     if (r.repeatSeconds > 0) {
       let next = r.remindAt.getTime() + r.repeatSeconds * 1000;
       while (next <= Date.now()) next += r.repeatSeconds * 1000;
-      await ctx.prisma.reminder.update({ where: { id: r.id }, data: { sentAt: null, remindAt: new Date(next) } });
+      await ctx.prisma.reminder.update({
+        where: { id: r.id },
+        data: { sentAt: null, remindAt: new Date(next) },
+      });
     }
   }
   return sent;
@@ -36,18 +51,30 @@ export async function processReminders(ctx: WorkerContext): Promise<number> {
 /** Geplante Nachrichten (einmalig oder Cron) senden und nächsten Termin berechnen. */
 export async function processScheduled(ctx: WorkerContext): Promise<number> {
   const now = new Date();
-  const due = await ctx.prisma.scheduledMessage.findMany({ where: { enabled: true, nextRunAt: { lte: now } }, take: 100 });
+  const due = await ctx.prisma.scheduledMessage.findMany({
+    where: { enabled: true, nextRunAt: { lte: now } },
+    take: 100,
+  });
   let sent = 0;
   for (const s of due) {
     const next = s.cron ? nextCronRun(s.cron, s.timezone, now) : null;
-    const claimed = await ctx.prisma.scheduledMessage.updateMany({ where: { id: s.id, nextRunAt: s.nextRunAt }, data: { nextRunAt: next, lastRunAt: now, enabled: Boolean(next) } });
+    const claimed = await ctx.prisma.scheduledMessage.updateMany({
+      where: { id: s.id, nextRunAt: s.nextRunAt },
+      data: { nextRunAt: next, lastRunAt: now, enabled: Boolean(next) },
+    });
     if (claimed.count === 0) continue;
-    const module = await ctx.prisma.guildModule.findUnique({ where: { guildId_module: { guildId: s.guildId, module: 'scheduled' } } });
+    const module = await ctx.prisma.guildModule.findUnique({
+      where: { guildId_module: { guildId: s.guildId, module: 'scheduled' } },
+    });
     if (module && !module.enabled) continue;
     const tagCtx = await workerTagContext(ctx, s.guildId);
-    const rendered = renderMessage(s.message as unknown as MessageTemplate, tagCtx, { allowRoleIds: s.mentionRoleId ? [s.mentionRoleId] : [], allowUserPings: false });
+    const rendered = renderMessage(s.message as unknown as MessageTemplate, tagCtx, {
+      allowRoleIds: s.mentionRoleId ? [s.mentionRoleId] : [],
+      allowUserPings: false,
+    });
     if (rendered.empty) continue;
-    if (s.mentionRoleId) rendered.body.content = `<@&${s.mentionRoleId}> ${rendered.body.content ?? ''}`.trim();
+    if (s.mentionRoleId)
+      rendered.body.content = `<@&${s.mentionRoleId}> ${rendered.body.content ?? ''}`.trim();
     try {
       await ctx.discord.sendMessage(s.channelId, rendered.body);
       sent++;
@@ -62,16 +89,37 @@ export async function processScheduled(ctx: WorkerContext): Promise<number> {
 export async function processExpirations(ctx: WorkerContext): Promise<void> {
   const now = new Date();
   // Discord beendet Timeouts selbst – nur Status aktualisieren
-  await ctx.prisma.modCase.updateMany({ where: { type: 'TIMEOUT', active: true, expiresAt: { lte: now } }, data: { active: false } });
+  await ctx.prisma.modCase.updateMany({
+    where: { type: 'TIMEOUT', active: true, expiresAt: { lte: now } },
+    data: { active: false },
+  });
 
-  const overdueBans = await ctx.prisma.modCase.findMany({ where: { type: 'TEMPBAN', active: true, expiresAt: { lte: new Date(now.getTime() - 5 * 60_000) } }, take: 50 });
+  const overdueBans = await ctx.prisma.modCase.findMany({
+    where: { type: 'TEMPBAN', active: true, expiresAt: { lte: new Date(now.getTime() - 5 * 60_000) } },
+    take: 50,
+  });
   for (const c of overdueBans) {
     try {
-      await ctx.discord.removeBan(c.guildId, c.userId, `Temporärer Bann abgelaufen (Fall #${c.caseNumber})`).catch((err: { status?: number }) => {
-        if (err.status !== 404) throw err;
+      await inGuild(ctx, c.guildId, async () => {
+        await ctx.discord
+          .removeBan(
+            c.guildId,
+            c.userId,
+            t('Temporärer Bann abgelaufen (Fall #{caseNumber})', { caseNumber: c.caseNumber }),
+          )
+          .catch((err: { status?: number }) => {
+            if (err.status !== 404) throw err;
+          });
+        await ctx.prisma.modCase.update({ where: { id: c.id }, data: { active: false } });
+        await createCase(ctx.prisma, {
+          guildId: c.guildId,
+          type: 'UNBAN',
+          userId: c.userId,
+          moderatorId: ctx.env.DISCORD_CLIENT_ID,
+          reason: t('Automatisch: Tempban #{caseNumber} abgelaufen', { caseNumber: c.caseNumber }),
+          automod: true,
+        });
       });
-      await ctx.prisma.modCase.update({ where: { id: c.id }, data: { active: false } });
-      await createCase(ctx.prisma, { guildId: c.guildId, type: 'UNBAN', userId: c.userId, moderatorId: ctx.env.DISCORD_CLIENT_ID, reason: `Automatisch: Tempban #${c.caseNumber} abgelaufen`, automod: true });
     } catch (err) {
       ctx.logger.warn({ err, case: c.id }, 'Tempban-Aufhebung fehlgeschlagen');
     }
@@ -79,15 +127,22 @@ export async function processExpirations(ctx: WorkerContext): Promise<void> {
 
   const roles = await ctx.prisma.temporaryRole.findMany({ where: { expiresAt: { lte: now } }, take: 200 });
   for (const r of roles) {
-    await ctx.discord.removeRole(r.guildId, r.userId, r.roleId, 'Temporäre Rolle abgelaufen').catch(() => undefined);
+    await inGuild(ctx, r.guildId, () =>
+      ctx.discord.removeRole(r.guildId, r.userId, r.roleId, t('Temporäre Rolle abgelaufen')),
+    ).catch(() => undefined);
     await ctx.prisma.temporaryRole.delete({ where: { id: r.id } }).catch(() => undefined);
   }
 
   // Abgelaufene Premium-Vergaben: Entitlement-Caches invalidieren
-  const expired = await ctx.prisma.guildPremium.findMany({ where: { expiresAt: { lte: now, gte: new Date(now.getTime() - 120_000) } } });
+  const expired = await ctx.prisma.guildPremium.findMany({
+    where: { expiresAt: { lte: now, gte: new Date(now.getTime() - 120_000) } },
+  });
   for (const p of expired) {
     await ctx.redis.del(cacheKeys.guildEntitlements(p.guildId));
-    await ctx.redis.publish('nexora:config:invalidate', JSON.stringify({ guildId: p.guildId, scope: 'entitlements' }));
+    await ctx.redis.publish(
+      'nexora:config:invalidate',
+      JSON.stringify({ guildId: p.guildId, scope: 'entitlements' }),
+    );
   }
 }
 
@@ -98,16 +153,25 @@ export async function processRetention(ctx: WorkerContext): Promise<void> {
     const days = Number((m.config as { dataRetentionDays?: number }).dataRetentionDays ?? 0);
     if (!days) continue;
     const before = new Date(Date.now() - days * 86_400_000);
-    await ctx.prisma.modCase.deleteMany({ where: { guildId: m.guildId, createdAt: { lt: before }, active: false } });
+    await ctx.prisma.modCase.deleteMany({
+      where: { guildId: m.guildId, createdAt: { lt: before }, active: false },
+    });
     await ctx.prisma.modNote.deleteMany({ where: { guildId: m.guildId, createdAt: { lt: before } } });
     await ctx.prisma.guildDailyStats.deleteMany({ where: { guildId: m.guildId, day: { lt: before } } });
     await ctx.prisma.auditLog.deleteMany({ where: { guildId: m.guildId, createdAt: { lt: before } } });
   }
   // Plattformweite Fristen
-  await ctx.prisma.errorLog.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 30 * 86_400_000) } } });
-  await ctx.prisma.reminder.deleteMany({ where: { sentAt: { lt: new Date(Date.now() - 30 * 86_400_000) }, repeatSeconds: 0 } });
+  await ctx.prisma.errorLog.deleteMany({
+    where: { createdAt: { lt: new Date(Date.now() - 30 * 86_400_000) } },
+  });
+  await ctx.prisma.reminder.deleteMany({
+    where: { sentAt: { lt: new Date(Date.now() - 30 * 86_400_000) }, repeatSeconds: 0 },
+  });
   // Server, die den Bot vor über 30 Tagen entfernt haben: Daten löschen
-  const gone = await ctx.prisma.guild.findMany({ where: { botPresent: false, leftAt: { lt: new Date(Date.now() - 30 * 86_400_000) } }, select: { id: true } });
+  const gone = await ctx.prisma.guild.findMany({
+    where: { botPresent: false, leftAt: { lt: new Date(Date.now() - 30 * 86_400_000) } },
+    select: { id: true },
+  });
   for (const g of gone) await purgeGuild(ctx, g.id);
 }
 
@@ -125,6 +189,8 @@ export async function purgeGuild(ctx: WorkerContext, guildId: string): Promise<v
     ctx.prisma.stickyMessage.deleteMany({ where }),
     ctx.prisma.levelMember.deleteMany({ where }),
     ctx.prisma.tempChannel.deleteMany({ where }),
+    ctx.prisma.tempVoicePreference.deleteMany({ where }),
+    ctx.prisma.birthday.deleteMany({ where }),
     ctx.prisma.customCommand.deleteMany({ where }),
     ctx.prisma.trigger.deleteMany({ where }),
     ctx.prisma.reminder.deleteMany({ where }),

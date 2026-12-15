@@ -1,4 +1,5 @@
 import {
+  t,
   assertWithinLimit,
   automodRuleInputSchema,
   customCommandInputSchema,
@@ -36,24 +37,40 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   registerCrud<AutomodRuleInput, Awaited<ReturnType<typeof prisma.automodRule.create>>>(app, {
     path: '/automod/rules',
     scope: 'automod',
-    label: 'Automod-Regel',
+    label: t('Automod-Regel'),
     delegate: () => prisma.automodRule,
     schema: automodRuleInputSchema,
     feature: 'automod.rules',
     orderBy: { priority: 'asc' },
-    toData: (input) => ({ name: input.name, type: input.conditions.type, enabled: input.enabled, data: input }),
+    toData: (input) => ({
+      name: input.name,
+      type: input.conditions.type,
+      enabled: input.enabled,
+      data: input,
+    }),
     toDto: withData,
     validate: async (app2, guildId, input, ent) => {
       if (input.conditions.type === 'regex') {
-        if (input.conditions.patterns.some((p) => !isRegexSafe(p))) throw badRequest('Regex ist ungültig oder potenziell zu aufwendig (verschachtelte Quantoren)');
+        if (input.conditions.patterns.some((p) => !isRegexSafe(p)))
+          throw badRequest(t('Regex ist ungültig oder potenziell zu aufwendig (verschachtelte Quantoren)'));
         const regexRules = await prisma.automodRule.count({ where: { guildId, type: 'regex' } });
         assertWithinLimit(ent, 'automod.regexRules', regexRules);
       }
-      await assertGuildChannels(app2, guildId, [...input.exemptChannelIds, ...input.onlyChannelIds, ...input.actions.map((a) => a.channelId)]);
+      await assertGuildChannels(app2, guildId, [
+        ...input.exemptChannelIds,
+        ...input.onlyChannelIds,
+        ...input.actions.map((a) => a.channelId),
+      ]);
       const roleActions = input.actions.filter((a) => a.type === 'addRole');
-      if (roleActions.some((a) => !a.roleId)) throw badRequest('Aktion „Rolle hinzufügen“ benötigt eine Rolle');
-      await assertAssignableRoles(app2, guildId, roleActions.map((a) => a.roleId!));
-      if (input.actions.some((a) => (a.type === 'timeout' || a.type === 'tempban') && !a.durationSeconds)) throw badRequest('Timeout/Tempban benötigt eine Dauer');
+      if (roleActions.some((a) => !a.roleId))
+        throw badRequest(t('Aktion „Rolle hinzufügen“ benötigt eine Rolle'));
+      await assertAssignableRoles(
+        app2,
+        guildId,
+        roleActions.map((a) => a.roleId!),
+      );
+      if (input.actions.some((a) => (a.type === 'timeout' || a.type === 'tempban') && !a.durationSeconds))
+        throw badRequest(t('Timeout/Tempban benötigt eine Dauer'));
     },
   });
 
@@ -62,7 +79,11 @@ export async function guildResourceRoutes(app: FastifyInstance) {
     const { guildId } = req.params as { guildId: string };
     const ids = (req.body as { ids?: unknown })?.ids;
     if (!Array.isArray(ids) || ids.some((i) => typeof i !== 'string')) throw badRequest('ids erwartet');
-    await prisma.$transaction((ids as string[]).map((id, priority) => prisma.automodRule.updateMany({ where: { id, guildId }, data: { priority } })));
+    await prisma.$transaction(
+      (ids as string[]).map((id, priority) =>
+        prisma.automodRule.updateMany({ where: { id, guildId }, data: { priority } }),
+      ),
+    );
     return { ok: true };
   });
 
@@ -88,15 +109,23 @@ export async function guildResourceRoutes(app: FastifyInstance) {
     }),
     validate: async (app2, guildId, input, ent) => {
       assertWithinLimit(ent, 'reactionRoles.rolesPerMessage', 0, input.options.length);
-      if (input.type === 'reaction' && input.options.length > 20) throw badRequest('Discord erlaubt maximal 20 Reaktionen pro Nachricht');
+      if (input.type === 'reaction' && input.options.length > 20)
+        throw badRequest(t('Discord erlaubt maximal 20 Reaktionen pro Nachricht'));
       await assertGuildChannels(app2, guildId, [input.channelId]);
-      await assertAssignableRoles(app2, guildId, input.options.map((o) => o.roleId));
+      await assertAssignableRoles(
+        app2,
+        guildId,
+        input.options.map((o) => o.roleId),
+      );
     },
     afterChange: async (app2, guildId, row, op) => {
       if (op === 'delete' && row.messageId) {
-        await sendBotCommand(app2, { type: 'reactionRole.delete', guildId, channelId: row.channelId, messageId: row.messageId }).catch((err) =>
-          app2.log.warn({ err }, 'Reaction-Role-Nachricht konnte nicht gelöscht werden'),
-        );
+        await sendBotCommand(app2, {
+          type: 'reactionRole.delete',
+          guildId,
+          channelId: row.channelId,
+          messageId: row.messageId,
+        }).catch((err) => app2.log.warn({ err }, 'Reaction-Role-Nachricht konnte nicht gelöscht werden'));
       }
     },
   });
@@ -105,7 +134,7 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   app.post('/reaction-roles/:id/publish', async (req) => {
     const { guildId, id } = req.params as { guildId: string; id: string };
     const rr = await prisma.reactionRole.findFirst({ where: { id, guildId } });
-    if (!rr) throw notFound('Reaction-Role-Nachricht');
+    if (!rr) throw notFound(t('Reaction-Role-Nachricht'));
     const result = await sendBotCommand(app, { type: 'reactionRole.publish', guildId, reactionRoleId: id });
     await audit(app, { guildId, actorId: req.session!.userId, action: 'reactionRoles.publish', target: id });
     return result.data ?? { ok: true };
@@ -115,7 +144,7 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   registerCrud<CustomCommandInput, Awaited<ReturnType<typeof prisma.customCommand.create>>>(app, {
     path: '/custom-commands',
     scope: 'customCommands',
-    label: 'Befehl',
+    label: t('Befehl'),
     delegate: () => prisma.customCommand,
     schema: customCommandInputSchema,
     feature: 'customCommands.count',
@@ -124,8 +153,19 @@ export async function guildResourceRoutes(app: FastifyInstance) {
     toDto: withData,
     validate: async (app2, guildId, input) => {
       await assertGuildChannels(app2, guildId, [...input.allowedChannelIds, ...input.deniedChannelIds]);
-      const clash = await prisma.customCommand.findFirst({ where: { guildId, name: { not: input.name }, OR: [{ name: { in: input.aliases } }, { aliases: { hasSome: [input.name, ...input.aliases] } }] } });
-      if (clash) throw new ApiError(409, 'CONFLICT', `Name oder Alias kollidiert mit „${clash.name}“`);
+      const clash = await prisma.customCommand.findFirst({
+        where: {
+          guildId,
+          name: { not: input.name },
+          OR: [{ name: { in: input.aliases } }, { aliases: { hasSome: [input.name, ...input.aliases] } }],
+        },
+      });
+      if (clash)
+        throw new ApiError(
+          409,
+          'CONFLICT',
+          t('Name oder Alias kollidiert mit „{name}“', { name: clash.name }),
+        );
     },
     afterChange: async (app2, guildId) => {
       await sendBotCommand(app2, { type: 'commands.sync', guildId }).catch(() => undefined);
@@ -136,7 +176,7 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   registerCrud(app, {
     path: '/triggers',
     scope: 'triggers',
-    label: 'Trigger',
+    label: t('Trigger'),
     delegate: () => prisma.trigger,
     schema: triggerInputSchema,
     feature: 'triggers.count',
@@ -145,10 +185,17 @@ export async function guildResourceRoutes(app: FastifyInstance) {
     toDto: withData,
     validate: async (app2, guildId, input, ent) => {
       assertWithinLimit(ent, 'triggers.actionsPerTrigger', 0, input.actions.length);
-      if (input.matchType === 'regex' && !isRegexSafe(input.pattern)) throw badRequest('Regex ist potenziell zu aufwendig');
-      const roles = input.actions.flatMap((a) => (a.type === 'addRole' || a.type === 'removeRole' ? [a.roleId] : []));
+      if (input.matchType === 'regex' && !isRegexSafe(input.pattern))
+        throw badRequest(t('Regex ist potenziell zu aufwendig'));
+      const roles = input.actions.flatMap((a) =>
+        a.type === 'addRole' || a.type === 'removeRole' ? [a.roleId] : [],
+      );
       await assertAssignableRoles(app2, guildId, roles);
-      await assertGuildChannels(app2, guildId, input.actions.flatMap((a) => (a.type === 'sendMessage' ? [a.channelId] : [])));
+      await assertGuildChannels(
+        app2,
+        guildId,
+        input.actions.flatMap((a) => (a.type === 'sendMessage' ? [a.channelId] : [])),
+      );
     },
   });
 
@@ -156,14 +203,22 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   registerCrud(app, {
     path: '/sticky',
     scope: 'sticky',
-    label: 'Sticky Message',
+    label: t('Sticky Message'),
     delegate: () => prisma.stickyMessage,
     schema: stickyInputSchema,
     feature: 'sticky.count',
-    toData: (i) => ({ channelId: i.channelId, message: i.message, enabled: i.enabled, repostAfterMessages: i.repostAfterMessages }),
+    toData: (i) => ({
+      channelId: i.channelId,
+      message: i.message,
+      enabled: i.enabled,
+      repostAfterMessages: i.repostAfterMessages,
+    }),
     validate: async (app2, guildId, input) => assertGuildChannels(app2, guildId, [input.channelId]),
     afterChange: async (app2, guildId, row, op) => {
-      if (op !== 'delete') await sendBotCommand(app2, { type: 'sticky.refresh', guildId, stickyId: row.id }).catch(() => undefined);
+      if (op !== 'delete')
+        await sendBotCommand(app2, { type: 'sticky.refresh', guildId, stickyId: row.id }).catch(
+          () => undefined,
+        );
     },
   });
 
@@ -171,14 +226,25 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   registerCrud(app, {
     path: '/feeds',
     scope: 'feeds',
-    label: 'Feed',
+    label: t('Feed'),
     delegate: () => prisma.feed,
     schema: feedInputSchema,
     feature: 'feeds.count',
-    toData: (i) => ({ type: i.type, source: i.source, channelId: i.channelId, mentionRoleId: i.mentionRoleId, message: i.message, embed: i.embed ?? null, enabled: i.enabled, state: {}, lastError: null }),
+    toData: (i) => ({
+      type: i.type,
+      source: i.source,
+      channelId: i.channelId,
+      mentionRoleId: i.mentionRoleId,
+      message: i.message,
+      embed: i.embed ?? null,
+      enabled: i.enabled,
+      state: {},
+      lastError: null,
+    }),
     validate: async (app2, guildId, input) => {
       await assertGuildChannels(app2, guildId, [input.channelId]);
-      if (input.type === 'twitch' && !process.env.TWITCH_CLIENT_ID) throw badRequest('Twitch ist auf dieser Instanz nicht konfiguriert (TWITCH_CLIENT_ID fehlt)');
+      if (input.type === 'twitch' && !process.env.TWITCH_CLIENT_ID)
+        throw badRequest(t('Twitch ist auf dieser Instanz nicht konfiguriert (TWITCH_CLIENT_ID fehlt)'));
     },
   });
 
@@ -186,7 +252,7 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   registerCrud(app, {
     path: '/scheduled',
     scope: 'scheduled',
-    label: 'Geplante Nachricht',
+    label: t('Geplante Nachricht'),
     delegate: () => prisma.scheduledMessage,
     schema: scheduledMessageInputSchema,
     feature: 'scheduled.count',
@@ -206,7 +272,8 @@ export async function guildResourceRoutes(app: FastifyInstance) {
         const err = validateCron(input.cron, input.timezone);
         if (err) throw badRequest(err);
       }
-      if (input.runAt && input.runAt.getTime() < Date.now() - 60_000) throw badRequest('Der Zeitpunkt liegt in der Vergangenheit');
+      if (input.runAt && input.runAt.getTime() < Date.now() - 60_000)
+        throw badRequest(t('Der Zeitpunkt liegt in der Vergangenheit'));
       await assertGuildChannels(app2, guildId, [input.channelId]);
     },
   });
@@ -215,7 +282,7 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   registerCrud(app, {
     path: '/embeds',
     scope: 'embeds',
-    label: 'Embed-Vorlage',
+    label: t('Embed-Vorlage'),
     delegate: () => prisma.embedTemplate,
     schema: embedTemplateInputSchema,
     feature: 'embeds.templates',
@@ -228,23 +295,37 @@ export async function guildResourceRoutes(app: FastifyInstance) {
     const { guildId } = req.params as { guildId: string };
     const body = req.body as { channelId?: string; message?: unknown };
     const parsed = messageTemplateSchema.safeParse(body?.message);
-    if (!parsed.success || typeof body.channelId !== 'string') throw badRequest('Kanal und gültige Nachricht erforderlich');
+    if (!parsed.success || typeof body.channelId !== 'string')
+      throw badRequest(t('Kanal und gültige Nachricht erforderlich'));
     await assertGuildChannels(app, guildId, [body.channelId]);
-    const res = await sendBotCommand(app, { type: 'embed.send', guildId, channelId: body.channelId, message: parsed.data });
-    await audit(app, { guildId, actorId: req.session!.userId, action: 'embeds.send', target: body.channelId });
+    const res = await sendBotCommand(app, {
+      type: 'embed.send',
+      guildId,
+      channelId: body.channelId,
+      message: parsed.data,
+    });
+    await audit(app, {
+      guildId,
+      actorId: req.session!.userId,
+      action: 'embeds.send',
+      target: body.channelId,
+    });
     return res.data ?? { ok: true };
   });
 
   /* ---------------------------------------------------------------- Reminders (Übersicht) */
   app.get('/reminders', async (req) => {
     const { guildId } = req.params as { guildId: string };
-    return prisma.reminder.findMany({ where: { guildId, sentAt: null }, orderBy: { remindAt: 'asc' }, take: 500 });
+    return prisma.reminder.findMany({
+      where: { guildId, sentAt: null },
+      orderBy: { remindAt: 'asc' },
+      take: 500,
+    });
   });
   app.delete('/reminders/:id', async (req, reply) => {
     const { guildId, id } = req.params as { guildId: string; id: string };
     const { count } = await prisma.reminder.deleteMany({ where: { id, guildId } });
-    if (!count) throw notFound('Erinnerung');
+    if (!count) throw notFound(t('Erinnerung'));
     return reply.status(204).send();
   });
-
 }

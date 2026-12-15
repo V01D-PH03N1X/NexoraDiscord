@@ -21,6 +21,9 @@ Stand: 15.12.2026
 ## Phase 4–6: Bot, Worker, Premium ✅
 - [x] Moderation, Automod, Reaction Roles, Autoroles, Logging, Welcome/Farewell
 - [x] Custom Commands, Trigger, Levels, Suggestions, Starboard, Sticky Messages, Temp Channels, Fun
+- [x] Temp Voice: Interface mit Buttons (Kanal-Chat und zentraler Kanal), `/voice`, Sperren/Verstecken, Vertrauen/Blockieren, Einladen, Rauswerfen, Region, Übernehmen/Übertragen, gespeicherte Einstellungen pro Mitglied, Aufräumen nach Neustart
+- [x] Geburtstage: `/birthday`, persönliche Zeitzone, Gratulation zur eingestellten Uhrzeit, Geburtstagsrolle für 24 h, Dashboard-Verwaltung, DSGVO-Export/-Löschung
+- [x] Temp Voice: Warteraum mit Beitrittsanfragen (Annehmen/Ablehnen per Button, Sperrliste gilt auch dort)
 - [x] Feeds (Twitch, YouTube, RSS, Gratis-Spiele), geplante Nachrichten, Erinnerungen
 - [x] Stripe Checkout, Kundenportal, Webhooks, Rechnungen; manuelle Vergabe
 
@@ -32,9 +35,10 @@ Stand: 15.12.2026
 - [ ] **End-to-End-Test mit echtem Discord-Bot und echter Datenbank** in einer Staging-Umgebung (lokal nur mit Mocks/Stubs getestet)
 - [ ] Integrationstests der Bot-Module gegen eine Test-Guild
 - [ ] Mehrsprachigkeit (Bot und Dashboard sind derzeit nur Deutsch)
-- [ ] Cluster-Sharding über mehrere Hosts (derzeit ein `ShardingManager` pro Bot-Container)
-- [ ] Prometheus-Metriken-Endpunkt (`/metrics`) für API, Bot und Worker
-- [ ] Live-WebSocket in der lokalen Entwicklung ohne Reverse Proxy (Next-Rewrites leiten keine WebSockets weiter)
-- [ ] Eigenes Bot-Branding (Premium Plus) setzt Avatar/Banner/Nickname über das Server-Profil des Bots – Live-Test mit Discord und Rate-Limits steht aus
-- [ ] Feature-Flags werden bereitgestellt (`flags` in der Guild-Meta), aber noch von keiner Funktion abgefragt
-- [ ] Barrierefreiheits-Audit des Dashboards (Tastatur-Navigation der Dialoge ist umgesetzt, kein vollständiger Audit)
+- [ ] Live-Tests gegen Discord: Temp Voice (inkl. Warteraum), Geburtstage, Bot-Branding (Avatar/Banner/Nickname, Rate-Limits) – Hilfe: `doctor.js` prüft Intents, Commands, Rechte
+- [ ] Manueller Barrierefreiheits-Test mit Screenreader (automatisch geprüft: axe/WCAG 2.1 AA auf öffentlichen Seiten und einer Modulseite, Dialog-Tastaturbedienung)
+- [x] Sharding über mehrere Hosts (`SHARD_LIST`, hostübergreifende IDENTIFY-Drosselung über Redis)
+- [x] Prometheus-Metriken (`/metrics`) für API, Bot und Worker, optionales Compose-Profil `monitoring`
+- [x] Live-WebSocket in der lokalen Entwicklung (direkt zur API auf Port 4000, `NEXT_PUBLIC_LIVE_URL` zum Überschreiben)
+- [x] Feature-Flags: Notschalter `disable.<modul>` wirken in Bot, Worker, API und Dashboard
+- [x] Diagnose-Werkzeug `doctor.js` für den Echtbetrieb

@@ -85,7 +85,20 @@ services:
       - caddyconfig:/config
     depends_on: [dashboard, api]
 
+  # Optional: Metriken sammeln (docker compose --profile monitoring up -d).
+  # Prometheus ist nur auf dem Host unter 127.0.0.1:9090 erreichbar (z. B. per SSH-Tunnel).
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    ports: ['127.0.0.1:9090:9090']
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    depends_on: [api, bot, worker]
+
 volumes:
+  promdata:
   pgdata:
   redisdata:
   caddydata:

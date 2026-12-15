@@ -19,7 +19,10 @@ export function totalXpForLevel(level: number, curve: LevelCurve = DEFAULT_CURVE
   return total;
 }
 
-export function levelFromXp(xp: number, curve: LevelCurve = DEFAULT_CURVE): { level: number; current: number; needed: number } {
+export function levelFromXp(
+  xp: number,
+  curve: LevelCurve = DEFAULT_CURVE,
+): { level: number; current: number; needed: number } {
   let level = 0;
   let remaining = Math.max(0, xp);
   for (;;) {

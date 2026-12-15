@@ -11,6 +11,7 @@
  *  - @everyone/@here werden standardmäßig neutralisiert, Rollen-Pings nur über explizite Erlaubnis.
  */
 
+import { t } from '@nexora/shared';
 export interface TagUser {
   id: string;
   username: string;
@@ -26,7 +27,14 @@ export interface TagContext {
   user: TagUser;
   /** Zielbenutzer (z. B. bei Befehlen mit Argument), sonst = user. */
   target?: TagUser;
-  guild: { id: string; name: string; memberCount: number; iconUrl: string | null; ownerId: string; createdAt: Date };
+  guild: {
+    id: string;
+    name: string;
+    memberCount: number;
+    iconUrl: string | null;
+    ownerId: string;
+    createdAt: Date;
+  };
   channel?: { id: string; name: string; topic?: string | null };
   /** Argumente des Aufrufs (bei Custom Commands). */
   args?: string[];
@@ -90,7 +98,7 @@ interface State {
  * damit normale geschweifte Klammern in Texten möglich sind.
  */
 function interpret(input: string, st: State, depth: number): string {
-  if (depth > st.opts.maxDepth) throw new TagLimitError('Maximale Verschachtelungstiefe erreicht');
+  if (depth > st.opts.maxDepth) throw new TagLimitError(t('Maximale Verschachtelungstiefe erreicht'));
   let out = '';
   let i = 0;
   while (i < input.length) {
@@ -113,7 +121,7 @@ function interpret(input: string, st: State, depth: number): string {
     const raw = input.slice(i + 1, end);
     const replaced = evaluateBlock(raw, st, depth);
     out += replaced ?? `{${raw}}`;
-    if (out.length > st.opts.maxOutput) throw new TagLimitError('Maximale Ausgabelänge erreicht');
+    if (out.length > st.opts.maxOutput) throw new TagLimitError(t('Maximale Ausgabelänge erreicht'));
     i = end + 1;
   }
   return out;
@@ -172,7 +180,7 @@ function evaluateBlock(raw: string, st: State, depth: number): string | null {
   const isVariable = st.variables.has(parts.name);
   if (!fn && !isVariable) return null;
   st.steps++;
-  if (st.steps > st.opts.maxSteps) throw new TagLimitError('Maximale Auswertungsschritte erreicht');
+  if (st.steps > st.opts.maxSteps) throw new TagLimitError(t('Maximale Auswertungsschritte erreicht'));
   if (!fn) return st.variables.get(parts.name)!;
   // Lazy-Blöcke werten Parameter/Payload selbst aus (Bedingungen).
   if (LAZY.has(parts.name)) return fn({ ...parts }, st, depth);
@@ -189,21 +197,21 @@ function evaluateBlock(raw: string, st: State, depth: number): string | null {
 /** Sicherer Rechenparser: + - * / % ^, Klammern, Dezimalzahlen. */
 export function safeMath(expr: string): number {
   const tokens = expr.match(/\d+(?:\.\d+)?|[-+*/%^()]/g);
-  if (!tokens || tokens.join('') !== expr.replace(/\s+/g, '')) throw new Error('Ungültiger Ausdruck');
+  if (!tokens || tokens.join('') !== expr.replace(/\s+/g, '')) throw new Error(t('Ungültiger Ausdruck'));
   let pos = 0;
   const peek = () => tokens[pos];
   const next = () => tokens[pos++];
   const parsePrimary = (): number => {
-    const t = next();
-    if (t === '(') {
+    const item = next();
+    if (item === '(') {
       const v = parseAdd();
-      if (next() !== ')') throw new Error('Fehlende Klammer');
+      if (next() !== ')') throw new Error(t('Fehlende Klammer'));
       return v;
     }
-    if (t === '-') return -parsePrimary();
-    if (t === '+') return parsePrimary();
-    if (t === undefined || Number.isNaN(Number(t))) throw new Error('Zahl erwartet');
-    return Number(t);
+    if (item === '-') return -parsePrimary();
+    if (item === '+') return parsePrimary();
+    if (item === undefined || Number.isNaN(Number(item))) throw new Error(t('Zahl erwartet'));
+    return Number(item);
   };
   const parsePow = (): number => {
     const base = parsePrimary();
@@ -232,8 +240,8 @@ export function safeMath(expr: string): number {
     return v;
   };
   const value = parseAdd();
-  if (pos !== tokens.length) throw new Error('Unerwartetes Zeichen');
-  if (!Number.isFinite(value)) throw new Error('Ergebnis ungültig');
+  if (pos !== tokens.length) throw new Error(t('Unerwartetes Zeichen'));
+  if (!Number.isFinite(value)) throw new Error(t('Ergebnis ungültig'));
   return value;
 }
 
@@ -351,7 +359,7 @@ const BLOCKS: Record<string, BlockFn> = {
     if (!c.param) return '';
     const name = c.param.trim().toLowerCase();
     if (!/^[a-z_]\w{0,31}$/.test(name)) return '';
-    if (st.variables.size >= 50 && !st.variables.has(name)) throw new TagLimitError('Zu viele Variablen');
+    if (st.variables.size >= 50 && !st.variables.has(name)) throw new TagLimitError(t('Zu viele Variablen'));
     st.variables.set(name, (c.payload ?? '').slice(0, 2000));
     return '';
   },
@@ -491,7 +499,16 @@ export function renderTagScript(template: string, ctx: TagContext, options: TagO
   };
   const result: TagResult = {
     output: '',
-    actions: { dm: false, deleteTrigger: false, silent: false, addRoleIds: [], removeRoleIds: [], requireRoleIds: [], blacklistRoleIds: [], reactions: [] },
+    actions: {
+      dm: false,
+      deleteTrigger: false,
+      silent: false,
+      addRoleIds: [],
+      removeRoleIds: [],
+      requireRoleIds: [],
+      blacklistRoleIds: [],
+      reactions: [],
+    },
     blocked: false,
     steps: 0,
   };
@@ -503,7 +520,8 @@ export function renderTagScript(template: string, ctx: TagContext, options: TagO
     if (!opts.allowEveryone) out = sanitizeMentions(out);
     result.output = out.slice(0, opts.maxOutput);
   } catch (err) {
-    if (err instanceof TagLimitError) result.output = `⚠️ TagScript-Fehler: ${err.message}`;
+    if (err instanceof TagLimitError)
+      result.output = t('⚠️ TagScript-Fehler: {message}', { message: err.message });
     else throw err;
   }
   result.steps = st.steps;
@@ -512,9 +530,19 @@ export function renderTagScript(template: string, ctx: TagContext, options: TagO
 
 /** Liste dokumentierter Blöcke für die Dashboard-Hilfe. */
 export const TAGSCRIPT_REFERENCE: { block: string; description: string }[] = [
-  { block: '{user}', description: 'Name des Benutzers; {user(mention)}, {user(id)}, {user(avatar)}, {user(nick)}, {user(created_at)}' },
-  { block: '{target}', description: 'Zielbenutzer (erstes erwähntes Mitglied), gleiche Attribute wie {user}' },
-  { block: '{server}', description: 'Servername; {server(id)}, {server(members)}, {server(icon)}, {server(owner)}' },
+  {
+    block: '{user}',
+    description:
+      'Name des Benutzers; {user(mention)}, {user(id)}, {user(avatar)}, {user(nick)}, {user(created_at)}',
+  },
+  {
+    block: '{target}',
+    description: 'Zielbenutzer (erstes erwähntes Mitglied), gleiche Attribute wie {user}',
+  },
+  {
+    block: '{server}',
+    description: 'Servername; {server(id)}, {server(members)}, {server(icon)}, {server(owner)}',
+  },
   { block: '{membercount}', description: 'Aktuelle Mitgliederzahl' },
   { block: '{channel}', description: 'Kanalname; {channel(mention)}, {channel(id)}, {channel(topic)}' },
   { block: '{args}', description: 'Alle Argumente; {args(1)} erstes Argument; {argcount}' },
@@ -522,7 +550,10 @@ export const TAGSCRIPT_REFERENCE: { block: string; description: string }[] = [
   { block: '{math:1+2*3}', description: 'Berechnung (+ - * / % ^ und Klammern)' },
   { block: '{random:a~b~c}', description: 'Zufällige Auswahl' },
   { block: '{range:1-100}', description: 'Zufallszahl im Bereich' },
-  { block: '{if(a==b):dann|sonst}', description: 'Bedingung mit ==, !=, >, <, >=, <=; {and(..|..)}, {or(..|..)}' },
+  {
+    block: '{if(a==b):dann|sonst}',
+    description: 'Bedingung mit ==, !=, >, <, >=, <=; {and(..|..)}, {or(..|..)}',
+  },
   { block: '{upper:text} {lower:text}', description: 'Groß-/Kleinschreibung' },
   { block: '{replace(alt,neu):text}', description: 'Text ersetzen' },
   { block: '{time(R)}', description: 'Aktueller Zeitstempel im Discord-Format (t,T,d,D,f,F,R)' },
@@ -531,5 +562,8 @@ export const TAGSCRIPT_REFERENCE: { block: string; description: string }[] = [
   { block: '{react(😀)}', description: 'Auf den Aufruf reagieren' },
   { block: '{require(rollenId):Meldung}', description: 'Nur mit einer der Rollen ausführbar' },
   { block: '{blacklist(rollenId):Meldung}', description: 'Mit diesen Rollen nicht ausführbar' },
-  { block: '{addrole(rollenId)} {removerole(rollenId)}', description: 'Rollen beim Aufrufer ändern (Rolle muss unter der Bot-Rolle liegen)' },
+  {
+    block: '{addrole(rollenId)} {removerole(rollenId)}',
+    description: 'Rollen beim Aufrufer ändern (Rolle muss unter der Bot-Rolle liegen)',
+  },
 ];

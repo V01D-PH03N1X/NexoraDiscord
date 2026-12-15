@@ -1,19 +1,42 @@
-import { renderTagScript, type EmbedData, type MessageTemplate, type TagContext, type TagOptions } from '@nexora/shared';
-import { AllowedMentionsTypes, type APIEmbed, type RESTPostAPIChannelMessageJSONBody } from 'discord-api-types/v10';
+import {
+  renderTagScript,
+  t,
+  type EmbedData,
+  type MessageTemplate,
+  type TagContext,
+  type TagOptions,
+} from '@nexora/shared';
+import {
+  AllowedMentionsTypes,
+  type APIEmbed,
+  type RESTPostAPIChannelMessageJSONBody,
+} from 'discord-api-types/v10';
 
-const hexToInt = (hex: string | undefined): number | undefined => (hex ? Number.parseInt(hex.slice(1), 16) : undefined);
+const hexToInt = (hex: string | undefined): number | undefined =>
+  hex ? Number.parseInt(hex.slice(1), 16) : undefined;
+
+/**
+ * Mitgelieferte Standardtexte (z. B. die Begrüßung) sind Katalogschlüssel: `t()` übersetzt sie in die
+ * Sprache des Servers. Eigene Texte der Server bleiben unverändert, da sie nicht im Katalog stehen.
+ */
+const localized = (value: string) => t(value);
 
 /** Ersetzt TagScript in einem String; leere Ergebnisse werden zu undefined. */
 function tpl(value: string | undefined, ctx: TagContext, opts: TagOptions): string | undefined {
   if (!value) return undefined;
-  const out = renderTagScript(value, ctx, opts).output;
+  const out = renderTagScript(localized(value), ctx, opts).output;
   return out.length > 0 ? out : undefined;
 }
 
 const isUrl = (v: string | undefined) => (v && /^https?:\/\//.test(v) ? v : undefined);
 
 /** Wandelt ein gespeichertes Embed (mit Variablen) in ein Discord-API-Embed um. */
-export function renderEmbed(embed: EmbedData, ctx: TagContext, opts: TagOptions = {}, defaultColor?: string): APIEmbed {
+export function renderEmbed(
+  embed: EmbedData,
+  ctx: TagContext,
+  opts: TagOptions = {},
+  defaultColor?: string,
+): APIEmbed {
   const out: APIEmbed = {};
   const title = tpl(embed.title, ctx, opts);
   if (title) out.title = title.slice(0, 256);
@@ -47,7 +70,11 @@ export function renderEmbed(embed: EmbedData, ctx: TagContext, opts: TagOptions 
   const image = isUrl(tpl(embed.imageUrl, ctx, opts));
   if (image) out.image = { url: image };
   const fields = embed.fields
-    .map((f) => ({ name: tpl(f.name, ctx, opts) ?? '​', value: tpl(f.value, ctx, opts) ?? '​', inline: f.inline }))
+    .map((f) => ({
+      name: tpl(f.name, ctx, opts) ?? '​',
+      value: tpl(f.value, ctx, opts) ?? '​',
+      inline: f.inline,
+    }))
     .slice(0, 25);
   if (fields.length) out.fields = fields;
   return out;
@@ -68,7 +95,9 @@ export function renderMessage(
   ctx: TagContext,
   opts: TagOptions & { defaultColor?: string; allowRoleIds?: string[]; allowUserPings?: boolean } = {},
 ): RenderedMessage {
-  const content = template.content ? renderTagScript(template.content, ctx, opts).output.slice(0, 2000) : '';
+  const content = template.content
+    ? renderTagScript(localized(template.content), ctx, opts).output.slice(0, 2000)
+    : '';
   const embeds = template.embed ? [renderEmbed(template.embed, ctx, opts, opts.defaultColor)] : [];
   const nonEmptyEmbeds = embeds.filter((e) => Object.keys(e).some((k) => k !== 'color' && k !== 'timestamp'));
   return {

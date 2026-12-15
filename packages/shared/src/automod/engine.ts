@@ -8,6 +8,7 @@ import {
   extractInviteCodes,
   normalizeText,
 } from './text.js';
+import { t } from '@nexora/shared';
 
 export interface AutomodRuleLike {
   id: string;
@@ -52,7 +53,10 @@ export interface AutomodViolation {
   actions: AutomodAction[];
 }
 
-export function isExempt(rule: Pick<AutomodRuleLike, 'exemptChannelIds' | 'exemptRoleIds' | 'onlyChannelIds'>, ctx: Pick<MessageContext, 'channelId' | 'parentChannelId' | 'authorRoleIds'>): boolean {
+export function isExempt(
+  rule: Pick<AutomodRuleLike, 'exemptChannelIds' | 'exemptRoleIds' | 'onlyChannelIds'>,
+  ctx: Pick<MessageContext, 'channelId' | 'parentChannelId' | 'authorRoleIds'>,
+): boolean {
   const channels = [ctx.channelId, ctx.parentChannelId].filter(Boolean) as string[];
   if (rule.onlyChannelIds.length > 0 && !channels.some((c) => rule.onlyChannelIds.includes(c))) return true;
   if (channels.some((c) => rule.exemptChannelIds.includes(c))) return true;
@@ -68,7 +72,12 @@ function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function matchesWordList(content: string, words: string[], mode: 'contains' | 'word', normalize: boolean): string | null {
+function matchesWordList(
+  content: string,
+  words: string[],
+  mode: 'contains' | 'word',
+  normalize: boolean,
+): string | null {
   const text = normalize ? normalizeText(content) : content.toLowerCase();
   const collapsed = normalize ? text.replace(/[\s._\-*]+/g, '') : text;
   for (const raw of words) {
@@ -109,49 +118,60 @@ export function checkRule(cond: AutomodConditions, ctx: MessageContext): string 
   switch (cond.type) {
     case 'spam': {
       const n = inWindow(ctx.history, ctx.now, cond.windowSeconds).length;
-      return n > cond.maxCount ? `${n} Nachrichten in ${cond.windowSeconds}s` : null;
+      return n > cond.maxCount
+        ? t('{n} Nachrichten in {windowSeconds}s', { n, windowSeconds: cond.windowSeconds })
+        : null;
     }
     case 'duplicates': {
       const current = ctx.history.at(-1);
       if (!current || !current.content) return null;
-      const n = inWindow(ctx.history, ctx.now, cond.windowSeconds).filter((h) => h.content === current.content).length;
-      return n > cond.maxCount ? `${n} identische Nachrichten` : null;
+      const n = inWindow(ctx.history, ctx.now, cond.windowSeconds).filter(
+        (h) => h.content === current.content,
+      ).length;
+      return n > cond.maxCount ? t('{n} identische Nachrichten', { n }) : null;
     }
     case 'mentionSpam': {
       const n = ctx.userMentionCount + ctx.roleMentionCount;
-      return n > cond.maxMentions ? `${n} Erwähnungen` : null;
+      return n > cond.maxMentions ? t('{n} Erwähnungen', { n }) : null;
     }
     case 'massMention':
       return ctx.mentionsEveryone || /@(everyone|here)\b/.test(ctx.content) ? '@everyone/@here' : null;
     case 'invites': {
       const codes = extractInviteCodes(ctx.content);
       const foreign = codes.filter(
-        (c) => !cond.allowedInviteCodes.includes(c) && !(cond.allowOwnGuild && ctx.ownInviteCodes?.includes(c)),
+        (c) =>
+          !cond.allowedInviteCodes.includes(c) && !(cond.allowOwnGuild && ctx.ownInviteCodes?.includes(c)),
       );
-      return foreign.length > 0 ? `Einladungslink (${foreign[0]})` : null;
+      return foreign.length > 0 ? t('Einladungslink ({v})', { v: foreign[0] }) : null;
     }
     case 'links': {
-      const domains = extractDomains(ctx.content).filter((d) => !/^discord(app)?\.(com|gg)$/.test(d) || cond.mode === 'blockAll');
+      const domains = extractDomains(ctx.content).filter(
+        (d) => !/^discord(app)?\.(com|gg)$/.test(d) || cond.mode === 'blockAll',
+      );
       if (domains.length === 0) return null;
-      if (cond.mode === 'blockAll') return `Link (${domains[0]})`;
+      if (cond.mode === 'blockAll') return t('Link ({v})', { v: domains[0] });
       if (cond.mode === 'whitelist') {
         const bad = domains.find((d) => !cond.domains.some((p) => domainMatches(d, p)));
-        return bad ? `Nicht erlaubter Link (${bad})` : null;
+        return bad ? t('Nicht erlaubter Link ({bad})', { bad }) : null;
       }
       const bad = domains.find((d) => cond.domains.some((p) => domainMatches(d, p)));
-      return bad ? `Gesperrter Link (${bad})` : null;
+      return bad ? t('Gesperrter Link ({bad})', { bad }) : null;
     }
     case 'badWords': {
       const hit = matchesWordList(ctx.content, cond.words, cond.matchMode, cond.normalize);
-      return hit ? 'Unerlaubtes Wort' : null;
+      return hit ? t('Unerlaubtes Wort') : null;
     }
     case 'slurs': {
       if (!ctx.slurList || ctx.slurList.length === 0) return null;
-      return matchesWordList(ctx.content, ctx.slurList, 'contains', cond.normalize) ? 'Beleidigender Ausdruck' : null;
+      return matchesWordList(ctx.content, ctx.slurList, 'contains', cond.normalize)
+        ? t('Beleidigender Ausdruck')
+        : null;
     }
     case 'attachmentSpam': {
       const n = inWindow(ctx.history, ctx.now, cond.windowSeconds).reduce((sum, h) => sum + h.attachments, 0);
-      return n > cond.maxCount ? `${n} Anhänge in ${cond.windowSeconds}s` : null;
+      return n > cond.maxCount
+        ? t('{n} Anhänge in {windowSeconds}s', { n, windowSeconds: cond.windowSeconds })
+        : null;
     }
     case 'emojiSpam': {
       const n = countEmojis(ctx.content);
@@ -159,7 +179,9 @@ export function checkRule(cond: AutomodConditions, ctx: MessageContext): string 
     }
     case 'caps': {
       const { letters, percent } = capsPercent(ctx.content);
-      return letters >= cond.minLength && percent > cond.maxPercent ? `${percent}% Großbuchstaben` : null;
+      return letters >= cond.minLength && percent > cond.maxPercent
+        ? t('{percent}% Großbuchstaben', { percent })
+        : null;
     }
     case 'zalgo':
       return combiningRatio(ctx.content) > cond.maxCombiningRatio ? 'Zalgo-Text' : null;
@@ -192,20 +214,29 @@ export interface EscalationStep {
 }
 
 /** Wählt die strengste erfüllte Eskalationsstufe anhand der Verstoß-Zeitstempel. */
-export function pickEscalation(steps: EscalationStep[], violationTimestamps: number[], now: number): EscalationStep | null {
+export function pickEscalation(
+  steps: EscalationStep[],
+  violationTimestamps: number[],
+  now: number,
+): EscalationStep | null {
   let chosen: EscalationStep | null = null;
   for (const step of [...steps].sort((a, b) => a.violations - b.violations)) {
     const since = now - step.windowMinutes * 60_000;
-    const n = violationTimestamps.filter((t) => t >= since).length;
+    const n = violationTimestamps.filter((item) => item >= since).length;
     if (n >= step.violations) chosen = step;
   }
   return chosen;
 }
 
 /** Raid-Erkennung: Anzahl Beitritte im Fenster. */
-export function isRaid(joinTimestamps: number[], now: number, threshold: number, windowSeconds: number): boolean {
+export function isRaid(
+  joinTimestamps: number[],
+  now: number,
+  threshold: number,
+  windowSeconds: number,
+): boolean {
   const since = now - windowSeconds * 1000;
-  return joinTimestamps.filter((t) => t >= since).length >= threshold;
+  return joinTimestamps.filter((item) => item >= since).length >= threshold;
 }
 
 export function accountAgeDays(createdAt: Date, now = new Date()): number {

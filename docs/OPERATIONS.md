@@ -31,6 +31,36 @@ docker compose start api bot worker
 
 Docker markiert Container als `unhealthy`; für externe Überwachung `https://<domain>/api/ready` mit Uptime Kuma, Better Stack o. Ä. prüfen.
 
+## Diagnose
+
+```bash
+docker compose run --rm bot node apps/bot/dist/doctor.js                    # alles prüfen
+docker compose run --rm bot node apps/bot/dist/doctor.js --guild <server-id> # gezielt einen Server
+docker compose run --rm bot node apps/bot/dist/doctor.js --send-test <kanal-id>  # zusätzlich Schreibtest
+```
+
+Prüft Token und `DISCORD_CLIENT_ID`, die privilegierten Intents (Server Members, Message Content), registrierte
+Slash-Commands, Gateway-Limits, PostgreSQL inkl. fehlgeschlagener Migrationen, Redis, Shard-Heartbeats sowie pro Server
+fehlende Bot-Rechte und konfigurierte Rollen oberhalb der Bot-Rolle. Ändert nichts (außer mit `--send-test`), Exit-Code 1 bei Fehlern.
+Typische Ursache für „Bot reagiert nicht / Dashboard meldet Bot fehlt“: deaktivierte Intents oder nicht registrierte Commands.
+
+## Metriken (Prometheus)
+
+| Dienst | Endpoint (nur internes Docker-Netz) | Inhalt |
+| --- | --- | --- |
+| API | `api:9464/metrics` (`API_METRICS_PORT`) | Requests nach Route/Status, Latenz-Histogramm, offene Live-WebSockets, Node-Prozess |
+| Bot | `bot:4100/metrics` | pro Shard: verbunden, Server, Gateway-Ping, Befehle, Interaktionsfehler, Automod-Aktionen, erstellte Temp-Kanäle |
+| Worker | `worker:4200/metrics` | Jobs abgeschlossen/fehlgeschlagen, Laufzeit, Warteschlangenlängen |
+
+Mitgelieferter Prometheus: `docker compose --profile monitoring up -d` – erreichbar nur auf dem Host unter `127.0.0.1:9090`
+(z. B. per SSH-Tunnel oder als Datenquelle für Grafana). Die Metrik-Ports werden nicht nach außen veröffentlicht.
+
+## Notschalter (Feature-Flags)
+
+Im Admin-Bereich unter „Konfiguration“ lässt sich pro Modul ein Notschalter `disable.<modul>` anlegen. Aktiv (global oder nur für
+eingetragene Server) gilt das Modul sofort in Bot, Worker und API als deaktiviert, das Dashboard zeigt einen Hinweis und verhindert
+das Einschalten. Die Einstellungen der Server bleiben erhalten. Andere Flags werden weiterhin in der Guild-Meta (`flags`) bereitgestellt.
+
 ## Logs
 
 Alle Dienste schreiben strukturierte JSON-Logs (pino) nach stdout; Docker rotiert sie (20 MB × 5). Zentralisierung z. B. mit Loki/Promtail oder Vector. Wichtige Felder: `service`, `guildId`, `shard`, `reqId`, `err`.

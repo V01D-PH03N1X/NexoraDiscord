@@ -1,13 +1,17 @@
 import { botEnvSchema, createLogger, loadEnv } from '@nexora/config';
+import { cacheKeys } from '@nexora/shared';
 import { ShardingManager } from 'discord.js';
+import { Redis } from 'ioredis';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { Redis } from 'ioredis';
-import { cacheKeys } from '@nexora/shared';
+import { createBotMetrics } from './lib/metrics.js';
 
 /**
- * Prozess-Einstieg: startet Shards über den ShardingManager. Bei vielen Servern kann
- * SHARD_COUNT erhöht bzw. auf mehrere Hosts verteilt werden (siehe docs/DEPLOYMENT.md).
+ * Prozess-Einstieg: startet Shards über den ShardingManager.
+ *
+ * Sharding über mehrere Hosts: SHARD_COUNT (gesamt, auf allen Hosts gleich) und pro Host
+ * SHARD_LIST setzen, z. B. Host A "0-3", Host B "4-7". IDENTIFY wird hostübergreifend über Redis
+ * gedrosselt, die API-Brücke erreicht jeden Shard über Redis Pub/Sub (siehe docs/DEPLOYMENT.md).
  */
 const env = loadEnv(botEnvSchema);
 const logger = createLogger('bot-manager', env.LOG_LEVEL);
@@ -17,6 +21,7 @@ const shardFile = fileURLToPath(new URL(isTs ? './shard.ts' : './shard.js', impo
 const manager = new ShardingManager(shardFile, {
   token: env.DISCORD_BOT_TOKEN,
   totalShards: env.SHARD_COUNT,
+  shardList: env.SHARD_LIST ?? 'auto',
   respawn: true,
   execArgv: isTs ? ['--import', 'tsx'] : [],
 });
@@ -27,17 +32,48 @@ manager.on('shardCreate', (shard) => {
 });
 
 const redis = new Redis(env.REDIS_URL);
-/** Health-Check: OK, wenn alle Shards in den letzten 2 Minuten einen Heartbeat gemeldet haben. */
-createServer(async (_req, res) => {
-  const raw = await redis.hgetall(cacheKeys.shardStatus).catch(() => ({}));
-  const shards = Object.values(raw).map((v) => JSON.parse(v) as { status: string; updatedAt: number });
-  const healthy = manager.shards.size > 0 && shards.length >= manager.shards.size && shards.every((s) => s.status === 'ready' && Date.now() - s.updatedAt < 120_000);
-  res.writeHead(healthy ? 200 : 503, { 'content-type': 'application/json' });
-  res.end(JSON.stringify({ healthy, shards: manager.shards.size, reported: shards.length }));
+const ownShardIds = () => [...manager.shards.keys()];
+const metrics = createBotMetrics(redis, ownShardIds);
+
+/**
+ * /health: OK, wenn alle Shards dieses Hosts in den letzten 2 Minuten einen Heartbeat gemeldet haben.
+ * /metrics: Prometheus (nur intern erreichbar).
+ */
+createServer((req, res) => {
+  void (async () => {
+    if (req.url === '/metrics') {
+      res.writeHead(200, { 'content-type': metrics.contentType });
+      res.end(await metrics.metrics());
+      return;
+    }
+    const ids = ownShardIds();
+    const raw = ids.length
+      ? await redis.hmget(cacheKeys.shardStatus, ...ids.map(String)).catch(() => [])
+      : [];
+    const shards = raw
+      .filter((v): v is string => Boolean(v))
+      .map((v) => JSON.parse(v) as { status: string; updatedAt: number });
+    const healthy =
+      ids.length > 0 &&
+      shards.length >= ids.length &&
+      shards.every((s) => s.status === 'ready' && Date.now() - s.updatedAt < 120_000);
+    res.writeHead(healthy ? 200 : 503, { 'content-type': 'application/json' });
+    res.end(
+      JSON.stringify({ healthy, shards: ids, reported: shards.length, totalShards: manager.totalShards }),
+    );
+  })().catch(() => {
+    res.writeHead(500).end();
+  });
 }).listen(env.BOT_HEALTH_PORT);
 
-await redis.del(cacheKeys.shardStatus);
-await manager.spawn({ timeout: 60_000 });
+// Nur den Status der eigenen Shards zurücksetzen – andere Hosts melden ihre eigenen.
+if (env.SHARD_LIST) await redis.hdel(cacheKeys.shardStatus, ...env.SHARD_LIST.map(String));
+else await redis.del(cacheKeys.shardStatus);
+await manager.spawn({ timeout: 120_000 });
+logger.info(
+  { shards: ownShardIds(), totalShards: manager.totalShards },
+  'Alle Shards dieses Hosts gestartet',
+);
 
 const stop = async () => {
   logger.info('Beende alle Shards …');

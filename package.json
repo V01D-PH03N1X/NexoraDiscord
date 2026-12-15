@@ -21,6 +21,7 @@
     "db:migrate": "pnpm --filter @nexora/database migrate:dev",
     "db:deploy": "pnpm --filter @nexora/database migrate:deploy",
     "commands:deploy": "pnpm --filter @nexora/bot commands:deploy",
+    "doctor": "pnpm --filter @nexora/bot doctor",
     "test:e2e": "pnpm --filter @nexora/dashboard test:e2e",
     "infra:up": "docker compose -f docker-compose.dev.yml up -d"
   },

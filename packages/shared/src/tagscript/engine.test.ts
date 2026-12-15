@@ -2,8 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { renderTagScript, safeMath, type TagContext } from './engine.js';
 
 const ctx: TagContext = {
-  user: { id: '123456789012345678', username: 'alice', displayName: 'Alice', avatarUrl: 'https://cdn/a.png', createdAt: new Date('2020-01-01'), roleIds: ['111111111111111111'] },
-  guild: { id: '999999999999999999', name: 'Testserver', memberCount: 42, iconUrl: null, ownerId: '1', createdAt: new Date('2019-01-01') },
+  user: {
+    id: '123456789012345678',
+    username: 'alice',
+    displayName: 'Alice',
+    avatarUrl: 'https://cdn/a.png',
+    createdAt: new Date('2020-01-01'),
+    roleIds: ['111111111111111111'],
+  },
+  guild: {
+    id: '999999999999999999',
+    name: 'Testserver',
+    memberCount: 42,
+    iconUrl: null,
+    ownerId: '1',
+    createdAt: new Date('2019-01-01'),
+  },
   channel: { id: '555555555555555555', name: 'general' },
   args: ['foo', 'bar'],
   rng: () => 0,
@@ -13,7 +27,9 @@ const r = (t: string, c: Partial<TagContext> = {}) => renderTagScript(t, { ...ct
 
 describe('TagScript', () => {
   it('ersetzt Benutzer- und Servervariablen', () => {
-    expect(r('Hi {user}, willkommen auf {server}! #{membercount}')).toBe('Hi alice, willkommen auf Testserver! #42');
+    expect(r('Hi {user}, willkommen auf {server}! #{membercount}')).toBe(
+      'Hi alice, willkommen auf Testserver! #42',
+    );
     expect(r('{user(mention)} {user(id)}')).toBe('<@123456789012345678> 123456789012345678');
     expect(r('{channel(mention)}')).toBe('<#555555555555555555>');
   });

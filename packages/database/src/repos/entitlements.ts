@@ -2,7 +2,11 @@ import { FEATURES, type EntitlementContext, type FeatureKey, type PlanTier } fro
 import type { PrismaClient } from '../generated/prisma/client.js';
 
 /** Ermittelt Stufe und individuelle Limits eines Servers. Abgelaufene Vergaben zählen nicht. */
-export async function loadEntitlements(prisma: PrismaClient, guildId: string, now = new Date()): Promise<EntitlementContext> {
+export async function loadEntitlements(
+  prisma: PrismaClient,
+  guildId: string,
+  now = new Date(),
+): Promise<EntitlementContext> {
   const [premium, overrides] = await Promise.all([
     prisma.guildPremium.findUnique({ where: { guildId }, include: { subscription: true } }),
     prisma.entitlementOverride.findMany({ where: { guildId } }),

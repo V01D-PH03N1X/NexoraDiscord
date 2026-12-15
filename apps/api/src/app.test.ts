@@ -17,10 +17,12 @@ const GUILD_NO_PERMS = '200000000000000002';
 const fakeFetch: typeof fetch = async (input) => {
   const url = String(input);
   if (url.includes('/users/@me/guilds')) {
-    return new Response(JSON.stringify([
-      { id: GUILD_OK, name: 'OK', icon: null, owner: false, permissions: String(1 << 5) },
-      { id: GUILD_NO_PERMS, name: 'Nope', icon: null, owner: false, permissions: '0' },
-    ]));
+    return new Response(
+      JSON.stringify([
+        { id: GUILD_OK, name: 'OK', icon: null, owner: false, permissions: String(1 << 5) },
+        { id: GUILD_NO_PERMS, name: 'Nope', icon: null, owner: false, permissions: '0' },
+      ]),
+    );
   }
   return new Response('{}', { status: 404 });
 };
@@ -31,10 +33,33 @@ const managerState = { roleIds: [] as string[], memberRoles: [] as string[], bot
 const guildRow = { id: GUILD_OK, name: 'OK', icon: null, ownerId: '1', memberCount: 5, botPresent: true };
 /** Minimaler Prisma-Stub für die getesteten Pfade. */
 const prismaStub = {
-  user: { findUnique: async () => ({ id: USER, username: 'u', globalName: null, avatar: null, accessTokenEnc: encrypt('tok', KEY), refreshTokenEnc: encrypt('ref', KEY), tokenExpiresAt: new Date(Date.now() + 3600_000) }) },
-  guild: { findUnique: async ({ where }: { where: { id: string } }) => (where.id === GUILD_OK ? guildRow : where.id === GUILD_NO_PERMS ? { ...guildRow, id: GUILD_NO_PERMS, botPresent: managerState.botPresent } : null), findMany: async () => [guildRow] },
+  user: {
+    findUnique: async () => ({
+      id: USER,
+      username: 'u',
+      globalName: null,
+      avatar: null,
+      accessTokenEnc: encrypt('tok', KEY),
+      refreshTokenEnc: encrypt('ref', KEY),
+      tokenExpiresAt: new Date(Date.now() + 3600_000),
+    }),
+  },
+  guild: {
+    findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === GUILD_OK
+        ? guildRow
+        : where.id === GUILD_NO_PERMS
+          ? { ...guildRow, id: GUILD_NO_PERMS, botPresent: managerState.botPresent }
+          : null,
+    findMany: async () => [guildRow],
+  },
   guildPremium: { findMany: async () => [], findUnique: async () => null },
-  guildModule: { findMany: async () => [], findUnique: async () => (managerState.roleIds.length ? { config: { managerRoleIds: managerState.roleIds } } : null) },
+  featureFlag: { findMany: async () => [] },
+  guildModule: {
+    findMany: async () => [],
+    findUnique: async () =>
+      managerState.roleIds.length ? { config: { managerRoleIds: managerState.roleIds } } : null,
+  },
   globalConfig: { findUnique: async () => null },
   entitlementOverride: { findMany: async () => [] },
   auditLog: { create: async () => ({}) },
@@ -46,7 +71,10 @@ const redis = new RedisMock();
 
 async function sessionCookie(): Promise<{ cookie: string; csrf: string }> {
   const sid = 'testsession';
-  await redis.set(cacheKeys.session(sid), JSON.stringify({ userId: USER, csrf: 'csrf-token-123', createdAt: Date.now() }));
+  await redis.set(
+    cacheKeys.session(sid),
+    JSON.stringify({ userId: USER, csrf: 'csrf-token-123', createdAt: Date.now() }),
+  );
   const signed = app.signCookie(sid);
   return { cookie: `nx_sid=${encodeURIComponent(signed)}`, csrf: 'csrf-token-123' };
 }
@@ -76,8 +104,15 @@ beforeAll(async () => {
     redis: redis as unknown as AppDeps['redis'],
     redisSub: new RedisMock() as unknown as AppDeps['redis'],
     redisBlocking: new RedisMock() as unknown as AppDeps['redis'],
-    discord: { getMember: async () => ({ roles: managerState.memberRoles }) } as unknown as AppDeps['discord'],
-    oauth: new DiscordOAuth(env.DISCORD_CLIENT_ID, env.DISCORD_CLIENT_SECRET, 'http://localhost:3000/api/auth/callback', fakeFetch),
+    discord: {
+      getMember: async () => ({ roles: managerState.memberRoles }),
+    } as unknown as AppDeps['discord'],
+    oauth: new DiscordOAuth(
+      env.DISCORD_CLIENT_ID,
+      env.DISCORD_CLIENT_SECRET,
+      'http://localhost:3000/api/auth/callback',
+      fakeFetch,
+    ),
     stripe: null,
   });
   await app.ready();
@@ -112,7 +147,11 @@ describe('Sicherheit der API', () => {
 
   it('verweigert Zugriff auf Server ohne „Server verwalten“', async () => {
     const { cookie } = await sessionCookie();
-    const res = await app.inject({ method: 'GET', url: `/guilds/${GUILD_NO_PERMS}/modules`, headers: { cookie } });
+    const res = await app.inject({
+      method: 'GET',
+      url: `/guilds/${GUILD_NO_PERMS}/modules`,
+      headers: { cookie },
+    });
     expect(res.statusCode).toBe(403);
   });
 
@@ -131,27 +170,44 @@ describe('Sicherheit der API', () => {
 
   it('blockiert zustandsändernde Anfragen ohne CSRF-Token', async () => {
     const { cookie } = await sessionCookie();
-    const res = await app.inject({ method: 'PUT', url: `/guilds/${GUILD_OK}/modules/levels`, headers: { cookie }, payload: { config: {} } });
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/guilds/${GUILD_OK}/modules/levels`,
+      headers: { cookie },
+      payload: { config: {} },
+    });
     expect(res.statusCode).toBe(403);
     expect(res.json().error).toBe('CSRF');
   });
 
   it('blockiert fremde Origins', async () => {
     const { cookie, csrf } = await sessionCookie();
-    const res = await app.inject({ method: 'PUT', url: `/guilds/${GUILD_OK}/modules/levels`, headers: { cookie, 'x-csrf-token': csrf, origin: 'https://evil.example' }, payload: { config: {} } });
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/guilds/${GUILD_OK}/modules/levels`,
+      headers: { cookie, 'x-csrf-token': csrf, origin: 'https://evil.example' },
+      payload: { config: {} },
+    });
     expect(res.statusCode).toBe(403);
   });
 
   it('validiert Eingaben serverseitig', async () => {
     const { cookie, csrf } = await sessionCookie();
-    const res = await app.inject({ method: 'PUT', url: `/guilds/${GUILD_OK}/modules/levels`, headers: { cookie, 'x-csrf-token': csrf }, payload: { config: { xpMin: -5 } } });
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/guilds/${GUILD_OK}/modules/levels`,
+      headers: { cookie, 'x-csrf-token': csrf },
+      payload: { config: { xpMin: -5 } },
+    });
     expect(res.statusCode).toBe(400);
     expect(res.json().error).toBe('VALIDATION_ERROR');
   });
 
   it('verweigert den Admin-Bereich für normale Benutzer', async () => {
     const { cookie } = await sessionCookie();
-    expect((await app.inject({ method: 'GET', url: '/admin/status', headers: { cookie } })).statusCode).toBe(403);
+    expect((await app.inject({ method: 'GET', url: '/admin/status', headers: { cookie } })).statusCode).toBe(
+      403,
+    );
   });
 
   it('verhindert Open Redirects beim Login', async () => {
@@ -185,7 +241,9 @@ describe('Token-Verschlüsselung', () => {
 
     it('gewährt Zugriff, wenn das Mitglied eine Manager-Rolle hat', async () => {
       await reset({ roleIds: [ROLE], memberRoles: [ROLE] });
-      await expect(assertGuildAccess(app, USER, GUILD_NO_PERMS)).resolves.toMatchObject({ id: GUILD_NO_PERMS });
+      await expect(assertGuildAccess(app, USER, GUILD_NO_PERMS)).resolves.toMatchObject({
+        id: GUILD_NO_PERMS,
+      });
     });
 
     it('verweigert Zugriff ohne passende Rolle', async () => {
@@ -200,7 +258,9 @@ describe('Token-Verschlüsselung', () => {
 
     it('verweigert Server, in denen der Benutzer gar nicht Mitglied ist', async () => {
       await reset({ roleIds: [ROLE], memberRoles: [ROLE] });
-      await expect(assertGuildAccess(app, USER, '200000000000000099')).rejects.toMatchObject({ statusCode: 403 });
+      await expect(assertGuildAccess(app, USER, '200000000000000099')).rejects.toMatchObject({
+        statusCode: 403,
+      });
     });
   });
 });

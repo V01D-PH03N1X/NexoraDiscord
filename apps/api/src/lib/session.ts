@@ -1,4 +1,4 @@
-import { cacheKeys } from '@nexora/shared';
+import { t, cacheKeys } from '@nexora/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { SessionData } from './context.js';
 import { randomToken, safeEqual } from './crypto.js';
@@ -7,7 +7,11 @@ import { ApiError, unauthorized } from './errors.js';
 export const SESSION_COOKIE = 'nx_sid';
 const SESSION_TTL_SECONDS = 7 * 86400;
 
-export async function createSession(app: FastifyInstance, reply: FastifyReply, userId: string): Promise<SessionData> {
+export async function createSession(
+  app: FastifyInstance,
+  reply: FastifyReply,
+  userId: string,
+): Promise<SessionData> {
   const sid = randomToken(32);
   const data: SessionData = { userId, csrf: randomToken(24), createdAt: Date.now() };
   await app.deps.redis.set(cacheKeys.session(sid), JSON.stringify(data), 'EX', SESSION_TTL_SECONDS);
@@ -22,7 +26,11 @@ export async function createSession(app: FastifyInstance, reply: FastifyReply, u
   return data;
 }
 
-export async function destroySession(app: FastifyInstance, req: FastifyRequest, reply: FastifyReply): Promise<void> {
+export async function destroySession(
+  app: FastifyInstance,
+  req: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
   if (req.sessionId) await app.deps.redis.del(cacheKeys.session(req.sessionId));
   reply.clearCookie(SESSION_COOKIE, { path: '/' });
 }
@@ -76,9 +84,9 @@ export function assertCsrf(app: FastifyInstance, req: FastifyRequest): void {
   if (SAFE_METHODS.has(req.method) || !req.session) return;
   const origin = req.headers.origin;
   const allowed = new URL(app.deps.env.PUBLIC_DASHBOARD_URL).origin;
-  if (origin && origin !== allowed) throw new ApiError(403, 'CSRF', 'Ungültige Herkunft der Anfrage');
+  if (origin && origin !== allowed) throw new ApiError(403, 'CSRF', t('Ungültige Herkunft der Anfrage'));
   const token = req.headers['x-csrf-token'];
   if (typeof token !== 'string' || !safeEqual(token, req.session.csrf)) {
-    throw new ApiError(403, 'CSRF', 'CSRF-Token fehlt oder ist ungültig');
+    throw new ApiError(403, 'CSRF', t('CSRF-Token fehlt oder ist ungültig'));
   }
 }

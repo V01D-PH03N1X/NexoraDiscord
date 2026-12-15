@@ -8,7 +8,10 @@ export const hexColor = z
   .optional();
 
 /** Discord-Limits für Embeds (https://discord.com/developers/docs/resources/message#embed-object-embed-limits) */
-const httpUrl = z.string().max(2048).regex(/^(https?:\/\/|\{)/, 'Nur http(s)-URLs oder Variablen');
+const httpUrl = z
+  .string()
+  .max(2048)
+  .regex(/^(https?:\/\/|\{)/, 'Nur http(s)-URLs oder Variablen');
 
 export const embedFieldSchema = z.object({
   name: z.string().min(1).max(256),
@@ -56,7 +59,15 @@ export type MessageTemplate = z.infer<typeof messageTemplateSchema>;
 
 export function isEmbedEmpty(e: EmbedData | undefined): boolean {
   if (!e) return true;
-  return !e.title && !e.description && !e.author && !e.footer && !e.imageUrl && !e.thumbnailUrl && e.fields.length === 0;
+  return (
+    !e.title &&
+    !e.description &&
+    !e.author &&
+    !e.footer &&
+    !e.imageUrl &&
+    !e.thumbnailUrl &&
+    e.fields.length === 0
+  );
 }
 
 export const timezone = z.string().refine((tz) => {

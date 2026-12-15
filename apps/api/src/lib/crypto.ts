@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { t } from '@nexora/shared';
 
 /** AES-256-GCM-Verschlüsselung für gespeicherte OAuth-Tokens. Format: iv.tag.ciphertext (base64url) */
 export function encrypt(plain: string, keyHex: string): string {
@@ -11,7 +12,7 @@ export function encrypt(plain: string, keyHex: string): string {
 
 export function decrypt(payload: string, keyHex: string): string {
   const [iv, tag, enc] = payload.split('.').map((p) => Buffer.from(p, 'base64url'));
-  if (!iv || !tag || !enc) throw new Error('Ungültiges Token-Format');
+  if (!iv || !tag || !enc) throw new Error(t('Ungültiges Token-Format'));
   const decipher = createDecipheriv('aes-256-gcm', Buffer.from(keyHex, 'hex'), iv);
   decipher.setAuthTag(tag);
   return Buffer.concat([decipher.update(enc), decipher.final()]).toString('utf8');

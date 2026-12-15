@@ -8,3 +8,6 @@ export * from './tagscript/index.js';
 export * from './automod/index.js';
 export * from './api-types.js';
 export * from './cron.js';
+export * from './birthdays.js';
+export * from './flags.js';
+export * from './i18n/index.js';

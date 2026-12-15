@@ -10,7 +10,10 @@ export class StatsBuffer {
   private buffer = new Map<string, Record<Field, number>>();
   private timer: NodeJS.Timeout | null = null;
 
-  constructor(private readonly prisma: PrismaClient, private readonly onError: (err: unknown) => void) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly onError: (err: unknown) => void,
+  ) {}
 
   inc(guildId: string, field: Field, by = 1): void {
     const row = this.buffer.get(guildId) ?? { messages: 0, joins: 0, leaves: 0, commands: 0 };

@@ -1,6 +1,7 @@
 import { CHANNELS, type DashboardEvent } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import type { WebSocket } from '@fastify/websocket';
+import { liveSockets } from '../lib/metrics.js';
 import { assertGuildAccess } from '../lib/users.js';
 
 /**
@@ -31,9 +32,11 @@ export async function liveRoutes(app: FastifyInstance) {
     const set = sockets.get(guildId) ?? new Set();
     set.add(socket);
     sockets.set(guildId, set);
+    liveSockets.inc();
     const ping = setInterval(() => socket.ping(), 30_000);
     socket.on('close', () => {
       clearInterval(ping);
+      liveSockets.dec();
       set.delete(socket);
       if (set.size === 0) sockets.delete(guildId);
     });

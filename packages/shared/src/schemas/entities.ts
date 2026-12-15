@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { embedSchema, messageTemplateSchema, snowflake, snowflakeList, timezone } from './common.js';
+import { t } from '@nexora/shared';
 
 /* ----------------------------------------------------------------------------------------------
  * Automod-Regeln
@@ -30,14 +31,21 @@ export const automodActionSchema = z.object({
 });
 export type AutomodAction = z.infer<typeof automodActionSchema>;
 
-const window = { maxCount: z.number().int().min(1).max(100), windowSeconds: z.number().int().min(1).max(3600) };
+const window = {
+  maxCount: z.number().int().min(1).max(100),
+  windowSeconds: z.number().int().min(1).max(3600),
+};
 
 export const automodConditionsSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('spam'), ...window }),
   z.object({ type: z.literal('duplicates'), ...window }),
   z.object({ type: z.literal('mentionSpam'), maxMentions: z.number().int().min(1).max(100) }),
   z.object({ type: z.literal('massMention') }),
-  z.object({ type: z.literal('invites'), allowOwnGuild: z.boolean().default(true), allowedInviteCodes: z.array(z.string().max(32)).max(100).default([]) }),
+  z.object({
+    type: z.literal('invites'),
+    allowOwnGuild: z.boolean().default(true),
+    allowedInviteCodes: z.array(z.string().max(32)).max(100).default([]),
+  }),
   z.object({
     type: z.literal('links'),
     mode: z.enum(['blockAll', 'whitelist', 'blacklist']).default('blacklist'),
@@ -62,7 +70,10 @@ export const automodConditionsSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('regex'),
     patterns: z.array(z.string().min(1).max(300)).min(1).max(20),
-    flags: z.string().regex(/^[imsu]*$/).default('i'),
+    flags: z
+      .string()
+      .regex(/^[imsu]*$/)
+      .default('i'),
   }),
 ]);
 export type AutomodConditions = z.infer<typeof automodConditionsSchema>;
@@ -115,13 +126,22 @@ export const reactionRoleInputSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.type === 'reaction' && v.options.some((o) => !o.emoji)) {
-      ctx.addIssue({ code: 'custom', message: 'Reaktionsrollen benötigen für jede Option ein Emoji', path: ['options'] });
+      ctx.addIssue({
+        code: 'custom',
+        message: t('Reaktionsrollen benötigen für jede Option ein Emoji'),
+        path: ['options'],
+      });
     }
     if (v.type !== 'reaction' && v.options.some((o) => !o.label && !o.emoji)) {
-      ctx.addIssue({ code: 'custom', message: 'Buttons/Menüoptionen benötigen ein Label oder Emoji', path: ['options'] });
+      ctx.addIssue({
+        code: 'custom',
+        message: t('Buttons/Menüoptionen benötigen ein Label oder Emoji'),
+        path: ['options'],
+      });
     }
     const ids = new Set(v.options.map((o) => o.roleId));
-    if (ids.size !== v.options.length) ctx.addIssue({ code: 'custom', message: 'Jede Rolle darf nur einmal vorkommen', path: ['options'] });
+    if (ids.size !== v.options.length)
+      ctx.addIssue({ code: 'custom', message: t('Jede Rolle darf nur einmal vorkommen'), path: ['options'] });
   });
 export type ReactionRoleInput = z.infer<typeof reactionRoleInputSchema>;
 
@@ -157,8 +177,17 @@ export type CustomCommandInput = z.infer<typeof customCommandInputSchema>;
  * Trigger
  * -------------------------------------------------------------------------------------------- */
 export const triggerActionSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('reply'), template: z.string().min(1).max(4000), embed: embedSchema.optional() }),
-  z.object({ type: z.literal('sendMessage'), channelId: snowflake, template: z.string().min(1).max(4000), embed: embedSchema.optional() }),
+  z.object({
+    type: z.literal('reply'),
+    template: z.string().min(1).max(4000),
+    embed: embedSchema.optional(),
+  }),
+  z.object({
+    type: z.literal('sendMessage'),
+    channelId: snowflake,
+    template: z.string().min(1).max(4000),
+    embed: embedSchema.optional(),
+  }),
   z.object({ type: z.literal('dm'), template: z.string().min(1).max(2000) }),
   z.object({ type: z.literal('react'), emoji: z.string().min(1).max(64) }),
   z.object({ type: z.literal('addRole'), roleId: snowflake }),
@@ -187,13 +216,13 @@ export const triggerInputSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.event === 'message' && v.matchType !== 'any' && !v.pattern) {
-      ctx.addIssue({ code: 'custom', message: 'Muster erforderlich', path: ['pattern'] });
+      ctx.addIssue({ code: 'custom', message: t('Muster erforderlich'), path: ['pattern'] });
     }
     if (v.matchType === 'regex') {
       try {
         new RegExp(v.pattern);
       } catch {
-        ctx.addIssue({ code: 'custom', message: 'Ungültiger regulärer Ausdruck', path: ['pattern'] });
+        ctx.addIssue({ code: 'custom', message: t('Ungültiger regulärer Ausdruck'), path: ['pattern'] });
       }
     }
   });
@@ -224,11 +253,18 @@ export const feedInputSchema = z
     enabled: z.boolean().default(true),
   })
   .superRefine((v, ctx) => {
-    if (v.type === 'rss' && !/^https?:\/\/\S+$/.test(v.source)) ctx.addIssue({ code: 'custom', message: 'Gültige RSS-URL erforderlich', path: ['source'] });
-    if (v.type === 'youtube' && !/^UC[\w-]{22}$/.test(v.source)) ctx.addIssue({ code: 'custom', message: 'YouTube-Channel-ID (UC…) erforderlich', path: ['source'] });
-    if (v.type === 'twitch' && !/^\w{3,25}$/.test(v.source)) ctx.addIssue({ code: 'custom', message: 'Twitch-Login erforderlich', path: ['source'] });
+    if (v.type === 'rss' && !/^https?:\/\/\S+$/.test(v.source))
+      ctx.addIssue({ code: 'custom', message: t('Gültige RSS-URL erforderlich'), path: ['source'] });
+    if (v.type === 'youtube' && !/^UC[\w-]{22}$/.test(v.source))
+      ctx.addIssue({ code: 'custom', message: t('YouTube-Channel-ID (UC…) erforderlich'), path: ['source'] });
+    if (v.type === 'twitch' && !/^\w{3,25}$/.test(v.source))
+      ctx.addIssue({ code: 'custom', message: t('Twitch-Login erforderlich'), path: ['source'] });
     if (v.type === 'freeGames' && !['all', 'steam', 'epic-games-store', 'gog', 'pc'].includes(v.source)) {
-      ctx.addIssue({ code: 'custom', message: 'Plattform: all, pc, steam, epic-games-store oder gog', path: ['source'] });
+      ctx.addIssue({
+        code: 'custom',
+        message: t('Plattform: all, pc, steam, epic-games-store oder gog'),
+        path: ['source'],
+      });
     }
   });
 export type FeedInput = z.infer<typeof feedInputSchema>;
@@ -253,7 +289,11 @@ export const reminderInputSchema = z.object({
   remindAt: z.coerce.date(),
   channelId: snowflake.nullable().default(null),
   /** Wiederholung in Sekunden (0 = einmalig, min. 1 h). */
-  repeatSeconds: z.number().int().refine((n) => n === 0 || n >= 3600, 'Mindestens 1 Stunde').default(0),
+  repeatSeconds: z
+    .number()
+    .int()
+    .refine((n) => n === 0 || n >= 3600, 'Mindestens 1 Stunde')
+    .default(0),
   mentionRoleId: snowflake.nullable().default(null),
 });
 export type ReminderInput = z.infer<typeof reminderInputSchema>;

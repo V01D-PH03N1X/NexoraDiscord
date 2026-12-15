@@ -1,4 +1,5 @@
 import type { ApiErrorBody } from '@nexora/shared';
+import { t } from '@nexora/shared';
 
 /** Alle Aufrufe laufen über denselben Ursprung (/api), damit das httpOnly-Session-Cookie greift. */
 export const API_BASE = '/api';
@@ -22,7 +23,10 @@ export function setCsrfToken(token: string | null) {
   csrfToken = token;
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
+): Promise<T> {
   const method = init.method ?? 'GET';
   const headers: Record<string, string> = { accept: 'application/json' };
   if (init.body !== undefined) headers['content-type'] = 'application/json';
@@ -40,7 +44,12 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   const data = text ? (JSON.parse(text) as unknown) : undefined;
   if (!res.ok) {
     const err = (data ?? {}) as Partial<ApiErrorBody>;
-    throw new ApiRequestError(res.status, err.error ?? err.code ?? 'ERROR', err.message ?? `Anfrage fehlgeschlagen (${res.status})`, err.details);
+    throw new ApiRequestError(
+      res.status,
+      err.error ?? err.code ?? 'ERROR',
+      err.message ?? t('Anfrage fehlgeschlagen ({status})', { status: res.status }),
+      err.details,
+    );
   }
   return data as T;
 }
@@ -48,11 +57,18 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
 /** Fehlermeldungen inkl. Zod-Details lesbar machen. */
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiRequestError) {
-    const issues = Array.isArray(e.details) ? (e.details as { path: (string | number)[]; message: string }[]) : undefined;
-    if (issues?.length) return `${e.message}: ${issues.slice(0, 3).map((i) => `${i.path.join('.') || 'Eingabe'} – ${i.message}`).join('; ')}`;
+    const issues = Array.isArray(e.details)
+      ? (e.details as { path: (string | number)[]; message: string }[])
+      : undefined;
+    if (issues?.length)
+      return `${e.message}: ${issues
+        .slice(0, 3)
+        .map((i) => `${i.path.join('.') || t('Eingabe')} – ${i.message}`)
+        .join('; ')}`;
     return e.message;
   }
-  return e instanceof Error ? e.message : 'Unbekannter Fehler';
+  return e instanceof Error ? e.message : t('Unbekannter Fehler');
 }
 
-export const loginUrl = (next?: string) => `${API_BASE}/auth/login${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+export const loginUrl = (next?: string) =>
+  `${API_BASE}/auth/login${next ? `?next=${encodeURIComponent(next)}` : ''}`;

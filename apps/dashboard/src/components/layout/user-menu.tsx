@@ -6,6 +6,8 @@ import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
 import { useMe } from '@/hooks/use-me';
 import { api } from '@/lib/api';
+import { LOCALE_NAMES, t, type Locale } from '@nexora/shared';
+import { changeLocale, useLocale } from '@/lib/i18n';
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -16,9 +18,27 @@ export function ThemeToggle() {
       type="button"
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
       className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
-      aria-label="Farbschema wechseln"
+      aria-label={t('Farbschema wechseln')}
     >
       {mounted && resolvedTheme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
+  );
+}
+
+/** Sprachumschalter (Deutsch/English); speichert die Wahl im Cookie und lädt neu. */
+export function LanguageToggle() {
+  const locale = useLocale();
+  const next: Locale = locale === 'de' ? 'en' : 'de';
+  return (
+    <button
+      type="button"
+      onClick={() => changeLocale(next)}
+      className="rounded-lg px-2 py-1.5 text-xs font-semibold uppercase text-muted-foreground hover:bg-muted hover:text-foreground"
+      aria-label={t('Sprache wechseln: {language}', { language: LOCALE_NAMES[next] })}
+      title={LOCALE_NAMES[next]}
+      lang={next}
+    >
+      {next}
     </button>
   );
 }
@@ -41,23 +61,47 @@ export function UserMenu() {
   };
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-muted" aria-haspopup="menu" aria-expanded={open}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-muted"
+        aria-haspopup="menu"
+        aria-expanded={open}
+      >
         <img src={me.avatarUrl} alt="" className="size-7 rounded-full" />
         <span className="hidden text-sm font-medium sm:inline">{me.globalName ?? me.username}</span>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-40 mt-1 w-56 rounded-lg border border-border bg-popover p-1 shadow-xl">
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-40 mt-1 w-56 rounded-lg border border-border bg-popover p-1 shadow-xl"
+        >
           <p className="px-2 py-1.5 text-xs text-muted-foreground">@{me.username}</p>
-          <Link href="/account" role="menuitem" className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted" onClick={() => setOpen(false)}>
-            <User className="size-4" /> Konto & Abrechnung
+          <Link
+            href="/account"
+            role="menuitem"
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+            onClick={() => setOpen(false)}
+          >
+            <User className="size-4" /> {t('Konto & Abrechnung')}
           </Link>
           {me.isPlatformAdmin && (
-            <Link href="/admin" role="menuitem" className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted" onClick={() => setOpen(false)}>
-              <Shield className="size-4" /> Administration
+            <Link
+              href="/admin"
+              role="menuitem"
+              className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+              onClick={() => setOpen(false)}
+            >
+              <Shield className="size-4" /> {t('Administration')}
             </Link>
           )}
-          <button type="button" role="menuitem" onClick={logout} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-destructive hover:bg-muted">
-            <LogOut className="size-4" /> Abmelden
+          <button
+            type="button"
+            role="menuitem"
+            onClick={logout}
+            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-destructive hover:bg-muted"
+          >
+            <LogOut className="size-4" /> {t('Abmelden')}
           </button>
         </div>
       )}

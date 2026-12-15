@@ -45,7 +45,12 @@ export async function createCase(prisma: PrismaClient, input: CreateCaseInput): 
 }
 
 /** Anzahl aktiver Warnungen (optional nur innerhalb von `expiryDays`). */
-export async function countActiveWarnings(prisma: PrismaClient, guildId: string, userId: string, expiryDays: number): Promise<number> {
+export async function countActiveWarnings(
+  prisma: PrismaClient,
+  guildId: string,
+  userId: string,
+  expiryDays: number,
+): Promise<number> {
   return prisma.modCase.count({
     where: {
       guildId,
@@ -63,7 +68,12 @@ export function utcDay(d = new Date()): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 }
 
-export async function incrementStat(prisma: PrismaClient, guildId: string, field: StatField, by = 1): Promise<void> {
+export async function incrementStat(
+  prisma: PrismaClient,
+  guildId: string,
+  field: StatField,
+  by = 1,
+): Promise<void> {
   const day = utcDay();
   await prisma.guildDailyStats.upsert({
     where: { guildId_day: { guildId, day } },

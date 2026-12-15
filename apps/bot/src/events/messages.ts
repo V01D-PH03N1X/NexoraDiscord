@@ -36,14 +36,18 @@ export async function handleMessage(ctx: BotContext, message: Message): Promise<
         target: targetUser ? { user: targetUser, member: message.mentions.members?.first() ?? null } : null,
       });
       if (out.error) {
-        await message.reply({ content: out.error, allowedMentions: { repliedUser: false } }).catch(() => undefined);
+        await message
+          .reply({ content: out.error, allowedMentions: { repliedUser: false } })
+          .catch(() => undefined);
         return;
       }
       for (const e of out.reactions) await message.react(e).catch(() => undefined);
       if (out.message) {
         if (out.dm) await message.author.send(out.message).catch(() => undefined);
         else {
-          const target = out.redirectChannelId ? message.guild.channels.cache.get(out.redirectChannelId) : message.channel;
+          const target = out.redirectChannelId
+            ? message.guild.channels.cache.get(out.redirectChannelId)
+            : message.channel;
           if (target?.isTextBased()) await target.send(out.message).catch(() => undefined);
         }
       }
@@ -53,6 +57,9 @@ export async function handleMessage(ctx: BotContext, message: Message): Promise<
   }
 
   await runTriggers(ctx, rt, 'message', message.guild, member, message);
-  if (rt.settings.enabled.levels) await handleXp(ctx, rt, message).catch((err) => ctx.logger.debug({ err }, 'XP fehlgeschlagen'));
-  await handleStickyMessage(ctx, message, rt.settings.enabled.sticky, rt.stickyChannels).catch(() => undefined);
+  if (rt.settings.enabled.levels)
+    await handleXp(ctx, rt, message).catch((err) => ctx.logger.debug({ err }, 'XP fehlgeschlagen'));
+  await handleStickyMessage(ctx, message, rt.settings.enabled.sticky, rt.stickyChannels).catch(
+    () => undefined,
+  );
 }

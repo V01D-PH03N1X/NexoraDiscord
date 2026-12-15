@@ -1,20 +1,29 @@
 import type { Metadata, Viewport } from 'next';
+import { getServerLocale, getServerT } from '@/lib/i18n-server';
 import './globals.css';
 import { Providers } from './providers';
 
-export const metadata: Metadata = {
-  title: { default: 'Nexora – Discord-Bot für Moderation & Community', template: '%s · Nexora' },
-  description: 'Moderation, Automod, Reaction Roles, Logging, Levels, Custom Commands und mehr – über ein modernes Dashboard steuerbar.',
-  icons: { icon: '/icon.svg' },
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getServerT();
+  return {
+    title: { default: t('Nexora – Discord-Bot für Moderation & Community'), template: '%s · Nexora' },
+    description: t(
+      'Moderation, Automod, Reaction Roles, Logging, Levels, Custom Commands und mehr – über ein modernes Dashboard steuerbar.',
+    ),
+    icons: { icon: '/icon.svg' },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#17161f' }, { color: '#fafafc' }],
 };
 
-export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#17161f' }, { color: '#fafafc' }] };
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getServerLocale();
   return (
-    <html lang="de" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body className="min-h-dvh">
-        <Providers>{children}</Providers>
+        <Providers locale={locale}>{children}</Providers>
       </body>
     </html>
   );

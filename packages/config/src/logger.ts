@@ -9,9 +9,18 @@ export function createLogger(service: string, level = process.env.LOG_LEVEL ?? '
     level,
     base: { service },
     redact: {
-      paths: ['*.token', '*.accessToken', '*.refreshToken', '*.password', 'req.headers.cookie', 'req.headers.authorization'],
+      paths: [
+        '*.token',
+        '*.accessToken',
+        '*.refreshToken',
+        '*.password',
+        'req.headers.cookie',
+        'req.headers.authorization',
+      ],
       censor: '[redacted]',
     },
-    ...(pretty ? { transport: { target: 'pino-pretty', options: { colorize: true, translateTime: 'HH:MM:ss' } } } : {}),
+    ...(pretty
+      ? { transport: { target: 'pino-pretty', options: { colorize: true, translateTime: 'HH:MM:ss' } } }
+      : {}),
   });
 }

@@ -1,3 +1,4 @@
+import { t } from '@nexora/shared';
 import { Badge } from '@nexora/ui';
 
 const VARIANT: Record<string, 'destructive' | 'warning' | 'success' | 'secondary' | 'default'> = {
@@ -32,5 +33,5 @@ const LABEL: Record<string, string> = {
 };
 
 export function CaseTypeBadge({ type }: { type: string }) {
-  return <Badge variant={VARIANT[type] ?? 'default'}>{LABEL[type] ?? type}</Badge>;
+  return <Badge variant={VARIANT[type] ?? 'default'}>{t(LABEL[type] ?? type)}</Badge>;
 }

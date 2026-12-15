@@ -1,0 +1,19 @@
+import { LOCALE_COOKIE, isLocale, pickLocale, registerCatalog, tl, type Locale } from '@nexora/shared';
+import { EN_COMMON } from '@nexora/shared/i18n/en/common';
+import { EN_DASHBOARD } from '@nexora/shared/i18n/en/dashboard';
+import { cookies, headers } from 'next/headers';
+
+registerCatalog('en', { ...EN_COMMON, ...EN_DASHBOARD });
+
+/** Sprache der Anfrage: gespeicherte Wahl, sonst Browser-Sprache. */
+export async function getServerLocale(): Promise<Locale> {
+  const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
+  if (isLocale(fromCookie)) return fromCookie;
+  return pickLocale((await headers()).get('accept-language'));
+}
+
+/** Übersetzer für Server-Komponenten. */
+export async function getServerT(): Promise<(key: string, vars?: Parameters<typeof tl>[2]) => string> {
+  const locale = await getServerLocale();
+  return (key, vars) => tl(locale, key, vars);
+}

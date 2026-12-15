@@ -7,14 +7,23 @@ import { AutomodPage } from '@/components/modules/automod';
 import { AutorolesPage } from '@/components/modules/autoroles';
 import { EmbedsPage, FeedsPage, RemindersPage, ScheduledPage } from '@/components/modules/automation';
 import { CustomCommandsPage, TriggersPage } from '@/components/modules/commands';
-import { FunPage, StarboardPage, StickyPage, SuggestionsPage, TempChannelsPage } from '@/components/modules/community';
-import { AuditPage, BrandingPage, CommandsPage, LiveEventsPage, PremiumPage } from '@/components/modules/extras';
+import { BirthdaysPage } from '@/components/modules/birthdays';
+import { FunPage, StarboardPage, StickyPage, SuggestionsPage } from '@/components/modules/community';
+import {
+  AuditPage,
+  BrandingPage,
+  CommandsPage,
+  LiveEventsPage,
+  PremiumPage,
+} from '@/components/modules/extras';
 import { GeneralSettings } from '@/components/modules/general';
 import { LevelsPage } from '@/components/modules/levels';
 import { LoggingPage } from '@/components/modules/logging';
 import { CasesPage, ModerationSettings } from '@/components/modules/moderation';
 import { ReactionRolesPage } from '@/components/modules/reaction-roles';
+import { TempVoicePage } from '@/components/modules/temp-voice';
 import { WelcomePage } from '@/components/modules/welcome';
+import { t } from '@nexora/shared';
 
 /** Zuordnung Navigationspfad → Seite (siehe components/layout/nav.ts). */
 const PAGES: Record<string, ComponentType> = {
@@ -31,7 +40,8 @@ const PAGES: Record<string, ComponentType> = {
   suggestions: SuggestionsPage,
   starboard: StarboardPage,
   sticky: StickyPage,
-  'temp-channels': TempChannelsPage,
+  'temp-channels': TempVoicePage,
+  birthdays: BirthdaysPage,
   fun: FunPage,
   'custom-commands': CustomCommandsPage,
   triggers: TriggersPage,
@@ -52,10 +62,10 @@ export default function ModulePage({ params }: { params: Promise<{ guildId: stri
     return (
       <EmptyState
         icon={<FileQuestion />}
-        title="Seite nicht gefunden"
+        title={t('Seite nicht gefunden')}
         action={
           <Link href={`/servers/${guildId}`} className="text-sm text-primary hover:underline">
-            Zur Übersicht
+            {t('Zur Übersicht')}
           </Link>
         }
       />

@@ -23,8 +23,18 @@ export type BotCommandMessage =
   | { type: 'commands.sync'; guildId: string; requestId: string }
   | { type: 'branding.apply'; guildId: string; requestId: string }
   | { type: 'message.send'; guildId: string; channelId: string; payload: unknown; requestId: string }
-  | { type: 'suggestion.decide'; guildId: string; suggestionId: string; status: 'APPROVED' | 'DENIED' | 'CONSIDERED' | 'IMPLEMENTED'; reason: string | null; moderatorId: string; requestId: string }
-  | { type: 'embed.send'; guildId: string; channelId: string; message: unknown; requestId: string };
+  | {
+      type: 'suggestion.decide';
+      guildId: string;
+      suggestionId: string;
+      status: 'APPROVED' | 'DENIED' | 'CONSIDERED' | 'IMPLEMENTED';
+      reason: string | null;
+      moderatorId: string;
+      requestId: string;
+    }
+  | { type: 'embed.send'; guildId: string; channelId: string; message: unknown; requestId: string }
+  | { type: 'tempVoice.sendInterface'; guildId: string; channelId: string; requestId: string }
+  | { type: 'tempVoice.delete'; guildId: string; channelId: string; requestId: string };
 
 export interface BotCommandResult {
   requestId: string;

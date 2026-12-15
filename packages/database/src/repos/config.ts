@@ -1,7 +1,9 @@
 import {
   MODULES,
   MODULE_CONFIG_SCHEMAS,
+  KILL_SWITCH_PREFIX,
   isConfigurableModule,
+  killedModules,
   type ConfigurableModule,
   type ModuleConfig,
   type ModuleConfigs,
@@ -13,6 +15,8 @@ export interface GuildSettings {
   guildId: string;
   enabled: Record<ModuleKey, boolean>;
   configs: ModuleConfigs;
+  /** Per Notschalter (Feature-Flag `disable.<modul>`) abgeschaltete Module – gelten als deaktiviert. */
+  platformDisabled: ModuleKey[];
 }
 
 /**
@@ -20,10 +24,15 @@ export interface GuildSettings {
  * Standardwerten aufgefüllt, damit Bot und API immer mit vollständig typisierten Daten arbeiten.
  */
 export async function loadGuildSettings(prisma: PrismaClient, guildId: string): Promise<GuildSettings> {
-  const rows = await prisma.guildModule.findMany({ where: { guildId } });
+  const [rows, flags] = await Promise.all([
+    prisma.guildModule.findMany({ where: { guildId } }),
+    prisma.featureFlag.findMany({ where: { enabled: true, key: { startsWith: KILL_SWITCH_PREFIX } } }),
+  ]);
   const byKey = new Map(rows.map((r) => [r.module, r]));
   const enabled = {} as Record<ModuleKey, boolean>;
   for (const m of MODULES) enabled[m.key] = byKey.get(m.key)?.enabled ?? m.defaultEnabled;
+  const platformDisabled = killedModules(flags, guildId);
+  for (const m of platformDisabled) enabled[m] = false;
 
   const configs = {} as Record<ConfigurableModule, unknown>;
   for (const key of Object.keys(MODULE_CONFIG_SCHEMAS) as ConfigurableModule[]) {
@@ -31,7 +40,7 @@ export async function loadGuildSettings(prisma: PrismaClient, guildId: string): 
     const parsed = MODULE_CONFIG_SCHEMAS[key].safeParse(raw);
     configs[key] = parsed.success ? parsed.data : MODULE_CONFIG_SCHEMAS[key].parse({});
   }
-  return { guildId, enabled, configs: configs as ModuleConfigs };
+  return { guildId, enabled, configs: configs as ModuleConfigs, platformDisabled };
 }
 
 export async function saveModuleConfig<M extends ConfigurableModule>(
@@ -49,7 +58,13 @@ export async function saveModuleConfig<M extends ConfigurableModule>(
   });
 }
 
-export async function setModuleEnabled(prisma: PrismaClient, guildId: string, module: ModuleKey, enabled: boolean, actorId: string): Promise<void> {
+export async function setModuleEnabled(
+  prisma: PrismaClient,
+  guildId: string,
+  module: ModuleKey,
+  enabled: boolean,
+  actorId: string,
+): Promise<void> {
   const config = isConfigurableModule(module) ? (MODULE_CONFIG_SCHEMAS[module].parse({}) as object) : {};
   await prisma.guildModule.upsert({
     where: { guildId_module: { guildId, module } },

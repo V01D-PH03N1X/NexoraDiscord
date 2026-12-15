@@ -1,5 +1,11 @@
 import { loadEntitlements, loadGuildSettings, type GuildSettings } from '@nexora/database';
-import { CHANNELS, cacheKeys, type ConfigInvalidateMessage, type DashboardEvent, type EntitlementContext } from '@nexora/shared';
+import {
+  CHANNELS,
+  cacheKeys,
+  type ConfigInvalidateMessage,
+  type DashboardEvent,
+  type EntitlementContext,
+} from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 
 /** Entitlements eines Servers (30 s gecacht). Wird bei Premium-Änderungen invalidiert. */
@@ -17,7 +23,12 @@ export function getSettings(app: FastifyInstance, guildId: string): Promise<Guil
 }
 
 /** Benachrichtigt Bot-Shards (Cache verwerfen) und offene Dashboards (Live-Update). */
-export async function publishConfigChange(app: FastifyInstance, guildId: string, scope: string, actorId: string): Promise<void> {
+export async function publishConfigChange(
+  app: FastifyInstance,
+  guildId: string,
+  scope: string,
+  actorId: string,
+): Promise<void> {
   const { redis } = app.deps;
   const msg: ConfigInvalidateMessage = { guildId, scope };
   const ev: DashboardEvent = { type: 'config.updated', guildId, module: scope, by: actorId };
@@ -30,5 +41,8 @@ export async function publishConfigChange(app: FastifyInstance, guildId: string,
 
 export async function invalidateEntitlements(app: FastifyInstance, guildId: string): Promise<void> {
   await app.deps.redis.del(cacheKeys.guildEntitlements(guildId));
-  await app.deps.redis.publish(CHANNELS.configInvalidate, JSON.stringify({ guildId, scope: 'entitlements' } satisfies ConfigInvalidateMessage));
+  await app.deps.redis.publish(
+    CHANNELS.configInvalidate,
+    JSON.stringify({ guildId, scope: 'entitlements' } satisfies ConfigInvalidateMessage),
+  );
 }

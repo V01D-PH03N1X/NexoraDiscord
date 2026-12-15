@@ -45,4 +45,4 @@ export const BOT_INVITE_PERMISSIONS =
   Perm.MANAGE_ROLES |
   Perm.MANAGE_WEBHOOKS |
   Perm.MODERATE_MEMBERS |
-  (1n << 20n) /* CONNECT */;
+  (1n << 20n); /* CONNECT */

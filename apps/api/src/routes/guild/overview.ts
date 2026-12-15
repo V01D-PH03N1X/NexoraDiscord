@@ -1,5 +1,13 @@
 import { guildIconUrl } from '@nexora/discord';
-import { getLimit, hasFeature, FEATURES, cacheKeys, type FeatureKey, type GuildMetaDTO, type OverviewDTO } from '@nexora/shared';
+import {
+  getLimit,
+  hasFeature,
+  FEATURES,
+  cacheKeys,
+  type FeatureKey,
+  type GuildMetaDTO,
+  type OverviewDTO,
+} from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import { getGuildChannels, getGuildEmojis, getGuildRoles } from '../../lib/discord-data.js';
 import { getEntitlements, getSettings } from '../../lib/guild-cache.js';
@@ -36,7 +44,9 @@ export async function guildOverviewRoutes(app: FastifyInstance) {
         canManage: true,
         memberCount: guild.memberCount,
         tier: ent.tier,
-        enabledModules: Object.entries(settings.enabled).filter(([, v]) => v).map(([k]) => k) as GuildMetaDTO['guild']['enabledModules'],
+        enabledModules: Object.entries(settings.enabled)
+          .filter(([, v]) => v)
+          .map(([k]) => k) as GuildMetaDTO['guild']['enabledModules'],
         configuredModules: 0,
       },
       channels,
@@ -80,9 +90,17 @@ export async function guildOverviewRoutes(app: FastifyInstance) {
         automodHits: d.automodHits,
         commands: d.commands,
       })),
-      totals: { cases, activePunishments: active, automodRules: rules, customCommands: commands, reactionRoles: rr },
+      totals: {
+        cases,
+        activePunishments: active,
+        automodRules: rules,
+        customCommands: commands,
+        reactionRoles: rr,
+      },
       recentCases: recent.map(toCaseDTO),
-      enabledModules: Object.entries(settings.enabled).filter(([, v]) => v).map(([k]) => k) as OverviewDTO['enabledModules'],
+      enabledModules: Object.entries(settings.enabled)
+        .filter(([, v]) => v)
+        .map(([k]) => k) as OverviewDTO['enabledModules'],
     };
   });
 }

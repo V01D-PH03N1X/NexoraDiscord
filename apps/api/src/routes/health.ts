@@ -1,7 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 
 export async function healthRoutes(app: FastifyInstance) {
-  app.get('/health', { config: { rateLimit: false } }, async () => ({ status: 'ok', uptime: process.uptime() }));
+  app.get('/health', { config: { rateLimit: false } }, async () => ({
+    status: 'ok',
+    uptime: process.uptime(),
+  }));
 
   /** Readiness: prüft Datenbank und Redis. */
   app.get('/ready', { config: { rateLimit: false } }, async (_req, reply) => {

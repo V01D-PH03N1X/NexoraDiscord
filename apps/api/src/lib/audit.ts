@@ -2,7 +2,13 @@ import type { FastifyInstance } from 'fastify';
 
 export async function audit(
   app: FastifyInstance,
-  entry: { guildId?: string | null; actorId: string; action: string; target?: string | null; metadata?: Record<string, unknown> },
+  entry: {
+    guildId?: string | null;
+    actorId: string;
+    action: string;
+    target?: string | null;
+    metadata?: Record<string, unknown>;
+  },
 ): Promise<void> {
   try {
     await app.deps.prisma.auditLog.create({

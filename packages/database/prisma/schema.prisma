@@ -71,13 +71,13 @@ model Subscription {
 
 /// Verknüpft ein Abonnement (oder eine manuelle Vergabe) mit einem Server.
 model GuildPremium {
-  guildId        String        @id
+  guildId        String    @id
   tier           PlanTier
   subscriptionId String?
   grantedById    String?
   expiresAt      DateTime?
   note           String?
-  createdAt      DateTime      @default(now())
+  createdAt      DateTime  @default(now())
 
   subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   guild        Guild         @relation(fields: [guildId], references: [id], onDelete: Cascade)
@@ -127,11 +127,11 @@ model Guild {
   leftAt      DateTime?
   updatedAt   DateTime  @updatedAt
 
-  modules       GuildModule[]
-  premium       GuildPremium?
-  overrides     EntitlementOverride[]
-  branding      BotBranding?
-  dailyStats    GuildDailyStats[]
+  modules    GuildModule[]
+  premium    GuildPremium?
+  overrides  EntitlementOverride[]
+  branding   BotBranding?
+  dailyStats GuildDailyStats[]
 }
 
 /// Modulstatus und JSON-Konfiguration (validiert durch Zod-Schemas in @nexora/shared).
@@ -158,14 +158,14 @@ model GuildCounter {
 }
 
 model BotBranding {
-  guildId   String   @id
+  guildId   String    @id
   nickname  String?
   bio       String?
   /// Data-URL (PNG/JPEG/GIF), max. ~10 MB laut Discord; wir begrenzen auf 2 MB
   avatar    String?
   banner    String?
   appliedAt DateTime?
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime  @updatedAt
 
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
 }
@@ -392,9 +392,55 @@ model TempChannel {
   ownerId       String
   generatorId   String
   textChannelId String?
+  /// Verbinden nur für Besitzer und vertraute Mitglieder
+  locked        Boolean  @default(false)
+  /// Für alle außer Besitzer und vertrauten Mitgliedern unsichtbar
+  hidden        Boolean  @default(false)
+  trustedIds    String[] @default([])
+  blockedIds    String[] @default([])
+  /// Sprachkanal, in dem Mitglieder auf Einlass warten (null = kein Warteraum)
+  waitingRoomId String?  @unique
   createdAt     DateTime @default(now())
 
   @@index([guildId])
+}
+
+/// Gespeicherte Temp-Voice-Einstellungen eines Mitglieds, die beim nächsten Kanal übernommen werden.
+model TempVoicePreference {
+  guildId     String
+  userId      String
+  name        String?
+  userLimit   Int?
+  locked      Boolean  @default(false)
+  hidden      Boolean  @default(false)
+  region      String?
+  waitingRoom Boolean  @default(false)
+  trustedIds  String[] @default([])
+  blockedIds  String[] @default([])
+  updatedAt   DateTime @updatedAt
+
+  @@id([guildId, userId])
+}
+
+model Birthday {
+  guildId           String
+  userId            String
+  /// Anzeigename beim Eintragen (für Dashboard-Listen ohne Discord-Abfrage)
+  username          String
+  month             Int
+  day               Int
+  /// Optional – nur für die Altersanzeige
+  year              Int?
+  /// IANA-Zeitzone des Mitglieds; leer = Zeitzone des Servers
+  timezone          String?
+  /// Jahr, in dem zuletzt gratuliert wurde (verhindert Doppelversand)
+  lastAnnouncedYear Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@id([guildId, userId])
+  @@index([guildId, month, day])
+  @@index([month, day])
 }
 
 // ───────────────────────────── Automatisierung ─────────────────────────────
@@ -502,15 +548,15 @@ model EmbedTemplate {
 // ───────────────────────────── Statistik, Audit, Plattform ─────────────────────────────
 
 model GuildDailyStats {
-  guildId      String
-  day          DateTime @db.Date
-  messages     Int      @default(0)
-  joins        Int      @default(0)
-  leaves       Int      @default(0)
-  commands     Int      @default(0)
-  modActions   Int      @default(0)
-  automodHits  Int      @default(0)
-  memberCount  Int      @default(0)
+  guildId     String
+  day         DateTime @db.Date
+  messages    Int      @default(0)
+  joins       Int      @default(0)
+  leaves      Int      @default(0)
+  commands    Int      @default(0)
+  modActions  Int      @default(0)
+  automodHits Int      @default(0)
+  memberCount Int      @default(0)
 
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
 

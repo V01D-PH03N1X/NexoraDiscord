@@ -9,7 +9,10 @@ let instance: PrismaClient | undefined;
 export function getPrisma(databaseUrl = process.env.DATABASE_URL): PrismaClient {
   if (!databaseUrl) throw new Error('DATABASE_URL ist nicht gesetzt');
   instance ??= new PrismaClient({
-    adapter: new PrismaPg({ connectionString: databaseUrl, max: Number(process.env.DATABASE_POOL_SIZE ?? 10) }),
+    adapter: new PrismaPg({
+      connectionString: databaseUrl,
+      max: Number(process.env.DATABASE_POOL_SIZE ?? 10),
+    }),
   });
   return instance;
 }

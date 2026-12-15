@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
 import { notFound, parse } from '../../lib/errors.js';
+import { t } from '@nexora/shared';
 
 export function toCaseDTO(c: ModCase): CaseDTO {
   return {
@@ -22,7 +23,23 @@ export function toCaseDTO(c: ModCase): CaseDTO {
   };
 }
 
-const CASE_TYPES = ['WARN', 'UNWARN', 'TIMEOUT', 'UNTIMEOUT', 'KICK', 'BAN', 'TEMPBAN', 'SOFTBAN', 'UNBAN', 'NOTE', 'PURGE', 'LOCK', 'UNLOCK', 'SLOWMODE', 'NICKNAME'] as const;
+const CASE_TYPES = [
+  'WARN',
+  'UNWARN',
+  'TIMEOUT',
+  'UNTIMEOUT',
+  'KICK',
+  'BAN',
+  'TEMPBAN',
+  'SOFTBAN',
+  'UNBAN',
+  'NOTE',
+  'PURGE',
+  'LOCK',
+  'UNLOCK',
+  'SLOWMODE',
+  'NICKNAME',
+] as const;
 const snow = z.string().regex(/^\d{17,20}$/);
 
 export async function guildModerationRoutes(app: FastifyInstance) {
@@ -51,7 +68,12 @@ export async function guildModerationRoutes(app: FastifyInstance) {
       ...(q.automod ? { automod: q.automod === 'true' } : {}),
     };
     const [items, total] = await Promise.all([
-      prisma.modCase.findMany({ where, orderBy: { caseNumber: 'desc' }, skip: (q.page - 1) * q.pageSize, take: q.pageSize }),
+      prisma.modCase.findMany({
+        where,
+        orderBy: { caseNumber: 'desc' },
+        skip: (q.page - 1) * q.pageSize,
+        take: q.pageSize,
+      }),
       prisma.modCase.count({ where }),
     ]);
     return { items: items.map(toCaseDTO), total, page: q.page, pageSize: q.pageSize };
@@ -60,7 +82,10 @@ export async function guildModerationRoutes(app: FastifyInstance) {
   /** Aktive zeitlich begrenzte Strafen. */
   app.get('/cases/active', async (req) => {
     const { guildId } = req.params as { guildId: string };
-    const rows = await prisma.modCase.findMany({ where: { guildId, active: true, type: { in: ['TEMPBAN', 'TIMEOUT'] } }, orderBy: { expiresAt: 'asc' } });
+    const rows = await prisma.modCase.findMany({
+      where: { guildId, active: true, type: { in: ['TEMPBAN', 'TIMEOUT'] } },
+      orderBy: { expiresAt: 'asc' },
+    });
     return rows.map(toCaseDTO);
   });
 
@@ -68,8 +93,10 @@ export async function guildModerationRoutes(app: FastifyInstance) {
     const { guildId, caseNumber } = req.params as { guildId: string; caseNumber: string };
     const { reason } = parse(z.object({ reason: z.string().min(1).max(1000) }), req.body);
     const n = parse(z.coerce.number().int().positive(), caseNumber);
-    const existing = await prisma.modCase.findUnique({ where: { guildId_caseNumber: { guildId, caseNumber: n } } });
-    if (!existing) throw notFound('Fall');
+    const existing = await prisma.modCase.findUnique({
+      where: { guildId_caseNumber: { guildId, caseNumber: n } },
+    });
+    if (!existing) throw notFound(t('Fall'));
     const updated = await prisma.modCase.update({ where: { id: existing.id }, data: { reason } });
     await audit(app, { guildId, actorId: req.session!.userId, action: 'case.reason', target: String(n) });
     return toCaseDTO(updated);
@@ -80,10 +107,12 @@ export async function guildModerationRoutes(app: FastifyInstance) {
     const { guildId, caseNumber } = req.params as { guildId: string; caseNumber: string };
     const n = parse(z.coerce.number().int().positive(), caseNumber);
     const c = await prisma.modCase.findUnique({ where: { guildId_caseNumber: { guildId, caseNumber: n } } });
-    if (!c) throw notFound('Fall');
-    const reason = `Aufgehoben über Dashboard (Fall #${n})`;
-    if (c.active && (c.type === 'TEMPBAN' || c.type === 'BAN')) await discord.removeBan(guildId, c.userId, reason).catch(() => undefined);
-    if (c.active && c.type === 'TIMEOUT') await discord.setTimeout(guildId, c.userId, null, reason).catch(() => undefined);
+    if (!c) throw notFound(t('Fall'));
+    const reason = t('Aufgehoben über Dashboard (Fall #{n})', { n });
+    if (c.active && (c.type === 'TEMPBAN' || c.type === 'BAN'))
+      await discord.removeBan(guildId, c.userId, reason).catch(() => undefined);
+    if (c.active && c.type === 'TIMEOUT')
+      await discord.setTimeout(guildId, c.userId, null, reason).catch(() => undefined);
     const updated = await prisma.modCase.update({ where: { id: c.id }, data: { active: false } });
     await audit(app, { guildId, actorId: req.session!.userId, action: 'case.revoke', target: String(n) });
     return toCaseDTO(updated);
@@ -97,22 +126,33 @@ export async function guildModerationRoutes(app: FastifyInstance) {
       prisma.modCase.findMany({ where: { guildId, userId }, orderBy: { createdAt: 'desc' } }),
       prisma.modNote.findMany({ where: { guildId, userId }, orderBy: { createdAt: 'desc' } }),
     ]);
-    const counts = cases.reduce<Record<string, number>>((acc, c) => ((acc[c.type] = (acc[c.type] ?? 0) + 1), acc), {});
-    return { userId, counts, activeWarnings: cases.filter((c) => c.type === 'WARN' && c.active).length, cases: cases.map(toCaseDTO), notes };
+    const counts = cases.reduce<Record<string, number>>(
+      (acc, c) => ((acc[c.type] = (acc[c.type] ?? 0) + 1), acc),
+      {},
+    );
+    return {
+      userId,
+      counts,
+      activeWarnings: cases.filter((c) => c.type === 'WARN' && c.active).length,
+      cases: cases.map(toCaseDTO),
+      notes,
+    };
   });
 
   app.post('/members/:userId/notes', async (req, reply) => {
     const { guildId, userId } = req.params as { guildId: string; userId: string };
     parse(snow, userId);
     const { content } = parse(z.object({ content: z.string().min(1).max(2000) }), req.body);
-    const note = await prisma.modNote.create({ data: { guildId, userId, authorId: req.session!.userId, content } });
+    const note = await prisma.modNote.create({
+      data: { guildId, userId, authorId: req.session!.userId, content },
+    });
     return reply.status(201).send(note);
   });
 
   app.delete('/members/:userId/notes/:noteId', async (req, reply) => {
     const { guildId, noteId } = req.params as { guildId: string; noteId: string };
     const { count } = await prisma.modNote.deleteMany({ where: { id: noteId, guildId } });
-    if (count === 0) throw notFound('Notiz');
+    if (count === 0) throw notFound(t('Notiz'));
     return reply.status(204).send();
   });
 
@@ -121,8 +161,18 @@ export async function guildModerationRoutes(app: FastifyInstance) {
     const { guildId } = req.params as { guildId: string };
     const since = new Date(Date.now() - 30 * 86_400_000);
     const [byType, byModerator, automod] = await Promise.all([
-      prisma.modCase.groupBy({ by: ['type'], where: { guildId, createdAt: { gte: since } }, _count: { _all: true } }),
-      prisma.modCase.groupBy({ by: ['moderatorId'], where: { guildId, createdAt: { gte: since }, automod: false }, _count: { _all: true }, orderBy: { _count: { moderatorId: 'desc' } }, take: 10 }),
+      prisma.modCase.groupBy({
+        by: ['type'],
+        where: { guildId, createdAt: { gte: since } },
+        _count: { _all: true },
+      }),
+      prisma.modCase.groupBy({
+        by: ['moderatorId'],
+        where: { guildId, createdAt: { gte: since }, automod: false },
+        _count: { _all: true },
+        orderBy: { _count: { moderatorId: 'desc' } },
+        take: 10,
+      }),
       prisma.modCase.count({ where: { guildId, automod: true, createdAt: { gte: since } } }),
     ]);
     return {

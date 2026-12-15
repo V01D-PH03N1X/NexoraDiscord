@@ -10,11 +10,22 @@ import { useLiveEvents } from '@/hooks/use-live';
 import { api, errorMessage } from '@/lib/api';
 import { liveStore } from '@/lib/live-store';
 import { useQuery } from '@tanstack/react-query';
+import { t } from '@nexora/shared';
 
-export default function GuildLayout({ children, params }: { children: React.ReactNode; params: Promise<{ guildId: string }> }) {
+export default function GuildLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ guildId: string }>;
+}) {
   const { guildId } = use(params);
   const meta = useGuildMeta(guildId);
-  const settings = useQuery({ queryKey: ['guild', guildId, 'modules'], queryFn: () => api<GuildSettingsDTO>(`/guilds/${guildId}/modules`), enabled: meta.isSuccess });
+  const settings = useQuery({
+    queryKey: ['guild', guildId, 'modules'],
+    queryFn: () => api<GuildSettingsDTO>(`/guilds/${guildId}/modules`),
+    enabled: meta.isSuccess,
+  });
   const [open, setOpen] = useState(false);
   const qc = useQueryClient();
   useLiveEvents(meta.isSuccess ? guildId : null, (ev) => {
@@ -48,14 +59,14 @@ export default function GuildLayout({ children, params }: { children: React.Reac
       <div className="min-h-dvh">
         <TopBar />
         <div className="mx-auto max-w-xl p-8">
-          <Alert variant="error" title="Kein Zugriff auf diesen Server">
+          <Alert variant="error" title={t('Kein Zugriff auf diesen Server')}>
             {errorMessage(meta.error)}
           </Alert>
           <Button className="mt-4" onClick={() => history.back()}>
-            Zurück
+            {t('Zurück')}
           </Button>
           <Link href="/servers" className="ml-3 text-sm text-primary hover:underline">
-            Zur Serverauswahl
+            {t('Zur Serverauswahl')}
           </Link>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { BOT_INVITE_PERMISSIONS } from '@nexora/shared';
+import { t, BOT_INVITE_PERMISSIONS } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
@@ -31,15 +31,18 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   app.get('/callback', { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
-    const q = parse(z.object({ code: z.string().optional(), state: z.string().optional(), error: z.string().optional() }), req.query);
+    const q = parse(
+      z.object({ code: z.string().optional(), state: z.string().optional(), error: z.string().optional() }),
+      req.query,
+    );
     if (q.error) return reply.redirect(`${dashboard}/login?error=${encodeURIComponent(q.error)}`);
     const cookie = req.cookies[STATE_COOKIE];
     const unsigned = cookie ? req.unsignCookie(cookie) : null;
     if (!q.code || !q.state || !unsigned?.valid || !unsigned.value || !safeEqual(unsigned.value, q.state)) {
-      throw new ApiError(400, 'INVALID_STATE', 'Ungültiger OAuth-Status. Bitte erneut anmelden.');
+      throw new ApiError(400, 'INVALID_STATE', t('Ungültiger OAuth-Status. Bitte erneut anmelden.'));
     }
     const next = await app.deps.redis.getdel(`nexora:oauth:${q.state}`);
-    if (!next) throw new ApiError(400, 'INVALID_STATE', 'Anmeldung abgelaufen. Bitte erneut anmelden.');
+    if (!next) throw new ApiError(400, 'INVALID_STATE', t('Anmeldung abgelaufen. Bitte erneut anmelden.'));
     reply.clearCookie(STATE_COOKIE, { path: '/' });
 
     const tokens = await oauth.exchangeCode(q.code);
@@ -66,7 +69,15 @@ export async function authRoutes(app: FastifyInstance) {
 
   /** Weiterleitung zur Bot-Einladung (optional für einen bestimmten Server). */
   app.get('/invite', async (req, reply) => {
-    const { guildId } = parse(z.object({ guildId: z.string().regex(/^\d{17,20}$/).optional() }), req.query);
+    const { guildId } = parse(
+      z.object({
+        guildId: z
+          .string()
+          .regex(/^\d{17,20}$/)
+          .optional(),
+      }),
+      req.query,
+    );
     return reply.redirect(oauth.inviteUrl(guildId, BOT_INVITE_PERMISSIONS));
   });
 }

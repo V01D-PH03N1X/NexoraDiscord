@@ -1,5 +1,13 @@
 import { loadEntitlements, loadGuildSettings, type GuildSettings, type PrismaClient } from '@nexora/database';
-import type { AutomodRuleInput, CustomCommandInput, EntitlementContext, TriggerInput } from '@nexora/shared';
+import {
+  DEFAULT_LOCALE,
+  isLocale,
+  type AutomodRuleInput,
+  type CustomCommandInput,
+  type EntitlementContext,
+  type Locale,
+  type TriggerInput,
+} from '@nexora/shared';
 
 export interface CachedAutomodRule extends AutomodRuleInput {
   id: string;
@@ -19,7 +27,16 @@ export interface GuildRuntime {
   triggers: CachedTrigger[];
   stickyChannels: Set<string>;
   reactionRoleMessages: Set<string>;
-  commandPermissions: Map<string, { enabled: boolean; allowedRoleIds: string[]; deniedRoleIds: string[]; allowedChannelIds: string[]; deniedChannelIds: string[] }>;
+  commandPermissions: Map<
+    string,
+    {
+      enabled: boolean;
+      allowedRoleIds: string[];
+      deniedRoleIds: string[];
+      allowedChannelIds: string[];
+      deniedChannelIds: string[];
+    }
+  >;
   loadedAt: number;
 }
 
@@ -34,6 +51,8 @@ export class SettingsCache {
   private readonly cache = new Map<string, GuildRuntime>();
   private readonly loading = new Map<string, Promise<GuildRuntime>>();
   globalSlurList: string[] = [];
+  /** Sprache pro Server – synchron abrufbar, damit jedes Gateway-Ereignis sofort in der richtigen Sprache läuft. */
+  private readonly locales = new Map<string, Locale>();
 
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -48,8 +67,37 @@ export class SettingsCache {
   }
 
   invalidate(guildId: string): void {
-    if (guildId === '*') this.cache.clear();
-    else this.cache.delete(guildId);
+    if (guildId === '*') {
+      this.cache.clear();
+      void this.loadLocales([...this.locales.keys()]);
+    } else {
+      this.cache.delete(guildId);
+      void this.loadLocales([guildId]);
+    }
+  }
+
+  localeOf(guildId: string): Locale {
+    return this.locales.get(guildId) ?? DEFAULT_LOCALE;
+  }
+
+  /** Lädt die Sprache vieler Server mit einer Abfrage (beim Start und nach Änderungen). */
+  async loadLocales(guildIds: string[]): Promise<void> {
+    for (let i = 0; i < guildIds.length; i += 1000) {
+      const ids = guildIds.slice(i, i + 1000);
+      const rows = await this.prisma.guildModule
+        .findMany({
+          where: { module: 'general', guildId: { in: ids } },
+          select: { guildId: true, config: true },
+        })
+        .catch(() => []);
+      const found = new Map(
+        rows.map((r) => [r.guildId, (r.config as { language?: unknown } | null)?.language]),
+      );
+      for (const id of ids) {
+        const l = found.get(id);
+        this.locales.set(id, isLocale(l) ? l : DEFAULT_LOCALE);
+      }
+    }
   }
 
   async loadGlobal(): Promise<void> {
@@ -65,7 +113,10 @@ export class SettingsCache {
       this.prisma.customCommand.findMany({ where: { guildId } }),
       this.prisma.trigger.findMany({ where: { guildId, enabled: true }, orderBy: { priority: 'desc' } }),
       this.prisma.stickyMessage.findMany({ where: { guildId, enabled: true }, select: { channelId: true } }),
-      this.prisma.reactionRole.findMany({ where: { guildId, messageId: { not: null } }, select: { messageId: true } }),
+      this.prisma.reactionRole.findMany({
+        where: { guildId, messageId: { not: null } },
+        select: { messageId: true },
+      }),
       this.prisma.commandPermission.findMany({ where: { guildId } }),
     ]);
     const cmdMap = new Map<string, CachedCommand>();
@@ -80,13 +131,14 @@ export class SettingsCache {
       entitlements,
       automodRules: rules.map((r) => ({ ...(r.data as unknown as AutomodRuleInput), id: r.id })),
       commands: cmdMap,
-      triggers: triggers.map((t) => ({ ...(t.data as unknown as TriggerInput), id: t.id })),
+      triggers: triggers.map((item) => ({ ...(item.data as unknown as TriggerInput), id: item.id })),
       stickyChannels: new Set(sticky.map((s) => s.channelId)),
       reactionRoleMessages: new Set(rr.map((r) => r.messageId!)),
       commandPermissions: new Map(perms.map((p) => [p.command, p])),
       loadedAt: Date.now(),
     };
     this.cache.set(guildId, runtime);
+    this.locales.set(guildId, settings.configs.general.language);
     return runtime;
   }
 }

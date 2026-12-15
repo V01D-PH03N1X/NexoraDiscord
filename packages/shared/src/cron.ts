@@ -1,4 +1,5 @@
 import { CronExpressionParser } from 'cron-parser';
+import { t } from '@nexora/shared';
 
 /** Nächster Ausführungszeitpunkt eines Cron-Ausdrucks in einer Zeitzone. */
 export function nextCronRun(expression: string, timezone: string, after: Date = new Date()): Date {
@@ -11,9 +12,10 @@ export function validateCron(expression: string, timezone: string): string | nul
     const it = CronExpressionParser.parse(expression, { tz: timezone });
     const a = it.next().toDate().getTime();
     const b = it.next().toDate().getTime();
-    if (b - a < 10 * 60_000) return 'Geplante Nachrichten dürfen höchstens alle 10 Minuten ausgeführt werden';
+    if (b - a < 10 * 60_000)
+      return t('Geplante Nachrichten dürfen höchstens alle 10 Minuten ausgeführt werden');
     return null;
   } catch {
-    return 'Ungültiger Cron-Ausdruck';
+    return t('Ungültiger Cron-Ausdruck');
   }
 }

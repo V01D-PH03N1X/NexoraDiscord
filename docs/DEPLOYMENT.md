@@ -16,6 +16,10 @@
 4. `docker compose up -d --build`
 5. Slash-Commands einmalig registrieren: `docker compose run --rm bot node apps/bot/dist/deploy-commands.js`
 6. `https://<domain>` öffnen, anmelden, Bot einladen.
+7. Prüfen: `docker compose run --rm bot node apps/bot/dist/doctor.js` (Intents, Commands, Rechte, DB, Redis – siehe OPERATIONS.md).
+
+**Wichtig:** Im Discord Developer Portal unter *Bot → Privileged Gateway Intents* „Server Members Intent“ und
+„Message Content Intent“ aktivieren. Ohne sie lehnt Discord die Verbindung ab – der Bot erscheint dann offline und das Dashboard meldet ihn als „nicht auf dem Server“.
 
 ## Stripe (optional)
 
@@ -37,6 +41,9 @@ Der Bot beendet Shards bei `SIGTERM` sauber (`stop_grace_period: 30s`), der Work
 ## Skalierung
 
 - **Bot:** `SHARD_COUNT=auto` nutzt Discords empfohlene Shard-Anzahl. Ab ca. 2 500 Servern pro Shard verteilt der ShardingManager automatisch.
+- **Bot über mehrere Hosts:** auf allen Hosts dieselbe `SHARD_COUNT` (feste Zahl) und gemeinsame Postgres/Redis, pro Host eine eigene
+  `SHARD_LIST` (z. B. `0-3` und `4-7`). IDENTIFY wird hostübergreifend über Redis gedrosselt (Discords `max_concurrency`), die
+  Dashboard-Befehle erreichen jeden Shard über Redis Pub/Sub, `/health` prüft nur die Shards des jeweiligen Hosts.
 - **API/Dashboard:** zustandslos (Sitzungen in Redis) – mehrere Instanzen hinter Caddy (`reverse_proxy api-1:4000 api-2:4000`).
 - **Worker:** mehrere Instanzen möglich; BullMQ verteilt Jobs, Repeatable-Jobs werden nur einmal eingeplant.
 - **PostgreSQL:** Connection-Pooling über PgBouncer empfohlen, sobald > 4 Dienstinstanzen laufen.

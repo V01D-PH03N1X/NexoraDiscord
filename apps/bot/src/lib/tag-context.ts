@@ -27,8 +27,21 @@ export function buildTagContext(opts: {
   return {
     user: toTagUser(opts.user, opts.member),
     target: opts.target ? toTagUser(opts.target.user, opts.target.member) : undefined,
-    guild: { id: guild.id, name: guild.name, memberCount: guild.memberCount, iconUrl: guild.iconURL({ size: 256 }), ownerId: guild.ownerId, createdAt: guild.createdAt },
-    channel: opts.channel ? { id: opts.channel.id, name: opts.channel.name, topic: 'topic' in opts.channel ? (opts.channel.topic ?? null) : null } : undefined,
+    guild: {
+      id: guild.id,
+      name: guild.name,
+      memberCount: guild.memberCount,
+      iconUrl: guild.iconURL({ size: 256 }),
+      ownerId: guild.ownerId,
+      createdAt: guild.createdAt,
+    },
+    channel: opts.channel
+      ? {
+          id: opts.channel.id,
+          name: opts.channel.name,
+          topic: 'topic' in opts.channel ? (opts.channel.topic ?? null) : null,
+        }
+      : undefined,
     args: opts.args,
     vars: opts.vars,
   };

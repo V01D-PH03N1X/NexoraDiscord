@@ -1,29 +1,116 @@
 'use client';
 import { cn, Combobox, Input, Label, MultiSelect, NativeSelect, type SelectOption } from '@nexora/ui';
 import { Hash, Megaphone, Volume2, FolderClosed, MessagesSquare } from 'lucide-react';
-import { useId } from 'react';
+import { cloneElement, isValidElement, useId } from 'react';
 import { useGuild } from '@/hooks/use-guild';
+import { t } from '@nexora/shared';
 
-export function Field({ label, description, error, children, className, htmlFor }: { label: string; description?: React.ReactNode; error?: string; children: React.ReactNode; className?: string; htmlFor?: string }) {
+/**
+ * Gibt Barrierefreiheits-Attribute an das einzige Kind weiter – auch durch react-hook-form
+ * `<Controller render={…}>` hindurch. Hat das Element `skipIf` (oder ein aria-label) schon, bleibt es unverändert.
+ */
+function withA11y(
+  children: React.ReactNode,
+  props: Record<string, unknown>,
+  skipIf: string,
+): React.ReactNode {
+  if (!isValidElement<Record<string, unknown>>(children)) return children;
+  const apply = (el: React.ReactNode) =>
+    isValidElement<Record<string, unknown>>(el) &&
+    el.props[skipIf] === undefined &&
+    el.props['aria-label'] === undefined
+      ? cloneElement(el, props)
+      : el;
+  const render = children.props.render;
+  if (typeof render === 'function') {
+    return cloneElement(children, {
+      render: (args: unknown) => apply((render as (a: unknown) => React.ReactNode)(args)),
+    });
+  }
+  return apply(children);
+}
+
+/**
+ * Beschriftetes Formularfeld. Ohne `htmlFor` wird automatisch eine ID vergeben und an das (einzige)
+ * Kind-Element weitergereicht, damit Screenreader Feld und Beschriftung verbinden. Beschreibung und
+ * Fehlermeldung werden per aria-describedby angehängt.
+ */
+export function Field({
+  label,
+  description,
+  error,
+  children,
+  className,
+  htmlFor,
+}: {
+  label: string;
+  description?: React.ReactNode;
+  error?: string;
+  children: React.ReactNode;
+  className?: string;
+  htmlFor?: string;
+}) {
+  const auto = useId();
+  const single = isValidElement<Record<string, unknown>>(children) ? children : null;
+  const id = htmlFor ?? (single?.props.id as string | undefined) ?? auto;
+  const hintId = `${id}-hint`;
+  const hint = error ?? (description ? true : null);
+  const a11y = {
+    id,
+    'aria-describedby': hint ? hintId : undefined,
+    ...(error ? { 'aria-invalid': true } : {}),
+  };
+  const child = !htmlFor ? withA11y(children, a11y, 'id') : children;
   return (
     <div className={cn('space-y-1.5', className)}>
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
-      {description && !error && <p className="text-xs text-muted-foreground">{description}</p>}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      <Label htmlFor={single || htmlFor ? id : undefined}>{label}</Label>
+      {child}
+      {description && !error && (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {description}
+        </p>
+      )}
+      {error && (
+        <p id={hintId} className="text-xs text-destructive" role="alert">
+          {t(error)}
+        </p>
+      )}
     </div>
   );
 }
 
-/** Zeile mit Beschriftung links und Schalter rechts. */
-export function ToggleRow({ label, description, children }: { label: string; description?: string; children: React.ReactNode }) {
+/**
+ * Zeile mit Beschriftung links und Schalter rechts. Die Beschriftung wird dem Schalter als
+ * zugänglicher Name zugeordnet (aria-labelledby), sofern er keinen eigenen hat.
+ */
+export function ToggleRow({
+  label,
+  description,
+  children,
+}: {
+  label: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
+  const id = useId();
+  const child = withA11y(
+    children,
+    { 'aria-labelledby': `${id}-l`, 'aria-describedby': description ? `${id}-d` : undefined },
+    'aria-labelledby',
+  );
   return (
     <div className="flex items-center justify-between gap-4 py-1">
       <div>
-        <p className="text-sm font-medium">{label}</p>
-        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        <p id={`${id}-l`} className="text-sm font-medium">
+          {label}
+        </p>
+        {description && (
+          <p id={`${id}-d`} className="text-xs text-muted-foreground">
+            {description}
+          </p>
+        )}
       </div>
-      {children}
+      {child}
     </div>
   );
 }
@@ -46,12 +133,27 @@ export function useChannelOptions(kind: ChannelKind = 'text'): SelectOption[] {
   const { meta } = useGuild();
   const categories = new Map(meta.channels.filter((c) => c.type === 4).map((c) => [c.id, c.name]));
   return meta.channels
-    .filter((c) => (kind === 'text' ? TEXT_TYPES.includes(c.type) : kind === 'voice' ? VOICE_TYPES.includes(c.type) : kind === 'category' ? c.type === 4 : c.type !== 4))
+    .filter((c) =>
+      kind === 'text'
+        ? TEXT_TYPES.includes(c.type)
+        : kind === 'voice'
+          ? VOICE_TYPES.includes(c.type)
+          : kind === 'category'
+            ? c.type === 4
+            : c.type !== 4,
+    )
     .sort((a, b) => a.position - b.position)
-    .map((c) => ({ value: c.id, label: c.name, prefix: channelIcon(c.type), group: kind === 'category' ? undefined : c.parentId ? categories.get(c.parentId) : 'Ohne Kategorie' }));
+    .map((c) => ({
+      value: c.id,
+      label: c.name,
+      prefix: channelIcon(c.type),
+      group: kind === 'category' ? undefined : c.parentId ? categories.get(c.parentId) : t('Ohne Kategorie'),
+    }));
 }
 
-export function useRoleOptions(opts: { assignableOnly?: boolean; includeEveryone?: boolean } = {}): SelectOption[] {
+export function useRoleOptions(
+  opts: { assignableOnly?: boolean; includeEveryone?: boolean } = {},
+): SelectOption[] {
   const { meta } = useGuild();
   return meta.roles
     .filter((r) => (opts.includeEveryone ? true : r.id !== meta.guild.id))
@@ -59,26 +161,125 @@ export function useRoleOptions(opts: { assignableOnly?: boolean; includeEveryone
     .map((r) => ({
       value: r.id,
       label: r.name,
-      prefix: <span className="size-2.5 rounded-full" style={{ background: r.color ? `#${r.color.toString(16).padStart(6, '0')}` : 'var(--muted-foreground)' }} />,
+      prefix: (
+        <span
+          className="size-2.5 rounded-full"
+          style={{
+            background: r.color ? `#${r.color.toString(16).padStart(6, '0')}` : 'var(--muted-foreground)',
+          }}
+        />
+      ),
       disabled: opts.assignableOnly ? !r.assignable || r.managed : false,
-      hint: opts.assignableOnly && (!r.assignable || r.managed) ? (r.managed ? 'verwaltet' : 'über Bot-Rolle') : undefined,
+      hint:
+        opts.assignableOnly && (!r.assignable || r.managed)
+          ? r.managed
+            ? 'verwaltet'
+            : t('über Bot-Rolle')
+          : undefined,
     }));
 }
 
-export function ChannelSelect({ value, onChange, kind = 'text', placeholder = 'Kanal wählen', nullable = true }: { value: string | null | undefined; onChange: (v: string | null) => void; kind?: ChannelKind; placeholder?: string; nullable?: boolean }) {
-  return <Combobox value={value} onChange={onChange} options={useChannelOptions(kind)} placeholder={placeholder} nullable={nullable} emptyText="Keine passenden Kanäle" />;
+/** Von Field weitergereichte Barrierefreiheits-Attribute. */
+type A11y = { id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean };
+
+export function ChannelSelect({
+  value,
+  onChange,
+  kind = 'text',
+  placeholder = t('Kanal wählen'),
+  nullable = true,
+  ...a11y
+}: {
+  value: string | null | undefined;
+  onChange: (v: string | null) => void;
+  kind?: ChannelKind;
+  placeholder?: string;
+  nullable?: boolean;
+} & A11y) {
+  return (
+    <Combobox
+      {...a11y}
+      value={value}
+      onChange={onChange}
+      options={useChannelOptions(kind)}
+      placeholder={placeholder}
+      nullable={nullable}
+      emptyText={t('Keine passenden Kanäle')}
+    />
+  );
 }
 
-export function ChannelMultiSelect({ value, onChange, kind = 'text', placeholder = 'Kanäle wählen' }: { value: string[]; onChange: (v: string[]) => void; kind?: ChannelKind; placeholder?: string }) {
-  return <MultiSelect value={value ?? []} onChange={onChange} options={useChannelOptions(kind)} placeholder={placeholder} emptyText="Keine passenden Kanäle" />;
+export function ChannelMultiSelect({
+  value,
+  onChange,
+  kind = 'text',
+  placeholder = t('Kanäle wählen'),
+  ...a11y
+}: { value: string[]; onChange: (v: string[]) => void; kind?: ChannelKind; placeholder?: string } & A11y) {
+  return (
+    <MultiSelect
+      {...a11y}
+      value={value ?? []}
+      onChange={onChange}
+      options={useChannelOptions(kind)}
+      placeholder={placeholder}
+      emptyText={t('Keine passenden Kanäle')}
+    />
+  );
 }
 
-export function RoleSelect({ value, onChange, assignableOnly = true, placeholder = 'Rolle wählen', nullable = true }: { value: string | null | undefined; onChange: (v: string | null) => void; assignableOnly?: boolean; placeholder?: string; nullable?: boolean }) {
-  return <Combobox value={value} onChange={onChange} options={useRoleOptions({ assignableOnly })} placeholder={placeholder} nullable={nullable} emptyText="Keine Rollen" />;
+export function RoleSelect({
+  value,
+  onChange,
+  assignableOnly = true,
+  placeholder = t('Rolle wählen'),
+  nullable = true,
+  ...a11y
+}: {
+  value: string | null | undefined;
+  onChange: (v: string | null) => void;
+  assignableOnly?: boolean;
+  placeholder?: string;
+  nullable?: boolean;
+} & A11y) {
+  return (
+    <Combobox
+      {...a11y}
+      value={value}
+      onChange={onChange}
+      options={useRoleOptions({ assignableOnly })}
+      placeholder={placeholder}
+      nullable={nullable}
+      emptyText={t('Keine Rollen')}
+    />
+  );
 }
 
-export function RoleMultiSelect({ value, onChange, assignableOnly = false, placeholder = 'Rollen wählen', max }: { value: string[]; onChange: (v: string[]) => void; assignableOnly?: boolean; placeholder?: string; max?: number }) {
-  return <MultiSelect value={value ?? []} onChange={onChange} options={useRoleOptions({ assignableOnly })} placeholder={placeholder} max={max} emptyText="Keine Rollen" />;
+export function RoleMultiSelect({
+  value,
+  onChange,
+  assignableOnly = false,
+  placeholder = t('Rollen wählen'),
+  max,
+  ...a11y
+}: {
+  value: string[];
+  onChange: (v: string[]) => void;
+  assignableOnly?: boolean;
+  placeholder?: string;
+  max?: number;
+} & A11y) {
+  return (
+    <MultiSelect
+      {...a11y}
+      value={value ?? []}
+      onChange={onChange}
+      options={useRoleOptions({ assignableOnly })}
+      placeholder={placeholder}
+      max={max}
+      emptyText={t('Keine Rollen')}
+    />
+  );
 }
 
 const UNITS = [
@@ -90,7 +291,17 @@ const UNITS = [
 ];
 
 /** Eingabe für Dauern; speichert Sekunden. */
-export function DurationInput({ value, onChange, min = 0, allowEmpty = false }: { value: number | undefined | null; onChange: (v: number | undefined) => void; min?: number; allowEmpty?: boolean }) {
+export function DurationInput({
+  value,
+  onChange,
+  min = 0,
+  allowEmpty = false,
+}: {
+  value: number | undefined | null;
+  onChange: (v: number | undefined) => void;
+  min?: number;
+  allowEmpty?: boolean;
+}) {
   const id = useId();
   const v = value ?? 0;
   const unit = [...UNITS].reverse().find((u) => v > 0 && v % u.factor === 0) ?? UNITS[1]!;
@@ -109,7 +320,7 @@ export function DurationInput({ value, onChange, min = 0, allowEmpty = false }: 
         className="w-28"
       />
       <NativeSelect
-        aria-label="Einheit"
+        aria-label={t('Einheit')}
         value={unit.factor}
         onChange={(e) => {
           const f = Number(e.target.value);
@@ -119,7 +330,7 @@ export function DurationInput({ value, onChange, min = 0, allowEmpty = false }: 
       >
         {UNITS.map((u) => (
           <option key={u.factor} value={u.factor}>
-            {u.label}
+            {t(u.label)}
           </option>
         ))}
       </NativeSelect>
@@ -127,7 +338,21 @@ export function DurationInput({ value, onChange, min = 0, allowEmpty = false }: 
   );
 }
 
-export function NumberInput({ value, onChange, min, max, step = 1, className }: { value: number | undefined; onChange: (v: number) => void; min?: number; max?: number; step?: number; className?: string }) {
+export function NumberInput({
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  className,
+}: {
+  value: number | undefined;
+  onChange: (v: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  className?: string;
+}) {
   return (
     <Input
       type="number"
@@ -147,5 +372,5 @@ export function NumberInput({ value, onChange, min, max, step = 1, className }: 
 export function formatSeconds(s: number | null | undefined): string {
   if (!s) return '—';
   const u = [...UNITS].reverse().find((x) => s % x.factor === 0) ?? UNITS[0]!;
-  return `${s / u.factor} ${u.label}`;
+  return `${s / u.factor} ${t(u.label)}`;
 }

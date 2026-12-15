@@ -4,11 +4,13 @@ import { QUEUES, cacheKeys } from '@nexora/shared';
 import { Queue } from 'bullmq';
 import { Client, GatewayIntentBits, Options, Partials } from 'discord.js';
 import { Redis } from 'ioredis';
+import './lib/i18n.js';
 import { registerEvents } from './events/index.js';
 import type { BotContext } from './lib/context.js';
 import { SettingsCache } from './lib/settings-cache.js';
 import { StatsBuffer } from './lib/stats.js';
 import { startBridge } from './modules/bridge.js';
+import { RedisIdentifyThrottler } from './lib/identify-throttler.js';
 
 const env = loadEnv(botEnvSchema);
 const logger = createLogger('bot', env.LOG_LEVEL);
@@ -33,9 +35,20 @@ const client = new Client({
     GatewayIntentBits.GuildInvites,
   ],
   partials: [Partials.Message, Partials.Reaction, Partials.User, Partials.GuildMember, Partials.Channel],
-  makeCache: Options.cacheWithLimits({ ...Options.DefaultMakeCacheSettings, MessageManager: 200, PresenceManager: 0 }),
+  makeCache: Options.cacheWithLimits({
+    ...Options.DefaultMakeCacheSettings,
+    MessageManager: 200,
+    PresenceManager: 0,
+  }),
   sweepers: { ...Options.DefaultSweeperSettings, messages: { interval: 600, lifetime: 3600 } },
   allowedMentions: { parse: ['users'], repliedUser: false },
+  // IDENTIFY hostübergreifend drosseln (wichtig bei Sharding über mehrere Hosts)
+  ws: {
+    async buildIdentifyThrottler(manager) {
+      const info = await manager.fetchGatewayInformation();
+      return new RedisIdentifyThrottler(redis, info.session_start_limit.max_concurrency);
+    },
+  },
 });
 
 const settings = new SettingsCache(prisma);
@@ -62,15 +75,30 @@ stats.start();
 async function reportStatus(status: string): Promise<void> {
   const ids = client.shard?.ids ?? [0];
   for (const id of ids) {
-    await redis.hset(cacheKeys.shardStatus, String(id), JSON.stringify({ status, guilds: client.guilds.cache.size, ping: client.ws.ping, updatedAt: Date.now(), pid: process.pid }));
+    await redis.hset(
+      cacheKeys.shardStatus,
+      String(id),
+      JSON.stringify({
+        status,
+        guilds: client.guilds.cache.size,
+        ping: client.ws.ping,
+        updatedAt: Date.now(),
+        pid: process.pid,
+      }),
+    );
   }
 }
-const heartbeat = setInterval(() => void reportStatus(client.isReady() ? 'ready' : 'connecting').catch(() => undefined), 30_000);
+const heartbeat = setInterval(
+  () => void reportStatus(client.isReady() ? 'ready' : 'connecting').catch(() => undefined),
+  30_000,
+);
 client.on('shardReady', () => void reportStatus('ready'));
 client.on('shardDisconnect', () => void reportStatus('disconnected'));
 client.on('shardReconnecting', () => void reportStatus('reconnecting'));
 client.on('error', (err) => logger.error({ err }, 'Client-Fehler'));
-client.rest.on('rateLimited', (info) => logger.warn({ route: info.route, retryAfter: info.retryAfter, global: info.global }, 'Discord-Rate-Limit'));
+client.rest.on('rateLimited', (info) =>
+  logger.warn({ route: info.route, retryAfter: info.retryAfter, global: info.global }, 'Discord-Rate-Limit'),
+);
 
 /** Tägliche Mitgliederzahl für Statistiken mitschreiben. */
 setInterval(() => {
