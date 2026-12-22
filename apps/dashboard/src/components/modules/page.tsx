@@ -156,7 +156,7 @@ export function ModuleConfigForm<M extends ConfigurableModule>({
       )}
       <div
         className={`fixed bottom-4 left-1/2 z-20 flex w-[min(42rem,calc(100%-2rem))] -translate-x-1/2 items-center gap-3 rounded-xl border border-border bg-popover p-3 shadow-2xl transition-all ${form.formState.isDirty ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
-        aria-hidden={!form.formState.isDirty}
+        inert={!form.formState.isDirty}
       >
         <p className="flex-1 text-sm">{t('Ungespeicherte Änderungen')}</p>
         <Button variant="ghost" size="sm" onClick={() => form.reset(loaded as never)}>

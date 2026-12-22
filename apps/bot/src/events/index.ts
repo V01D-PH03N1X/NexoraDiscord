@@ -3,6 +3,7 @@ import { pickLocale } from '@nexora/shared';
 import { Events, Guild, type Client } from 'discord.js';
 import type { BotContext } from '../lib/context.js';
 import { handleJoinProtection } from '../modules/automod.js';
+import { handleCamOnlyVoiceState, startCamOnly } from '../modules/cam-only.js';
 import { registerLogging } from '../modules/logging.js';
 import {
   applyJoinRoles,
@@ -139,6 +140,12 @@ export function registerEvents(ctx: BotContext, client: Client): void {
     }),
   );
 
+  // Eigener Listener, damit ein Fehler in Temp Voice die Kamerapflicht nicht aushebelt
+  client.on(
+    Events.VoiceStateUpdate,
+    safe('camOnly', (_o, n) => handleCamOnlyVoiceState(ctx, n)),
+  );
+
   client.on(
     Events.GuildCreate,
     safe('guildCreate', async (g) => {
@@ -179,6 +186,7 @@ export function registerEvents(ctx: BotContext, client: Client): void {
       for (const g of c.guilds.cache.values()) await upsertGuild(ctx, g).catch(() => undefined);
       await ctx.settings.loadGlobal();
       await ctx.settings.loadLocales([...c.guilds.cache.keys()]);
+      await startCamOnly(ctx);
       await cleanupTempChannels(ctx, [...c.guilds.cache.keys()]).catch((err) =>
         ctx.logger.warn({ err }, 'Temp-Voice-Aufräumen fehlgeschlagen'),
       );

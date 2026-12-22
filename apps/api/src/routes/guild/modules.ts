@@ -12,7 +12,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
-import { assertAssignableRoles, assertGuildChannels } from '../../lib/discord-data.js';
+import { assertAssignableRoles, assertChannelTypes, assertGuildChannels } from '../../lib/discord-data.js';
 import { ApiError, badRequest, parse } from '../../lib/errors.js';
 import { getEntitlements, getSettings, publishConfigChange } from '../../lib/guild-cache.js';
 
@@ -79,6 +79,22 @@ async function validateModule(
         throw badRequest(t('Jeder Lobby-Kanal darf nur einem Generator zugeordnet sein'));
       break;
     }
+    case 'autoPurge': {
+      const c = cfg as ModuleConfig<'autoPurge'>;
+      assertWithinLimit(ent, 'autoPurge.channels', 0, c.rules.length);
+      // Text-, Sprach- (Chat) und Ankündigungskanäle; Foren enthalten selbst keine Nachrichten
+      await assertChannelTypes(
+        app,
+        guildId,
+        c.rules.map((r) => r.channelId),
+        [0, 2, 5],
+      );
+      break;
+    }
+    case 'camOnly':
+      // Nur normale Sprachkanäle: In Stage-Kanälen können Zuhörer keine Kamera einschalten
+      await assertChannelTypes(app, guildId, (cfg as ModuleConfig<'camOnly'>).channelIds, [2]);
+      break;
     case 'birthdays': {
       const c = cfg as ModuleConfig<'birthdays'>;
       await assertGuildChannels(app, guildId, [c.channelId]);

@@ -1,4 +1,4 @@
-import { t, assertFeature, snowflake, type Paginated } from '@nexora/shared';
+import { t, FUN_COMMANDS, assertFeature, snowflake, type Paginated } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
@@ -37,13 +37,11 @@ export const BUILTIN_COMMANDS = [
   'serverinfo',
   'avatar',
   'banner',
-  '8ball',
-  'roll',
-  'coinflip',
-  'choose',
-  'poll',
+  ...FUN_COMMANDS,
   'reactionrole',
   'embed',
+  'voice',
+  'birthday',
 ] as const;
 
 const dataUrl = z

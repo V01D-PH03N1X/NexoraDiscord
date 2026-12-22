@@ -127,7 +127,8 @@ function channelIcon(type: number) {
   return <Hash className="size-3.5 text-muted-foreground" />;
 }
 
-export type ChannelKind = 'text' | 'voice' | 'category' | 'any';
+/** `camera`: nur normale Sprachkanäle (ohne Stage); `messages`: alles mit eigenem Chatverlauf (ohne Foren). */
+export type ChannelKind = 'text' | 'voice' | 'camera' | 'messages' | 'category' | 'any';
 
 export function useChannelOptions(kind: ChannelKind = 'text'): SelectOption[] {
   const { meta } = useGuild();
@@ -138,9 +139,13 @@ export function useChannelOptions(kind: ChannelKind = 'text'): SelectOption[] {
         ? TEXT_TYPES.includes(c.type)
         : kind === 'voice'
           ? VOICE_TYPES.includes(c.type)
-          : kind === 'category'
-            ? c.type === 4
-            : c.type !== 4,
+          : kind === 'camera'
+            ? c.type === 2
+            : kind === 'messages'
+              ? [0, 2, 5].includes(c.type)
+              : kind === 'category'
+                ? c.type === 4
+                : c.type !== 4,
     )
     .sort((a, b) => a.position - b.position)
     .map((c) => ({
@@ -296,12 +301,13 @@ export function DurationInput({
   onChange,
   min = 0,
   allowEmpty = false,
+  ...a11y
 }: {
   value: number | undefined | null;
   onChange: (v: number | undefined) => void;
   min?: number;
   allowEmpty?: boolean;
-}) {
+} & A11y) {
   const id = useId();
   const v = value ?? 0;
   const unit = [...UNITS].reverse().find((u) => v > 0 && v % u.factor === 0) ?? UNITS[1]!;
@@ -309,6 +315,7 @@ export function DurationInput({
     <div className="flex gap-2">
       <Input
         id={id}
+        {...a11y}
         type="number"
         min={0}
         value={value == null ? '' : v / unit.factor}
@@ -345,6 +352,7 @@ export function NumberInput({
   max,
   step = 1,
   className,
+  ...a11y
 }: {
   value: number | undefined;
   onChange: (v: number) => void;
@@ -352,9 +360,10 @@ export function NumberInput({
   max?: number;
   step?: number;
   className?: string;
-}) {
+} & A11y) {
   return (
     <Input
+      {...a11y}
       type="number"
       value={value ?? ''}
       min={min}

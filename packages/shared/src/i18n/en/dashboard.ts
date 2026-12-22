@@ -2,6 +2,47 @@ import type { Catalog } from '../index.js';
 
 /** Englische Übersetzungen (Schlüssel = deutscher Ausgangstext). */
 export const EN_DASHBOARD: Catalog = {
+  'AutoPurge für 10 Kanäle': 'AutoPurge for 10 channels',
+  'AutoPurge für 50 Kanäle': 'AutoPurge for 50 channels',
+  'Alle Nachrichten': 'All messages',
+  'Nur Nachrichten von Mitgliedern': 'Only messages from members',
+  'Nur Nachrichten von Bots und Webhooks': 'Only messages from bots and webhooks',
+  'Hält Kanäle sauber: Nachrichten, die älter als die eingestellte Zeit sind, werden laufend automatisch gelöscht.':
+    'Keeps channels clean: messages older than the configured time are continuously deleted.',
+  'Gelöschte Nachrichten lassen sich nicht wiederherstellen': 'Deleted messages cannot be restored',
+  'Nach dem Speichern werden auch vorhandene Nachrichten gelöscht, die älter als die eingestellte Zeit sind. Nachrichten über 14 Tage bleiben stehen, weil Discord sie nicht gesammelt löschen lässt. Reaction Roles, Sticky Messages, Temp-Voice-Bedienfelder und offene Vorschläge bleiben immer erhalten.':
+    'After saving, existing messages older than the configured time are deleted as well. Messages older than 14 days stay, because Discord does not allow bulk-deleting them. Reaction roles, sticky messages, temp voice panels and open suggestions are always kept.',
+  'Der Bot prüft jede Minute und braucht dort die Rechte „Kanal ansehen“, „Nachrichtenverlauf anzeigen“ und „Nachrichten verwalten“, in Sprachkanälen auch „Verbinden“. Löschungen durch AutoPurge erscheinen nicht im Logging.':
+    'The bot checks every minute and needs the permissions View Channel, Read Message History and Manage Messages there, plus Connect in voice channels. Deletions by AutoPurge do not appear in the logging.',
+  'Kanal hinzufügen': 'Add channel',
+  'Noch kein Kanal eingerichtet.': 'No channel set up yet.',
+  'Löschen, wenn älter als': 'Delete when older than',
+  '1 Minute bis 13 Tage': '1 minute to 13 days',
+  'Welche Nachrichten': 'Which messages',
+  'Angepinnte behalten': 'Keep pinned messages',
+  'Dem Bot fehlen hier Rechte: Kanal ansehen, Nachrichtenverlauf anzeigen und Nachrichten verwalten.':
+    'The bot is missing permissions here: View Channel, Read Message History and Manage Messages.',
+  'Letzter Durchlauf fehlgeschlagen. Der Bot versucht es in 15 Minuten erneut.':
+    'Last run failed. The bot will try again in 15 minutes.',
+  'Letzter Durchlauf: {time} · {count} gelöscht': 'Last run: {time} · {count} deleted',
+  'Sprachkanäle, in denen die Kamera an sein muss. Beitreten kann jeder; wer die Kamera zu lange aus hat, wird getrennt.':
+    'Voice channels in which the camera must be on. Anyone can join; members whose camera is off for too long are disconnected.',
+  'Kanäle und Frist': 'Channels and time limit',
+  'Die Frist beginnt beim Beitreten ohne Kamera oder beim Ausschalten und endet, sobald die Kamera an ist. Eine Bildschirmübertragung zählt nicht als Kamera.':
+    'The time limit starts when joining without a camera or turning it off, and ends as soon as the camera is on. Screen sharing does not count as a camera.',
+  'CamOnly-Sprachkanäle': 'Cam-only voice channels',
+  'Mitglieder brauchen dort in Discord das Recht „Video“.':
+    'Members need the “Video” permission there in Discord.',
+  'Trennen nach': 'Disconnect after',
+  '30 Sekunden bis 1 Stunde': '30 seconds to 1 hour',
+  'Diese Rollen werden nie getrennt. Bots sind immer ausgenommen.':
+    'These roles are never disconnected. Bots are always exempt.',
+  'Hinweise an Mitglieder': 'Notices to members',
+  'Vorher erinnern': 'Remind beforehand',
+  'Erwähnt das Mitglied eine Minute vor Ablauf im Chat des Sprachkanals (bei kurzen Fristen nach der Hälfte)':
+    "Mentions the member in the voice channel's chat one minute before the limit (for short limits, at half time)",
+  'Direktnachricht nach dem Trennen': 'Direct message after disconnecting',
+  'Erklärt, warum die Verbindung getrennt wurde': 'Explains why the connection was closed',
   'Bot-Sprache': 'Bot language',
   'Tag (1–31)': 'Day (1–31)',
   'Sprache der Bot-Antworten, Logs und Standardtexte auf diesem Server.':

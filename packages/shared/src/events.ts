@@ -57,6 +57,7 @@ export const QUEUES = {
   scheduled: 'scheduled-messages',
   feeds: 'feeds',
   maintenance: 'maintenance',
+  autoPurge: 'auto-purge',
   autoroles: 'delayed-autoroles',
 } as const;
 
@@ -91,5 +92,10 @@ export const cacheKeys = {
   xpCooldown: (guildId: string, userId: string) => `nexora:xp:cd:${guildId}:${userId}`,
   commandCooldown: (guildId: string, key: string, userId: string) => `nexora:cd:${guildId}:${key}:${userId}`,
   statsCounter: (guildId: string, day: string) => `nexora:stats:${guildId}:${day}`,
+  /** Fortschritt und letztes Ergebnis von AutoPurge pro Kanal. */
+  autoPurgeState: (channelId: string) => `nexora:autopurge:state:${channelId}`,
+  autoPurgeStatus: (channelId: string) => `nexora:autopurge:status:${channelId}`,
+  autoPurgeBackoff: (channelId: string) => `nexora:autopurge:backoff:${channelId}`,
+  rpsGame: (messageId: string) => `nexora:fun:rps:${messageId}`,
   maintenance: 'nexora:maintenance',
 };

@@ -2,6 +2,18 @@ import type { Catalog } from '../index.js';
 
 /** Englische Übersetzungen (Schlüssel = deutscher Ausgangstext). */
 export const EN_COMMON: Catalog = {
+  'AutoPurge-Kanäle': 'AutoPurge channels',
+  'Kanäle, in denen alte Nachrichten automatisch gelöscht werden':
+    'Channels in which old messages are deleted automatically',
+  'Alte Nachrichten automatisch löschen (Premium)': 'Delete old messages automatically (Premium)',
+  'CamOnly-Kanäle': 'Cam-only channels',
+  'Sprachkanäle mit Kamerapflicht': 'Voice channels that require a camera',
+  'Spiele, Würfel, Umfragen, Witze …': 'Games, dice, polls, jokes …',
+  'Mindestens 1 Minute': 'At least 1 minute',
+  'Höchstens 13 Tage': 'At most 13 days',
+  'Jeder Kanal darf nur einmal vorkommen': 'Each channel may only appear once',
+  'Mindestens 30 Sekunden': 'At least 30 seconds',
+  'Höchstens 1 Stunde': 'At most 1 hour',
   '{addrole(rollenId)} {removerole(rollenId)}': '{addrole(roleId)} {removerole(roleId)}',
   '{n} Anhänge in {windowSeconds}s': '{n} attachments in {windowSeconds}s',
   '{n} Erwähnungen': '{n} mentions',

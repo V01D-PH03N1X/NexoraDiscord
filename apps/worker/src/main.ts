@@ -6,6 +6,7 @@ import { QUEUES, type DelayedAutoroleJob, type PunishmentJob } from '@nexora/sha
 import { Queue, Worker, type Job } from 'bullmq';
 import { Redis } from 'ioredis';
 import { createServer } from 'node:http';
+import { processAutoPurge } from './jobs/auto-purge.js';
 import { processBirthdays } from './jobs/birthdays.js';
 import { createWorkerMetrics } from './metrics.js';
 import type { WorkerContext } from './context.js';
@@ -50,6 +51,8 @@ async function recordError(job: Job | undefined, err: Error): Promise<void> {
 
 const maintenanceQueue = new Queue(QUEUES.maintenance, { connection });
 const feedsQueue = new Queue(QUEUES.feeds, { connection });
+// Eigene Warteschlange: lange Löschläufe dürfen Erinnerungen und Strafen nicht aufhalten
+const autoPurgeQueue = new Queue(QUEUES.autoPurge, { connection });
 
 // Wiederkehrende Ticks (idempotent registriert)
 await maintenanceQueue.upsertJobScheduler(
@@ -66,6 +69,11 @@ await maintenanceQueue.upsertJobScheduler(
   'retention-daily',
   { pattern: '17 3 * * *', tz: 'UTC' },
   { name: 'retention', opts: { removeOnComplete: 10, removeOnFail: 50 } },
+);
+await autoPurgeQueue.upsertJobScheduler(
+  'auto-purge-1m',
+  { every: 60_000 },
+  { name: 'purge', opts: { removeOnComplete: 20, removeOnFail: 50 } },
 );
 await feedsQueue.upsertJobScheduler(
   'feeds-poll',
@@ -93,6 +101,11 @@ const workers = [
     },
     { connection, concurrency: 1 },
   ),
+  new Worker(QUEUES.autoPurge, async () => ({ deleted: await processAutoPurge(ctx) }), {
+    connection,
+    concurrency: 1,
+    lockDuration: 5 * 60_000,
+  }),
   new Worker(QUEUES.feeds, () => pollFeeds(ctx), { connection, concurrency: 1, lockDuration: 5 * 60_000 }),
 ];
 for (const w of workers) {
@@ -104,6 +117,7 @@ for (const w of workers) {
 const metricQueues = [
   maintenanceQueue,
   feedsQueue,
+  autoPurgeQueue,
   new Queue(QUEUES.punishments, { connection }),
   new Queue(QUEUES.autoroles, { connection }),
 ];

@@ -11,6 +11,8 @@ import { DiscordOAuth } from './lib/discord-oauth.js';
 const KEY = 'a'.repeat(64);
 const USER = '100000000000000001';
 const GUILD_OK = '200000000000000001';
+const VOICE = '500000000000000001';
+const STAGE = '500000000000000002';
 const GUILD_NO_PERMS = '200000000000000002';
 
 /** Discord-Fake: liefert Server mit/ohne „Server verwalten“. */
@@ -56,6 +58,7 @@ const prismaStub = {
   guildPremium: { findMany: async () => [], findUnique: async () => null },
   featureFlag: { findMany: async () => [] },
   guildModule: {
+    upsert: async () => ({}),
     findMany: async () => [],
     findUnique: async () =>
       managerState.roleIds.length ? { config: { managerRoleIds: managerState.roleIds } } : null,
@@ -106,6 +109,10 @@ beforeAll(async () => {
     redisBlocking: new RedisMock() as unknown as AppDeps['redis'],
     discord: {
       getMember: async () => ({ roles: managerState.memberRoles }),
+      getChannels: async () => [
+        { id: VOICE, name: 'Cam', type: 2 },
+        { id: STAGE, name: 'Stage', type: 13 },
+      ],
     } as unknown as AppDeps['discord'],
     oauth: new DiscordOAuth(
       env.DISCORD_CLIENT_ID,
@@ -177,6 +184,25 @@ describe('Sicherheit der API', () => {
     const res = await app.inject({ method: 'GET', url: `/guilds/${GUILD_OK}/modules`, headers: { cookie } });
     expect(res.statusCode).toBe(200);
     expect(res.json().configs.levels.xpMin).toBe(15);
+  });
+
+  it('lehnt AutoPurge ohne Premium ab, CamOnly ist frei', async () => {
+    const { cookie, csrf } = await sessionCookie();
+    const put = (module: string, config: unknown) =>
+      app.inject({
+        method: 'PUT',
+        url: `/guilds/${GUILD_OK}/modules/${module}`,
+        headers: { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' },
+        payload: { config },
+      });
+    const purge = await put('autoPurge', { rules: [{ channelId: VOICE, maxAgeSeconds: 3600 }] });
+    expect(purge.json()).toMatchObject({ error: 'ENTITLEMENT_LIMIT' });
+    expect(purge.statusCode).toBeGreaterThanOrEqual(400);
+    expect((await put('camOnly', { channelIds: [VOICE] })).statusCode).toBe(200);
+    // Stage-Kanäle werden abgelehnt
+    expect((await put('camOnly', { channelIds: [STAGE] })).json()).toMatchObject({
+      error: 'INVALID_CHANNEL_TYPE',
+    });
   });
 
   it('listet nur verwaltbare Server', async () => {

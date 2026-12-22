@@ -2,6 +2,8 @@ import type { Catalog } from '../index.js';
 
 /** Englische Übersetzungen (Schlüssel = deutscher Ausgangstext). */
 export const EN_API: Catalog = {
+  'Der Kanal „{name}“ wird für diese Funktion nicht unterstützt':
+    'The channel “{name}” is not supported for this feature',
   '[gelöscht auf Anfrage]': '[deleted on request]',
   '{what} nicht gefunden': '{what} not found',
   Abonnement: 'Subscription',

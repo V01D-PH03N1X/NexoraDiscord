@@ -1,6 +1,6 @@
 # Nexora
 
-Modulare Discord-Bot-Plattform mit Web-Dashboard: Moderation, Automod, Reaction Roles, Logging, Welcome, Custom Commands mit TagScript, Trigger, Levels, Suggestions, Starboard, Sticky Messages, Temp Voice (Join-to-Create mit Steuerungs-Interface), Geburtstage, Feeds, geplante Nachrichten, Erinnerungen, Embed-Builder und Premium-Pakete. Oberfläche und Bot auf Deutsch und Englisch.
+Modulare Discord-Bot-Plattform mit Web-Dashboard: Moderation, Automod, Reaction Roles, Logging, Welcome, Custom Commands mit TagScript, Trigger, Levels, Suggestions, Starboard, Sticky Messages, Temp Voice (Join-to-Create mit Steuerungs-Interface), CamOnly-Kanäle, Geburtstage, AutoPurge (Premium), Feeds, geplante Nachrichten, Erinnerungen, Embed-Builder und Premium-Pakete. Oberfläche und Bot auf Deutsch und Englisch.
 
 - Architektur: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Roadmap / offene Punkte: [TODO.md](TODO.md)
@@ -50,7 +50,7 @@ Die Umgebungsvariablen werden beim Start jedes Dienstes validiert; fehlende Wert
 - **Schlüssel ist der deutsche Text:** `t('Gespeichert')`, Platzhalter als `{name}`. Die englischen Übersetzungen liegen in `packages/shared/src/i18n/en/` (`common`, `bot` – auch für den Worker –, `api`, `dashboard`). Fehlt eine Übersetzung, erscheint der deutsche Text.
 - **Dashboard:** Sprache aus dem Cookie `nexora_lang` (Umschalter oben rechts), sonst aus `Accept-Language`.
 - **API:** Fehlermeldungen in derselben Sprache (Cookie vor `Accept-Language`).
-- **Bot und Worker:** Sprache pro Server unter *Einstellungen → Bot-Sprache* (`general.language`). Standardtexte (z. B. Level-Up, Begrüßung) werden übersetzt, selbst geschriebene Texte bleiben unverändert. Slash Commands bekommen englische Namen und Beschreibungen für englische Discord-Clients – nach einem Update einmal `pnpm --filter @nexora/bot commands:deploy` ausführen.
+- **Bot und Worker:** Sprache pro Server unter *Einstellungen → Bot-Sprache* (`general.language`). Standardtexte (z. B. Level-Up, Begrüßung) werden übersetzt, selbst geschriebene Texte bleiben unverändert. Slash Commands bekommen englische Namen und Beschreibungen für englische Discord-Clients – nach einem Update die Befehle einmal neu registrieren: im Docker-Betrieb `docker compose run --rm bot node apps/bot/dist/deploy-commands.js` (siehe [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)), lokal `pnpm commands:deploy` (braucht `DISCORD_CLIENT_ID` und `DISCORD_BOT_TOKEN` in der lokalen `.env`).
 - **Neue Texte:** `pnpm test` prüft, dass jeder `t('…')`-Text eine englische Übersetzung hat (oder in `en/same.ts` als unverändert eingetragen ist) und die Platzhalter übereinstimmen.
 
 ## Tests

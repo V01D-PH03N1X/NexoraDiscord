@@ -74,6 +74,14 @@ export const FEATURES = {
     limits: lim(2, 15, 50),
     overridable: true,
   },
+  'autoPurge.channels': {
+    key: 'autoPurge.channels',
+    label: 'AutoPurge-Kanäle',
+    description: 'Kanäle, in denen alte Nachrichten automatisch gelöscht werden',
+    minTier: 'PREMIUM',
+    limits: lim(0, 10, 50),
+    overridable: true,
+  },
   'customCommands.count': {
     key: 'customCommands.count',
     label: 'Custom Commands und Tags',

@@ -6,6 +6,7 @@ export const MODULE_KEYS = [
   'general',
   'moderation',
   'automod',
+  'autoPurge',
   'logging',
   'autoroles',
   'welcome',
@@ -17,6 +18,7 @@ export const MODULE_KEYS = [
   'sticky',
   'levels',
   'tempChannels',
+  'camOnly',
   'birthdays',
   'feeds',
   'reminders',
@@ -301,6 +303,83 @@ export const birthdaysConfigSchema = z.object({
   allowedRoleIds: snowflakeList,
 });
 
+/**
+ * AutoPurge löscht über Discords Sammel-Löschung, die nur Nachrichten unter 14 Tagen erfasst.
+ * Das Höchstalter liegt mit Abstand darunter, damit jede Nachricht rechtzeitig erreicht wird.
+ */
+export const AUTO_PURGE_MAX_AGE_SECONDS = 13 * 86_400;
+export const AUTO_PURGE_AUTHORS = ['all', 'users', 'bots'] as const;
+
+export const autoPurgeConfigSchema = z.object({
+  rules: z
+    .array(
+      z.object({
+        channelId: snowflake,
+        enabled: z.boolean().default(true),
+        /** Nachrichten, die älter sind, werden gelöscht. */
+        maxAgeSeconds: z
+          .number()
+          .int()
+          .min(60, 'Mindestens 1 Minute')
+          .max(AUTO_PURGE_MAX_AGE_SECONDS, 'Höchstens 13 Tage')
+          .default(86_400),
+        /** Wessen Nachrichten gelöscht werden. */
+        authors: z.enum(AUTO_PURGE_AUTHORS).default('all'),
+        keepPinned: z.boolean().default(true),
+      }),
+    )
+    .max(250)
+    .refine(
+      (r) => new Set(r.map((x) => x.channelId)).size === r.length,
+      'Jeder Kanal darf nur einmal vorkommen',
+    )
+    .default([]),
+});
+export type AutoPurgeRule = z.infer<typeof autoPurgeConfigSchema>['rules'][number];
+
+export const camOnlyConfigSchema = z.object({
+  /** Sprachkanäle, in denen die Kamera an sein muss. */
+  channelIds: z.array(snowflake).max(50).default([]),
+  /** Wie lange die Kamera am Stück aus sein darf, bevor das Mitglied getrennt wird. */
+  graceSeconds: z
+    .number()
+    .int()
+    .min(30, 'Mindestens 30 Sekunden')
+    .max(3600, 'Höchstens 1 Stunde')
+    .default(300),
+  /** Vor dem Trennen im Chat des Sprachkanals erinnern. */
+  warn: z.boolean().default(true),
+  /** Nach dem Trennen per Direktnachricht erklären, warum. */
+  dmOnDisconnect: z.boolean().default(true),
+  exemptRoleIds: snowflakeList,
+});
+
+/** Alle Befehle des Fun-Moduls (Dashboard, API-Befehlsrechte und Bot nutzen dieselbe Liste). */
+export const FUN_COMMANDS = [
+  '8ball',
+  'roll',
+  'coinflip',
+  'choose',
+  'poll',
+  'rps',
+  'tictactoe',
+  'slots',
+  'ship',
+  'rate',
+  'hug',
+  'pat',
+  'highfive',
+  'boop',
+  'slap',
+  'joke',
+  'compliment',
+  'fortune',
+  'truthordare',
+  'wouldyourather',
+  'mock',
+  'reverse',
+] as const;
+
 export const funConfigSchema = z.object({
   disabledCommands: z.array(z.string().max(32)).max(50).default([]),
 });
@@ -316,6 +395,8 @@ export const MODULE_CONFIG_SCHEMAS = {
   suggestions: suggestionsConfigSchema,
   levels: levelsConfigSchema,
   tempChannels: tempChannelsConfigSchema,
+  autoPurge: autoPurgeConfigSchema,
+  camOnly: camOnlyConfigSchema,
   birthdays: birthdaysConfigSchema,
   fun: funConfigSchema,
 } as const;
@@ -360,6 +441,13 @@ export const MODULES: ModuleMeta[] = [
     name: 'Automod',
     category: 'Moderation',
     description: 'Regelbasierte Automoderation',
+    defaultEnabled: false,
+  },
+  {
+    key: 'autoPurge',
+    name: 'AutoPurge',
+    category: 'Moderation',
+    description: 'Alte Nachrichten automatisch löschen (Premium)',
     defaultEnabled: false,
   },
   {
@@ -426,6 +514,13 @@ export const MODULES: ModuleMeta[] = [
     defaultEnabled: false,
   },
   {
+    key: 'camOnly',
+    name: 'CamOnly-Kanäle',
+    category: 'Community',
+    description: 'Sprachkanäle mit Kamerapflicht',
+    defaultEnabled: false,
+  },
+  {
     key: 'birthdays',
     name: 'Geburtstage',
     category: 'Community',
@@ -471,7 +566,7 @@ export const MODULES: ModuleMeta[] = [
     key: 'fun',
     name: 'Fun',
     category: 'Community',
-    description: '8ball, Würfel, Umfragen …',
+    description: 'Spiele, Würfel, Umfragen, Witze …',
     defaultEnabled: true,
   },
 ];

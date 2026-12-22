@@ -160,6 +160,7 @@ export default async function Home() {
                       t('1 Server'),
                       t('30 Automod-Regeln + Regex'),
                       t('250 Custom Commands'),
+                      t('AutoPurge für 10 Kanäle'),
                       t('XP-Multiplikatoren'),
                       t('90 Tage Statistiken'),
                     ].map((x) => <li key={x}>✓ {x}</li>)}
@@ -168,6 +169,7 @@ export default async function Home() {
                       t('3 Server'),
                       t('100 Automod-Regeln'),
                       t('1000 Custom Commands'),
+                      t('AutoPurge für 50 Kanäle'),
                       t('Eigenes Bot-Branding'),
                       t('365 Tage Statistiken'),
                     ].map((x) => <li key={x}>✓ {x}</li>)}

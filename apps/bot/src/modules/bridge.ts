@@ -12,6 +12,7 @@ import type { Redis } from 'ioredis';
 import type { BotContext } from '../lib/context.js';
 import { buildMessage } from '../lib/send.js';
 import { buildTagContext } from '../lib/tag-context.js';
+import { reconcileCamOnly } from './cam-only.js';
 import { publishReactionRole } from './reaction-roles.js';
 import { repostSticky } from './sticky.js';
 import { decideSuggestion } from './suggestions.js';
@@ -28,6 +29,8 @@ export function startBridge(ctx: BotContext, sub: Redis): void {
       const { guildId, scope } = JSON.parse(raw) as { guildId: string; scope: string };
       if (scope === 'global') void ctx.settings.loadGlobal();
       ctx.settings.invalidate(guildId);
+      // Mitglieder können schon in einem neu eingetragenen CamOnly-Kanal sitzen
+      if (scope === 'camOnly' || guildId === '*') void reconcileCamOnly(ctx, guildId);
       return;
     }
     if (channel !== CHANNELS.botCommand) return;

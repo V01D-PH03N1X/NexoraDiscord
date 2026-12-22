@@ -41,6 +41,21 @@ export class DiscordRest {
   sendMessage(channelId: string, body: RESTPostAPIChannelMessageJSONBody) {
     return this.rest.post(Routes.channelMessages(channelId), { body }) as Promise<APIMessage>;
   }
+  /** Bis zu 100 Nachrichten vor `before`, neueste zuerst. */
+  getMessages(channelId: string, before: string, limit = 100) {
+    return this.rest.get(Routes.channelMessages(channelId), {
+      query: new URLSearchParams({ before, limit: String(limit) }),
+    }) as Promise<APIMessage[]>;
+  }
+  deleteMessage(channelId: string, messageId: string, reason?: string) {
+    return this.rest.delete(Routes.channelMessage(channelId, messageId), { reason });
+  }
+  /** Löscht bis zu 100 Nachrichten (jünger als 14 Tage) auf einmal; eine einzelne wird direkt gelöscht. */
+  async deleteMessages(channelId: string, ids: string[], reason?: string): Promise<void> {
+    if (ids.length === 0) return;
+    if (ids.length === 1) await this.deleteMessage(channelId, ids[0]!, reason);
+    else await this.rest.post(Routes.channelBulkDelete(channelId), { body: { messages: ids }, reason });
+  }
   async sendDm(userId: string, body: RESTPostAPIChannelMessageJSONBody) {
     const channel = (await this.rest.post(Routes.userChannels(), { body: { recipient_id: userId } })) as {
       id: string;

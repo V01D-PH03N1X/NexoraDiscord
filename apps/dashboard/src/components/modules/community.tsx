@@ -1,5 +1,5 @@
 'use client';
-import { t, stickyInputSchema, type MessageTemplate } from '@nexora/shared';
+import { t, FUN_COMMANDS, stickyInputSchema, type MessageTemplate } from '@nexora/shared';
 import {
   Alert,
   Badge,
@@ -498,8 +498,6 @@ export function StickyPage() {
 }
 
 /* ------------------------------------------------------------------ Fun */
-export const FUN_COMMANDS = ['8ball', 'roll', 'coinflip', 'choose', 'poll'];
-
 export function FunPage() {
   return (
     <>

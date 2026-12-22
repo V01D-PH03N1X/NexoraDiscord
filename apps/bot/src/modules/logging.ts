@@ -1,5 +1,5 @@
 import { withLocale } from '@nexora/config';
-import type { LogEvent } from '@nexora/shared';
+import { activeAutoPurgeRules, matchesAutoPurgeRule, type LogEvent } from '@nexora/shared';
 import {
   AuditLogEvent,
   ChannelType,
@@ -61,13 +61,35 @@ async function executor(guild: Guild, type: AuditLogEvent, targetId: string): Pr
   return entry?.executorId ?? null;
 }
 
+/**
+ * AutoPurge löscht laufend Nachrichten. Diese Löschungen werden nicht protokolliert – sonst würde das
+ * Protokoll überlaufen und ein selbst bereinigter Log-Kanal sich endlos neu füllen. Löschungen, die die
+ * Regel gar nicht vorgenommen hätte (z. B. durch Moderatoren), bleiben im Protokoll.
+ */
+export async function isAutoPurged(
+  ctx: BotContext,
+  guildId: string,
+  channelId: string,
+  messages: (Message | PartialMessage)[],
+): Promise<boolean> {
+  const rt = await ctx.settings.get(guildId);
+  const rule = activeAutoPurgeRules(rt.settings, rt.entitlements).find((r) => r.channelId === channelId);
+  if (!rule) return false;
+  return messages.every((m) =>
+    matchesAutoPurgeRule(
+      { id: m.id, pinned: m.pinned, bot: m.author ? Boolean(m.author.bot || m.webhookId) : null },
+      rule,
+    ),
+  );
+}
+
 export function registerLogging(ctx: BotContext, client: Client): void {
   const run = (fn: () => Promise<void>) =>
     void fn().catch((err) => ctx.logger.debug({ err }, 'Logging fehlgeschlagen'));
 
   client.on('messageDelete', (m) =>
     run(async () => {
-      if (!m.guild) return;
+      if (!m.guild || (await isAutoPurged(ctx, m.guild.id, m.channelId, [m]))) return;
       const e = new EmbedBuilder()
         .setColor(COLORS.danger)
         .setTitle(t('Nachricht gelöscht'))
@@ -97,6 +119,7 @@ export function registerLogging(ctx: BotContext, client: Client): void {
     (msgs: ReadonlyCollection<Snowflake, Message<true> | PartialMessage<true>>, channel) =>
       run(async () => {
         if (!('guild' in channel) || !channel.guild) return;
+        if (await isAutoPurged(ctx, channel.guild.id, channel.id, [...msgs.values()])) return;
         const lines = [...msgs.values()]
           .reverse()
           .map((m) => `[${m.author?.tag ?? '?'}] ${m.content ?? ''}`)

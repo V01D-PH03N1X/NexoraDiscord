@@ -44,6 +44,12 @@ export const COMMAND_NAMES_EN: Record<string, string> = {
   monat: 'month',
   jahr: 'year',
   zeitzone: 'timezone',
+  wahl: 'choice',
+  gegner: 'opponent',
+  person1: 'person1',
+  person2: 'person2',
+  was: 'what',
+  art: 'type',
 };
 
 type Node = {

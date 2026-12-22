@@ -34,6 +34,7 @@ Stand: 15.12.2026
 ## Offen / nächste Schritte
 - [ ] **End-to-End-Test mit echtem Discord-Bot und echter Datenbank** in einer Staging-Umgebung (lokal nur mit Mocks/Stubs getestet)
 - [ ] Integrationstests der Bot-Module gegen eine Test-Guild
+- [x] AutoPurge (Premium), CamOnly-Kanäle, 17 weitere Spaß-Befehle
 - [x] Mehrsprachigkeit Deutsch/Englisch (Dashboard, API, Bot, Worker, Slash Commands)
 - [ ] Englische Rechtstexte (Datenschutz, Nutzungsbedingungen) rechtlich prüfen lassen
 - [ ] Live-Tests gegen Discord: Temp Voice (inkl. Warteraum), Geburtstage, Bot-Branding (Avatar/Banner/Nickname, Rate-Limits) – Hilfe: `doctor.js` prüft Intents, Commands, Rechte

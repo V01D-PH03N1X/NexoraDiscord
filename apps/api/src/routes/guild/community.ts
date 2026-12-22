@@ -1,4 +1,11 @@
-import { t, daysUntilBirthday, levelFromXp, validateBirthday } from '@nexora/shared';
+import {
+  t,
+  cacheKeys,
+  daysUntilBirthday,
+  levelFromXp,
+  validateBirthday,
+  type AutoPurgeStatus,
+} from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
@@ -181,6 +188,18 @@ export async function guildCommunityRoutes(app: FastifyInstance) {
       target: body.channelId,
     });
     return res.data as { messageId: string; url: string };
+  });
+
+  /* ---------------------------------------------------------------- AutoPurge */
+  /** Letztes Ergebnis je Kanal, damit fehlende Rechte im Dashboard sichtbar sind. */
+  app.get('/auto-purge/status', async (req) => {
+    const { guildId } = req.params as { guildId: string };
+    const { rules } = (await getSettings(app, guildId)).configs.autoPurge;
+    if (rules.length === 0) return {};
+    const raw = await app.deps.redis.mget(rules.map((r) => cacheKeys.autoPurgeStatus(r.channelId)));
+    return Object.fromEntries(
+      rules.flatMap((r, i) => (raw[i] ? [[r.channelId, JSON.parse(raw[i]) as AutoPurgeStatus]] : [])),
+    );
   });
 
   /* ---------------------------------------------------------------- Geburtstage */

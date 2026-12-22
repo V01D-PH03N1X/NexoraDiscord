@@ -4,10 +4,12 @@ import { FileQuestion } from 'lucide-react';
 import Link from 'next/link';
 import { use, type ComponentType } from 'react';
 import { AutomodPage } from '@/components/modules/automod';
+import { AutoPurgePage } from '@/components/modules/auto-purge';
 import { AutorolesPage } from '@/components/modules/autoroles';
 import { EmbedsPage, FeedsPage, RemindersPage, ScheduledPage } from '@/components/modules/automation';
 import { CustomCommandsPage, TriggersPage } from '@/components/modules/commands';
 import { BirthdaysPage } from '@/components/modules/birthdays';
+import { CamOnlyPage } from '@/components/modules/cam-only';
 import { FunPage, StarboardPage, StickyPage, SuggestionsPage } from '@/components/modules/community';
 import {
   AuditPage,
@@ -33,6 +35,7 @@ const PAGES: Record<string, ComponentType> = {
   moderation: ModerationSettings,
   cases: CasesPage,
   automod: AutomodPage,
+  'auto-purge': AutoPurgePage,
   'reaction-roles': ReactionRolesPage,
   autoroles: AutorolesPage,
   welcome: WelcomePage,
@@ -41,6 +44,7 @@ const PAGES: Record<string, ComponentType> = {
   starboard: StarboardPage,
   sticky: StickyPage,
   'temp-channels': TempVoicePage,
+  'cam-only': CamOnlyPage,
   birthdays: BirthdaysPage,
   fun: FunPage,
   'custom-commands': CustomCommandsPage,

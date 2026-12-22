@@ -152,10 +152,10 @@ export function MultiSelect({
               >
                 {o?.prefix}
                 {o?.label ?? t('Unbekannt ({v})', { v })}
+                {/* Nur Maus-Abkürzung: Per Tastatur und Screenreader wird in der Liste abgewählt */}
                 <span
-                  role="button"
-                  tabIndex={-1}
-                  aria-label={t('Entfernen')}
+                  aria-hidden
+                  title={t('Entfernen')}
                   onClick={(e) => {
                     e.stopPropagation();
                     onChange(value.filter((x) => x !== v));

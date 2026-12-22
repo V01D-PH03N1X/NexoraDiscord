@@ -39,8 +39,9 @@
   --primary-foreground: oklch(0.17 0.03 280);
   --secondary: oklch(0.28 0.04 280);
   --secondary-foreground: oklch(0.92 0.02 280);
-  --destructive: oklch(0.62 0.21 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  /* Wie bei Primary: hell genug für Text auf Karten, dafür dunkle Schrift auf Buttons (WCAG AA) */
+  --destructive: oklch(0.69 0.19 25);
+  --destructive-foreground: oklch(0.17 0.03 25);
   --ring: oklch(0.65 0.19 282);
   --sidebar: oklch(0.18 0.013 275);
 }
@@ -63,7 +64,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 

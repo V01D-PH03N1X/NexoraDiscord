@@ -1,6 +1,7 @@
 import { t, EntitlementError, cacheKeys } from '@nexora/shared';
 import { PermissionFlagsBits, type ChatInputCommandInteraction, type Interaction } from 'discord.js';
 import { COMMAND_MAP } from '../commands/index.js';
+import { handleFunButton } from '../commands/fun.js';
 import { handleTagModal } from '../commands/community.js';
 import type { BotContext } from '../lib/context.js';
 import { errEmbed } from '../lib/embeds.js';
@@ -90,6 +91,17 @@ export async function handleInteraction(ctx: BotContext, i: Interaction): Promis
     if (i.isButton()) {
       if (i.customId.startsWith('rr:')) return await handleRoleButton(ctx, i);
       if (i.customId.startsWith('sug:')) return await handleVote(ctx, i);
+      if (i.customId.startsWith('fun:')) {
+        const s = (await ctx.settings.get(i.guildId)).settings;
+        if (!s.enabled.fun) {
+          await i.reply({
+            embeds: [errEmbed(t('Dieses Modul ist auf diesem Server deaktiviert.'))],
+            ephemeral: true,
+          });
+          return;
+        }
+        return await handleFunButton(ctx, i);
+      }
       if (i.customId.startsWith('tv:b:')) return await handleTempVoiceButton(ctx, i);
       if (i.customId.startsWith('tv:w:')) return await handleWaitingRoomButton(ctx, i);
       return;

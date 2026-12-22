@@ -93,3 +93,24 @@ export async function assertGuildChannels(
     if (!known.has(id))
       throw new ApiError(400, 'INVALID_CHANNEL', t('Kanal {id} gehört nicht zu diesem Server', { id }));
 }
+
+/** Prüft Zugehörigkeit zum Server und Kanaltyp (Discord-Typnummern). */
+export async function assertChannelTypes(
+  app: FastifyInstance,
+  guildId: string,
+  channelIds: string[],
+  types: number[],
+): Promise<void> {
+  if (channelIds.length === 0) return;
+  await assertGuildChannels(app, guildId, channelIds);
+  const byId = new Map((await getGuildChannels(app, guildId)).map((c) => [c.id, c]));
+  for (const id of channelIds) {
+    const c = byId.get(id);
+    if (c && !types.includes(c.type))
+      throw new ApiError(
+        400,
+        'INVALID_CHANNEL_TYPE',
+        t('Der Kanal „{name}“ wird für diese Funktion nicht unterstützt', { name: c.name }),
+      );
+  }
+}
