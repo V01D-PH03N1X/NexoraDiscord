@@ -153,7 +153,7 @@ export async function guildResourceRoutes(app: FastifyInstance) {
     const message = await app.deps.discord.getMessage(input.channelId, messageId).catch(() => null);
     if (!message) throw notFound(t('Nachricht'));
     if (await prisma.reactionRole.findFirst({ where: { messageId } }))
-      throw new ApiError(409, 'CONFLICT', t('Diese Nachricht ist bereits mit Nexora verknüpft'));
+      throw new ApiError(409, 'CONFLICT', t('Diese Nachricht ist bereits mit Yukora verknüpft'));
     const row = await prisma.reactionRole.create({
       data: { guildId, messageId, ...reactionRoles.toData(input, { guildId, actorId }) } as never,
     });

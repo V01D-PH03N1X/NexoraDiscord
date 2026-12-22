@@ -102,7 +102,7 @@ export default async function Home() {
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
             {t(
-              'Nexora vereint Moderation, Automod, Reaction Roles, Logging, Levels und Automatisierung in einem Bot – vollständig konfigurierbar über ein modernes Dashboard.',
+              'Yukora vereint Moderation, Automod, Reaction Roles, Logging, Levels und Automatisierung in einem Bot – vollständig konfigurierbar über ein modernes Dashboard.',
             )}
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
@@ -189,7 +189,7 @@ export default async function Home() {
           </Link>
         </div>
         <p className="mt-2">
-          {t('© {v} Nexora. Nicht mit Discord Inc. verbunden.', { v: new Date().getFullYear() })}
+          {t('© {v} Yukora. Nicht mit Discord Inc. verbunden.', { v: new Date().getFullYear() })}
         </p>
       </footer>
     </div>

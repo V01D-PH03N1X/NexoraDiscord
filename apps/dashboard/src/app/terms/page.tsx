@@ -15,7 +15,7 @@ export default async function Terms() {
       <h2>{t('Leistung')}</h2>
       <p>
         {t(
-          'Nexora ist ein Discord-Bot mit Web-Dashboard. Die Nutzung der Grundfunktionen ist kostenlos. Premium-Pakete erweitern Limits und Funktionen für zugewiesene Server.',
+          'Yukora ist ein Discord-Bot mit Web-Dashboard. Die Nutzung der Grundfunktionen ist kostenlos. Premium-Pakete erweitern Limits und Funktionen für zugewiesene Server.',
         )}
       </p>
       <h2>{t('Pflichten')}</h2>

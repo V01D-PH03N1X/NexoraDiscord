@@ -88,7 +88,7 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.tempVoicePreference.findMany({ where: { userId: uid } }),
     ]);
     await audit(app, { actorId: uid, action: 'gdpr.export' });
-    reply.header('Content-Disposition', `attachment; filename="nexora-export-${uid}.json"`);
+    reply.header('Content-Disposition', `attachment; filename="yukora-export-${uid}.json"`);
     return {
       exportedAt: new Date().toISOString(),
       user,

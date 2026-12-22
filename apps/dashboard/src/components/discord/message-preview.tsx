@@ -84,7 +84,7 @@ export function EmbedPreview({ embed, guildName }: { embed: EmbedData; guildName
 /** Nachrichtenvorschau im Stil eines Chat-Clients (eigene Gestaltung, keine fremden Assets). */
 export function MessagePreview({
   message,
-  botName = 'Nexora',
+  botName = 'Yukora',
   guildName,
   children,
 }: {

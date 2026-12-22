@@ -1,10 +1,12 @@
-# Nexora
+# Yukora
 
 Modulare Discord-Bot-Plattform mit Web-Dashboard: Moderation, Automod, Reaction Roles, Logging, Welcome, Custom Commands mit TagScript, Trigger, Levels, Suggestions, Starboard, Sticky Messages, Temp Voice (Join-to-Create mit Steuerungs-Interface), CamOnly-Kanäle, Geburtstage, AutoPurge (Premium), Feeds, geplante Nachrichten, Erinnerungen, Embed-Builder und Premium-Pakete. Oberfläche und Bot auf Deutsch und Englisch.
 
 - Architektur: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Roadmap / offene Punkte: [TODO.md](TODO.md)
 - Produktivbetrieb: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), Backup & Monitoring: [docs/OPERATIONS.md](docs/OPERATIONS.md)
+
+> Yukora hieß früher Nexora. Interne Kennungen heißen absichtlich weiter `nexora`: Docker-Projekt, Datenbank, Redis-Schlüssel, Metriken, Cookie `nexora_lang` und die Pakete `@nexora/*`. Den Docker-Projektnamen nicht ändern, sonst startet der Stack mit leeren Volumes.
 
 ## Voraussetzungen
 
@@ -58,7 +60,7 @@ Die Umgebungsvariablen werden beim Start jedes Dienstes validiert; fehlende Wert
 Dashboard → Server → „Umzug von Carl-bot“. Carl-bot hat keinen Gesamtexport; der Assistent nutzt nur dokumentierte Ausgaben und Daten des eigenen Servers, nie Carl-bot-Zugangsdaten.
 
 - **Reaction Roles:** vorhandene Nachrichten werden übernommen und bleiben unverändert (`POST /reaction-roles/adopt`); ein Link zur Ausgabe von `/reactionrole show` findet alle auf einmal
-- **Tags und Begrüßungstexte:** Übersetzung nach Nexora-TagScript (`packages/shared/src/import/carl.ts`); nicht Übertragbares wird gemeldet und ausgeschaltet gespeichert
+- **Tags und Begrüßungstexte:** Übersetzung nach Yukora-TagScript (`packages/shared/src/import/carl.ts`); nicht Übertragbares wird gemeldet und ausgeschaltet gespeichert
 - **Level:** Link zur Ausgabe von `/level leaderboard` oder Liste aus ID/Name und XP/Level; Levelkurve Basis 100, Zuwachs 5 entspricht Carl-bot
 - **Logging:** Zahlencode aus `/log export`
 

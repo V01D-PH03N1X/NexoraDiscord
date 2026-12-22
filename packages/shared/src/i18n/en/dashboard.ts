@@ -7,10 +7,10 @@ export const EN_DASHBOARD: Catalog = {
   Nachrichtenlink: 'Message link',
   'Oder Kanal durchsuchen': 'Or search a channel',
   'Nicht gefunden': 'Not found',
-  'Am schnellsten: /reactionrole show ausführen und den Link zur Antwort einfügen. Nexora findet dann alle Nachrichten samt Rollen. Der Link zu einer einzelnen Nachricht geht auch.':
-    'Fastest way: run /reactionrole show and paste the link to the reply. Nexora then finds all messages and their roles. A link to a single message works too.',
-  'Diese Nachrichten sind gelöscht oder in einem Kanal, den Nexora nicht lesen kann: {v}':
-    'These messages were deleted or are in a channel Nexora cannot read: {v}',
+  'Am schnellsten: /reactionrole show ausführen und den Link zur Antwort einfügen. Yukora findet dann alle Nachrichten samt Rollen. Der Link zu einer einzelnen Nachricht geht auch.':
+    'Fastest way: run /reactionrole show and paste the link to the reply. Yukora then finds all messages and their roles. A link to a single message works too.',
+  'Diese Nachrichten sind gelöscht oder in einem Kanal, den Yukora nicht lesen kann: {v}':
+    'These messages were deleted or are in a channel Yukora cannot read: {v}',
   '{count} neue Zeilen eingelesen': '{count} new lines loaded',
   'Einlesen fehlgeschlagen': 'Loading failed',
   'Link zur Rangliste': 'Leaderboard link',
@@ -35,8 +35,8 @@ export const EN_DASHBOARD: Catalog = {
   'Rolle für {emoji}': 'Role for {emoji}',
   'Aus dem Text erkannt, bitte prüfen.': 'Detected from the text, please check.',
   'Nachricht übernehmen': 'Import message',
-  'Nexora betreibt deine vorhandenen Nachrichten weiter. Text und Reaktionen bleiben, wie sie sind.':
-    'Nexora keeps your existing messages running. Text and reactions stay as they are.',
+  'Yukora betreibt deine vorhandenen Nachrichten weiter. Text und Reaktionen bleiben, wie sie sind.':
+    'Yukora keeps your existing messages running. Text and reactions stay as they are.',
   'Kanal durchsuchen': 'Search channel',
   'Nachricht laden': 'Load message',
   'Keine passenden Nachrichten gefunden. Nutze bei älteren Nachrichten den Link.':
@@ -45,8 +45,8 @@ export const EN_DASHBOARD: Catalog = {
     'Cannot be transferred: role limits (limit, maxroles) and linked messages (link). Each message can have at most 20 reactions.',
   'Tag gespeichert, aber noch ausgeschaltet': 'Tag saved, but still switched off',
   'Tag übernommen': 'Tag imported',
-  'Hol dir den Quelltext mit /tag raw oder aus dem Carl-bot-Dashboard. Nexora übersetzt die Variablen.':
-    'Get the source with /tag raw or from the Carl-bot dashboard. Nexora translates the variables.',
+  'Hol dir den Quelltext mit /tag raw oder aus dem Carl-bot-Dashboard. Yukora übersetzt die Variablen.':
+    'Get the source with /tag raw or from the Carl-bot dashboard. Yukora translates the variables.',
   'Name des Tags': 'Tag name',
   'Kleinbuchstaben, Zahlen, - und _, höchstens 32 Zeichen.':
     'Lowercase letters, numbers, - and _, at most 32 characters.',
@@ -63,8 +63,8 @@ export const EN_DASHBOARD: Catalog = {
   'Zeile {line}: Mitglied kommt doppelt vor': 'Line {line}: member appears twice',
   'Suche fehlgeschlagen': 'Search failed',
   '{imported} Mitglieder übernommen': '{imported} members imported',
-  '{kept} hatten in Nexora schon gleich viel oder mehr XP.':
-    '{kept} already had as much or more XP in Nexora.',
+  '{kept} hatten in Yukora schon gleich viel oder mehr XP.':
+    '{kept} already had as much or more XP in Yukora.',
   'Eine Zeile pro Mitglied: ID oder Benutzername, Semikolon, dann XP oder Level.':
     'One line per member: ID or username, semicolon, then XP or level.',
   'Levelkurve von Carl-bot übernehmen': 'Use Carl-bot’s level curve',
@@ -87,7 +87,7 @@ export const EN_DASHBOARD: Catalog = {
   'Code aus /log export': 'Code from /log export',
   'Das ist kein gültiger Code. Erwartet wird nur eine Zahl.':
     'This is not a valid code. Only a number is expected.',
-  'In Nexora nicht vorhanden: {v}': 'Not available in Nexora: {v}',
+  'In Yukora nicht vorhanden: {v}': 'Not available in Yukora: {v}',
   'Der Code enthält keine Kanäle. Wähle sie bitte aus; ohne Kanal wird die Gruppe ausgelassen.':
     'The code contains no channels. Please choose them; groups without a channel are skipped.',
   '{count} Ereignisse': '{count} events',
@@ -105,23 +105,23 @@ export const EN_DASHBOARD: Catalog = {
   'Kanal für Abschied und Bann': 'Farewell and ban channel',
   'Texte übernehmen': 'Import texts',
   'Von Hand übertragen': 'Transfer manually',
-  'Dafür gibt es keinen Import. Links die Nexora-Seite, rechts die Quelle bei Carl-bot.':
-    'There is no import for these. Nexora page on the left, source in Carl-bot on the right.',
+  'Dafür gibt es keinen Import. Links die Yukora-Seite, rechts die Quelle bei Carl-bot.':
+    'There is no import for these. Yukora page on the left, source in Carl-bot on the right.',
   'Übernimm deine Einstellungen Schritt für Schritt. Du siehst jedes Ergebnis, bevor es gespeichert wird.':
     'Bring over your settings step by step. You see every result before it is saved.',
   'So klappt der Wechsel ohne doppelte Nachrichten': 'How to switch without duplicate messages',
   'Hier alles übernehmen. Der Import schaltet keine Module ein.':
     'Import everything here. The import does not switch on any modules.',
   'Die Funktion bei Carl-bot abschalten.': 'Switch the feature off in Carl-bot.',
-  'Das passende Modul in Nexora einschalten und kurz testen.':
-    'Switch on the matching module in Nexora and test it briefly.',
+  'Das passende Modul in Yukora einschalten und kurz testen.':
+    'Switch on the matching module in Yukora and test it briefly.',
   'Carl-bot erst entfernen, wenn alles läuft.': 'Only remove Carl-bot once everything works.',
   'Ist ein Modul schon aktiv, gilt Übernommenes sofort. Reaction Roles und Custom Commands (Tags) sind von Anfang an aktiv: Schalte sie bei Bedarf vor dem Import aus. Sonst antworten bei gleichem Präfix beide Bots.':
     'If a module is already active, imported settings apply immediately. Reaction Roles and Custom Commands (tags) are active from the start: switch them off before importing if needed. Otherwise both bots reply when they share a prefix.',
   'Levelrollen und ignorierte Kanäle': 'Level roles and ignored channels',
   'Verwarnungen und Warnstufen': 'Warnings and warning thresholds',
-  'Carl-bot bietet keinen Gesamtexport an. Nexora fragt dich nie nach Zugangsdaten für Carl-bot und steht in keiner Verbindung zu Carl-bot oder dessen Betreibern.':
-    'Carl-bot offers no full export. Nexora never asks for your Carl-bot credentials and is not affiliated with Carl-bot or its operators.',
+  'Carl-bot bietet keinen Gesamtexport an. Yukora fragt dich nie nach Zugangsdaten für Carl-bot und steht in keiner Verbindung zu Carl-bot oder dessen Betreibern.':
+    'Carl-bot offers no full export. Yukora never asks for your Carl-bot credentials and is not affiliated with Carl-bot or its operators.',
   'Rollen synchronisiert': 'Roles synchronized',
   'Die Nachricht stammt von einem anderen Autor, ihr Text lässt sich nur dort ändern.':
     'The message was written by someone else, so its text can only be changed there.',
@@ -210,7 +210,7 @@ export const EN_DASHBOARD: Catalog = {
   '/Monat': '/month',
   '#{caseNumber} {type} {v} bis': '#{caseNumber} {type} {v} until',
   '#kanal': '#channel',
-  '© {v} Nexora. Nicht mit Discord Inc. verbunden.': '© {v} Nexora. Not affiliated with Discord Inc.',
+  '© {v} Yukora. Nicht mit Discord Inc. verbunden.': '© {v} Yukora. Not affiliated with Discord Inc.',
   '⏳ Warteraum': '⏳ Waiting room',
   '🎉 heute': '🎉 today',
   '🔨 **{user(name)}** wurde gebannt.': '🔨 **{user(name)}** was banned.',
@@ -389,7 +389,7 @@ export const EN_DASHBOARD: Catalog = {
   Bestätigen: 'Confirm',
   Bestätigung: 'Confirmation',
   'Bestimmte Domains blockieren (Blacklist)': 'Block specific domains (blacklist)',
-  'Betreiber dieser Nexora-Instanz': 'Operator of this Nexora instance',
+  'Betreiber dieser Yukora-Instanz': 'Operator of this Yukora instance',
   'Betroffene per DM benachrichtigen': 'Notify affected members via DM',
   'Bild ungültig': 'Invalid image',
   'Bild-URL': 'Image URL',
@@ -843,11 +843,11 @@ export const EN_DASHBOARD: Catalog = {
   'Neuer Moderationsfall': 'New moderation case',
   'Neuer Trigger': 'New trigger',
   'Neues Flag': 'New flag',
-  'Nexora – Discord-Bot für Moderation & Community': 'Nexora – Discord bot for moderation & community',
-  'Nexora ist ein Discord-Bot mit Web-Dashboard. Die Nutzung der Grundfunktionen ist kostenlos. Premium-Pakete erweitern Limits und Funktionen für zugewiesene Server.':
-    'Nexora is a Discord bot with a web dashboard. The basic features are free to use. Premium plans extend limits and features for assigned servers.',
-  'Nexora vereint Moderation, Automod, Reaction Roles, Logging, Levels und Automatisierung in einem Bot – vollständig konfigurierbar über ein modernes Dashboard.':
-    'Nexora combines moderation, automod, reaction roles, logging, levels and automation in one bot – fully configurable via a modern dashboard.',
+  'Yukora – Discord-Bot für Moderation & Community': 'Yukora – Discord bot for moderation & community',
+  'Yukora ist ein Discord-Bot mit Web-Dashboard. Die Nutzung der Grundfunktionen ist kostenlos. Premium-Pakete erweitern Limits und Funktionen für zugewiesene Server.':
+    'Yukora is a Discord bot with a web dashboard. The basic features are free to use. Premium plans extend limits and features for assigned servers.',
+  'Yukora vereint Moderation, Automod, Reaction Roles, Logging, Levels und Automatisierung in einem Bot – vollständig konfigurierbar über ein modernes Dashboard.':
+    'Yukora combines moderation, automod, reaction roles, logging, levels and automation in one bot – fully configurable via a modern dashboard.',
   'nicht veröffentlicht': 'not published',
   'Nickname, Profilbild, Banner und Bio des Bots nur für diesen Server anpassen (Discord-Funktion für Server-Profile).':
     "Customize the bot's nickname, avatar, banner and bio for this server only (Discord feature for server profiles).",

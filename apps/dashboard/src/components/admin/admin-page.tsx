@@ -606,7 +606,7 @@ function ConfigTab() {
   const [slurs, setSlurs] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<string | null>(null);
   const [maintMsg, setMaintMsg] = useState(
-    t('Nexora wird gerade gewartet. Bitte versuche es später erneut.'),
+    t('Yukora wird gerade gewartet. Bitte versuche es später erneut.'),
   );
   const saveFlag = useAdminMutation(
     (f: { key: string; enabled: boolean; description?: string | null; guildIds: string[] }) =>

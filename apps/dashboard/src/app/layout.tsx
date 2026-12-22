@@ -6,7 +6,7 @@ import { Providers } from './providers';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getServerT();
   return {
-    title: { default: t('Nexora – Discord-Bot für Moderation & Community'), template: '%s · Nexora' },
+    title: { default: t('Yukora – Discord-Bot für Moderation & Community'), template: '%s · Yukora' },
     description: t(
       'Moderation, Automod, Reaction Roles, Logging, Levels, Custom Commands und mehr – über ein modernes Dashboard steuerbar.',
     ),

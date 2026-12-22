@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Nexora-Designsystem: neutrale Graustufen mit Indigo/Violett-Akzent. */
+/* Yukora-Designsystem: neutrale Graustufen mit Indigo/Violett-Akzent. */
 :root {
   --background: oklch(0.985 0.002 270);
   --foreground: oklch(0.2 0.02 270);

@@ -79,7 +79,7 @@ const ALIASES: Record<string, string> = {
   hush: 'silent',
 };
 
-/** Dokumentierte Carl-bot-Blöcke ohne gleichwertiges Gegenstück in Nexora. */
+/** Dokumentierte Carl-bot-Blöcke ohne gleichwertiges Gegenstück in Yukora. */
 const UNSUPPORTED = new Set([
   'command',
   'cmdadmin',
@@ -165,7 +165,7 @@ function hasTopLevelPipe(s: string): boolean {
 const show = (b: Block) =>
   `{${b.name}${b.param === null ? '' : `(${b.param})`}${b.payload === null ? '' : ':'}${b.payload ?? ''}}`;
 
-/** Übersetzt Carl-bots TagScript in die Nexora-Schreibweise. */
+/** Übersetzt Carl-bots TagScript in die Yukora-Schreibweise. */
 export function convertCarlTagScript(input: string, options: CarlConvertOptions = {}): CarlConversion {
   const roles = options.refs?.roles ?? [];
   const channels = options.refs?.channels ?? [];
@@ -186,7 +186,7 @@ export function convertCarlTagScript(input: string, options: CarlConvertOptions 
     return hits.length === 1 ? hits[0] : undefined;
   };
 
-  /** Variablennamen, die Nexora nicht kennt oder selbst belegt, werden umbenannt. */
+  /** Variablennamen, die Yukora nicht kennt oder selbst belegt, werden umbenannt. */
   const variable = (name: string): string => {
     let safe = names.get(name);
     if (!safe) {
@@ -203,7 +203,7 @@ export function convertCarlTagScript(input: string, options: CarlConvertOptions 
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    // Verschachtelt oder dynamisch: Carl-bot wertet den Block immer aus, Nexora nur im aktiven Zweig
+    // Verschachtelt oder dynamisch: Carl-bot wertet den Block immer aus, Yukora nur im aktiven Zweig
     if (depth > 0 || entries.length === 0 || (b.payload ?? '').includes('{')) return flag(show(b));
     const roleIds: string[] = [];
     const channelIds: string[] = [];
@@ -287,7 +287,7 @@ export function convertCarlTagScript(input: string, options: CarlConvertOptions 
         unresolved.add(target);
         return '';
       }
-      // Carl-bots {react} gilt der Antwort, {reactu} dem Aufruf; Nexora reagiert immer auf den Aufruf
+      // Carl-bots {react} gilt der Antwort, {reactu} dem Aufruf; Yukora reagiert immer auf den Aufruf
       case 'react':
       case 'reactu':
         return `{react(${(conv(b.payload ?? b.param) ?? '').trim()})}`;
@@ -307,7 +307,7 @@ export function convertCarlTagScript(input: string, options: CarlConvertOptions 
       case 'range':
         return b.param === null ? `{range:${conv(b.payload) ?? ''}}` : flag(show(b));
       case 'math':
-        // Funktionen (round, sin …) und Konstanten kennt der Nexora-Rechner nicht
+        // Funktionen (round, sin …) und Konstanten kennt der Yukora-Rechner nicht
         return /[a-z]/i.test((b.payload ?? '').replace(/\{.*\}/gs, ''))
           ? flag(show(b))
           : `{math:${conv(b.payload) ?? ''}}`;
@@ -319,7 +319,7 @@ export function convertCarlTagScript(input: string, options: CarlConvertOptions 
     // Digit-Kurzform {1} = {args(1)}
     if (/^[1-9]\d*$/.test(b.name) && b.param === null && b.payload === null) return `{args(${b.name})}`;
     const text = `${raw.slice(0, raw.length - (b.payload?.length ?? 0))}${conv(b.payload) ?? ''}`;
-    // Bei Carl-bot reiner Text, bei Nexora ein Block (z. B. {addrole(…)}): als Text schützen
+    // Bei Carl-bot reiner Text, bei Yukora ein Block (z. B. {addrole(…)}): als Text schützen
     return TAGSCRIPT_BLOCKS.has(b.name) ? `\\{${text}\\}` : `{${text}}`;
   };
 
@@ -550,7 +550,7 @@ export interface CarlReactionMessage {
   reactions: { emoji: string; count: number; suggestedRoleId: string | null }[];
   /** Rollen stammen aus /reactionrole show und sind nicht geraten. */
   fromOverview: boolean;
-  /** Bereits mit Nexora verknüpft. */
+  /** Bereits mit Yukora verknüpft. */
   linked: boolean;
 }
 

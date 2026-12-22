@@ -1,5 +1,5 @@
 /**
- * Nexora TagScript – eine sichere, Turing-unvollständige Template-Sprache.
+ * Yukora TagScript – eine sichere, Turing-unvollständige Template-Sprache.
  *
  * Syntax: Blöcke in geschweiften Klammern `{name}`, `{name(param)}`, `{name(param):payload}`.
  * Blöcke können verschachtelt werden; innere Blöcke werden zuerst ausgewertet.

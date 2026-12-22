@@ -339,7 +339,7 @@ describe('Sicherheit der API', () => {
       });
     });
 
-    it('findet beim Durchsuchen auch umbenannte Bots, aber nicht Nexora selbst', async () => {
+    it('findet beim Durchsuchen auch umbenannte Bots, aber nicht Yukora selbst', async () => {
       const res = await post('/import/reaction-messages', { channelId: TEXT });
       expect(res.json().messages.map((m: { messageId: string }) => m.messageId)).toEqual([MSG]);
     });

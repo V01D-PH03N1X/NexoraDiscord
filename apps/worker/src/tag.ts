@@ -11,8 +11,8 @@ export async function workerTagContext(
   const guild = await ctx.prisma.guild.findUnique({ where: { id: guildId } });
   let user = {
     id: userId ?? '0',
-    username: 'Nexora',
-    displayName: 'Nexora',
+    username: 'Yukora',
+    displayName: 'Yukora',
     avatarUrl: '',
     createdAt: new Date(0),
   };

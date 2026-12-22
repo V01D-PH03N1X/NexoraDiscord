@@ -1,4 +1,4 @@
-# Nexora – vollständiger Stack. Start: docker compose up -d --build
+# Yukora – vollständiger Stack. Start: docker compose up -d --build
 name: nexora
 
 x-node-env: &node-env

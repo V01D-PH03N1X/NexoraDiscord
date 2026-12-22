@@ -2,7 +2,7 @@
   "name": "nexora",
   "private": true,
   "version": "0.1.0",
-  "description": "Nexora – modulare Discord-Bot-Plattform mit Web-Dashboard",
+  "description": "Yukora – modulare Discord-Bot-Plattform mit Web-Dashboard",
   "packageManager": "pnpm@11.13.0",
   "engines": {
     "node": ">=22"

@@ -114,7 +114,7 @@ describe('Carl-bot: TagScript', () => {
       expect(conv(s).unsupported, s).not.toEqual([]);
   });
 
-  it('macht aus reinem Text keine Nexora-Aktionen', () => {
+  it('macht aus reinem Text keine Yukora-Aktionen', () => {
     const r = run(`{addrole(${COOL})} {hallo}`);
     expect(r.actions.addRoleIds).toEqual([]);
     expect(r.output).toBe(`{addrole(${COOL})} {hallo}`);

@@ -156,8 +156,8 @@ export const EN_COMMON: Catalog = {
   'Nachrichten am Kanalende halten': 'Keep messages at the bottom of the channel',
   'Name des Benutzers; {user(mention)}, {user(id)}, {user(avatar)}, {user(nick)}, {user(created_at)}':
     "User's name; {user(mention)}, {user(id)}, {user(avatar)}, {user(nick)}, {user(created_at)}",
-  'Nexora wird gerade gewartet. Bitte versuche es später erneut.':
-    'Nexora is currently under maintenance. Please try again later.',
+  'Yukora wird gerade gewartet. Bitte versuche es später erneut.':
+    'Yukora is currently under maintenance. Please try again later.',
   'Nicht erlaubter Link ({bad})': 'Link not allowed ({bad})',
   'Nickname geändert': 'Nickname changed',
   Notiz: 'Note',

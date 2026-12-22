@@ -1,4 +1,4 @@
-// Nexora – Datenbankschema
+// Yukora – Datenbankschema
 // Discord-IDs (Snowflakes) werden als String gespeichert.
 
 generator client {

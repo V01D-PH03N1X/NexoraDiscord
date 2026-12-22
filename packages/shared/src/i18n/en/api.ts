@@ -9,7 +9,7 @@ export const EN_API: Catalog = {
   'Der Bot kann diesen Kanal nicht lesen': 'The bot cannot read this channel',
   'Ein Mitglied kommt mehrfach vor': 'A member appears more than once',
   'XP oder Level angeben': 'Enter either XP or level',
-  'Diese Nachricht ist bereits mit Nexora verknüpft': 'This message is already linked to Nexora',
+  'Diese Nachricht ist bereits mit Yukora verknüpft': 'This message is already linked to Yukora',
   'Der Kanal „{name}“ wird für diese Funktion nicht unterstützt':
     'The channel “{name}” is not supported for this feature',
   '[gelöscht auf Anfrage]': '[deleted on request]',

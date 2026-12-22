@@ -202,7 +202,7 @@ function ReactionRolesImport() {
     <Section
       title={t('Reaction Roles')}
       description={t(
-        'Nexora betreibt deine vorhandenen Nachrichten weiter. Text und Reaktionen bleiben, wie sie sind.',
+        'Yukora betreibt deine vorhandenen Nachrichten weiter. Text und Reaktionen bleiben, wie sie sind.',
       )}
     >
       <div className="grid gap-4 md:grid-cols-2">
@@ -210,7 +210,7 @@ function ReactionRolesImport() {
           <Field
             label={t('Nachrichtenlink')}
             description={t(
-              'Am schnellsten: /reactionrole show ausführen und den Link zur Antwort einfügen. Nexora findet dann alle Nachrichten samt Rollen. Der Link zu einer einzelnen Nachricht geht auch.',
+              'Am schnellsten: /reactionrole show ausführen und den Link zur Antwort einfügen. Yukora findet dann alle Nachrichten samt Rollen. Der Link zu einer einzelnen Nachricht geht auch.',
             )}
           >
             <Input
@@ -251,7 +251,7 @@ function ReactionRolesImport() {
       )}
       {found && found.missing.length > 0 && (
         <Alert variant="warning" title={t('Nicht gefunden')}>
-          {t('Diese Nachrichten sind gelöscht oder in einem Kanal, den Nexora nicht lesen kann: {v}', {
+          {t('Diese Nachrichten sind gelöscht oder in einem Kanal, den Yukora nicht lesen kann: {v}', {
             v: found.missing.join(', '),
           })}
         </Alert>
@@ -321,7 +321,7 @@ function TagsImport() {
     <Section
       title={t('Tags')}
       description={t(
-        'Hol dir den Quelltext mit /tag raw oder aus dem Carl-bot-Dashboard. Nexora übersetzt die Variablen.',
+        'Hol dir den Quelltext mit /tag raw oder aus dem Carl-bot-Dashboard. Yukora übersetzt die Variablen.',
       )}
     >
       <Field
@@ -445,7 +445,7 @@ function LevelsImport() {
       toast.success(
         t('{imported} Mitglieder übernommen', { imported: r.imported }),
         r.kept > 0
-          ? t('{kept} hatten in Nexora schon gleich viel oder mehr XP.', { kept: r.kept })
+          ? t('{kept} hatten in Yukora schon gleich viel oder mehr XP.', { kept: r.kept })
           : undefined,
       );
       setText('');
@@ -594,7 +594,7 @@ function LoggingImport() {
       </Field>
       {decoded && decoded.unsupported.length > 0 && (
         <Alert variant="info">
-          {t('In Nexora nicht vorhanden: {v}', { v: decoded.unsupported.join(', ') })}
+          {t('In Yukora nicht vorhanden: {v}', { v: decoded.unsupported.join(', ') })}
         </Alert>
       )}
       {groups.length > 0 && (
@@ -792,7 +792,7 @@ function ManualRest() {
   return (
     <Section
       title={t('Von Hand übertragen')}
-      description={t('Dafür gibt es keinen Import. Links die Nexora-Seite, rechts die Quelle bei Carl-bot.')}
+      description={t('Dafür gibt es keinen Import. Links die Yukora-Seite, rechts die Quelle bei Carl-bot.')}
     >
       <ul className="grid gap-2 sm:grid-cols-2">
         {MANUAL.map((m) => (
@@ -825,7 +825,7 @@ export function ImportPage() {
           <ol className="list-decimal space-y-1 pl-4">
             <li>{t('Hier alles übernehmen. Der Import schaltet keine Module ein.')}</li>
             <li>{t('Die Funktion bei Carl-bot abschalten.')}</li>
-            <li>{t('Das passende Modul in Nexora einschalten und kurz testen.')}</li>
+            <li>{t('Das passende Modul in Yukora einschalten und kurz testen.')}</li>
             <li>{t('Carl-bot erst entfernen, wenn alles läuft.')}</li>
           </ol>
           <p className="mt-2">
@@ -842,7 +842,7 @@ export function ImportPage() {
         <ManualRest />
         <p className="text-xs text-muted-foreground">
           {t(
-            'Carl-bot bietet keinen Gesamtexport an. Nexora fragt dich nie nach Zugangsdaten für Carl-bot und steht in keiner Verbindung zu Carl-bot oder dessen Betreibern.',
+            'Carl-bot bietet keinen Gesamtexport an. Yukora fragt dich nie nach Zugangsdaten für Carl-bot und steht in keiner Verbindung zu Carl-bot oder dessen Betreibern.',
           )}
         </p>
       </div>

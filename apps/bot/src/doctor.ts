@@ -227,7 +227,7 @@ if (sendTest && botId) {
   section('Schreibtest');
   try {
     const msg = (await rest.post(Routes.channelMessages(sendTest), {
-      body: { content: '🔧 Nexora-Diagnose: Testnachricht (wird sofort gelöscht).' },
+      body: { content: '🔧 Yukora-Diagnose: Testnachricht (wird sofort gelöscht).' },
     })) as { id: string };
     await rest.delete(Routes.channelMessage(sendTest, msg.id));
     ok(`Nachricht in Kanal ${sendTest} gesendet und gelöscht`);

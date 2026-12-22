@@ -28,7 +28,7 @@ export async function LegalLayout({ title, children }: { title: string; children
 }
 
 export const operator = {
-  /** Leer = Platzhalter „Betreiber dieser Nexora-Instanz“ (wird beim Anzeigen übersetzt). */
-  name: process.env.LEGAL_OPERATOR_NAME ?? 'Betreiber dieser Nexora-Instanz',
+  /** Leer = Platzhalter „Betreiber dieser Yukora-Instanz“ (wird beim Anzeigen übersetzt). */
+  name: process.env.LEGAL_OPERATOR_NAME ?? 'Betreiber dieser Yukora-Instanz',
   email: process.env.LEGAL_CONTACT_EMAIL ?? null,
 };

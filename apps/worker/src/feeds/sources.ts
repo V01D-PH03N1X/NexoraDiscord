@@ -3,7 +3,7 @@ import type { Redis } from 'ioredis';
 import type { FeedItem } from './items.js';
 import { t } from '@nexora/shared';
 
-const parser = new Parser({ timeout: 15_000, headers: { 'User-Agent': 'NexoraBot/1.0 (+feed reader)' } });
+const parser = new Parser({ timeout: 15_000, headers: { 'User-Agent': 'YukoraBot/1.0 (+feed reader)' } });
 
 export async function fetchRss(url: string): Promise<FeedItem[]> {
   const feed = await parser.parseURL(url);
@@ -98,7 +98,7 @@ export async function fetchFreeGames(platform: string): Promise<FeedItem[]> {
   const params = new URLSearchParams({ type: 'game', 'sort-by': 'date' });
   if (platform !== 'all') params.set('platform', platform);
   const res = await fetch(`https://www.gamerpower.com/api/giveaways?${params}`, {
-    headers: { 'User-Agent': 'NexoraBot/1.0' },
+    headers: { 'User-Agent': 'YukoraBot/1.0' },
   });
   if (res.status === 201) return []; // API: keine aktiven Giveaways
   if (!res.ok) throw new Error(t('GamerPower-API-Fehler ({status})', { status: res.status }));

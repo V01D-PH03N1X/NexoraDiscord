@@ -276,7 +276,7 @@ export async function adminRoutes(app: FastifyInstance) {
         message: z
           .string()
           .max(300)
-          .default(t('Nexora wird gerade gewartet. Bitte versuche es später erneut.')),
+          .default(t('Yukora wird gerade gewartet. Bitte versuche es später erneut.')),
       }),
       req.body,
     );
