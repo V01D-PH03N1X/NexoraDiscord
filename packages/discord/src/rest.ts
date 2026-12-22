@@ -41,11 +41,20 @@ export class DiscordRest {
   sendMessage(channelId: string, body: RESTPostAPIChannelMessageJSONBody) {
     return this.rest.post(Routes.channelMessages(channelId), { body }) as Promise<APIMessage>;
   }
-  /** Bis zu 100 Nachrichten vor `before`, neueste zuerst. */
-  getMessages(channelId: string, before: string, limit = 100) {
+  /** Bis zu 100 Nachrichten (optional vor `before`), neueste zuerst. */
+  getMessages(channelId: string, before?: string, limit = 100) {
     return this.rest.get(Routes.channelMessages(channelId), {
-      query: new URLSearchParams({ before, limit: String(limit) }),
+      query: new URLSearchParams({ ...(before ? { before } : {}), limit: String(limit) }),
     }) as Promise<APIMessage[]>;
+  }
+  getMessage(channelId: string, messageId: string) {
+    return this.rest.get(Routes.channelMessage(channelId, messageId)) as Promise<APIMessage>;
+  }
+  /** Mitglieder, deren Name oder Nickname mit `query` beginnt. */
+  searchMembers(guildId: string, query: string, limit = 10) {
+    return this.rest.get(Routes.guildMembersSearch(guildId), {
+      query: new URLSearchParams({ query, limit: String(limit) }),
+    }) as Promise<APIGuildMember[]>;
   }
   deleteMessage(channelId: string, messageId: string, reason?: string) {
     return this.rest.delete(Routes.channelMessage(channelId, messageId), { reason });

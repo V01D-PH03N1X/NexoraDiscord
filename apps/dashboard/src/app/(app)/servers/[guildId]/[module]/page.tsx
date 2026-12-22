@@ -19,6 +19,7 @@ import {
   PremiumPage,
 } from '@/components/modules/extras';
 import { GeneralSettings } from '@/components/modules/general';
+import { ImportPage } from '@/components/modules/import-carl';
 import { LevelsPage } from '@/components/modules/levels';
 import { LoggingPage } from '@/components/modules/logging';
 import { CasesPage, ModerationSettings } from '@/components/modules/moderation';
@@ -31,6 +32,7 @@ import { t } from '@nexora/shared';
 const PAGES: Record<string, ComponentType> = {
   settings: GeneralSettings,
   commands: CommandsPage,
+  import: ImportPage,
   branding: BrandingPage,
   moderation: ModerationSettings,
   cases: CasesPage,

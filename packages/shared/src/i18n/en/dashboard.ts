@@ -2,6 +2,129 @@ import type { Catalog } from '../index.js';
 
 /** Englische Übersetzungen (Schlüssel = deutscher Ausgangstext). */
 export const EN_DASHBOARD: Catalog = {
+  'Findet Bot-Nachrichten mit Reaktionen unter den letzten 100 Nachrichten.':
+    'Finds bot messages with reactions among the last 100 messages.',
+  Nachrichtenlink: 'Message link',
+  'Oder Kanal durchsuchen': 'Or search a channel',
+  'Nicht gefunden': 'Not found',
+  'Am schnellsten: /reactionrole show ausführen und den Link zur Antwort einfügen. Nexora findet dann alle Nachrichten samt Rollen. Der Link zu einer einzelnen Nachricht geht auch.':
+    'Fastest way: run /reactionrole show and paste the link to the reply. Nexora then finds all messages and their roles. A link to a single message works too.',
+  'Diese Nachrichten sind gelöscht oder in einem Kanal, den Nexora nicht lesen kann: {v}':
+    'These messages were deleted or are in a channel Nexora cannot read: {v}',
+  '{count} neue Zeilen eingelesen': '{count} new lines loaded',
+  'Einlesen fehlgeschlagen': 'Loading failed',
+  'Link zur Rangliste': 'Leaderboard link',
+  'Seite einlesen': 'Load page',
+  'Führe /level leaderboard aus und füge den Link zur Antwort ein. Bei mehreren Seiten: in Discord auf „Next“ klicken und hier erneut einlesen.':
+    'Run /level leaderboard and paste the link to the reply. For several pages: click “Next” in Discord and load again here.',
+  'Eingelesene Zeilen erscheinen hier. Du kannst sie ändern oder eigene ergänzen, höchstens 1000 auf einmal.':
+    'Loaded lines appear here. You can edit them or add your own, at most 1000 at once.',
+  'Umzug von Carl-bot': 'Move from Carl-bot',
+  'Bitte von Hand prüfen': 'Please check manually',
+  'Nicht übertragbar:': 'Cannot be transferred:',
+  'Rolle oder Kanal nicht gefunden: {v}': 'Role or channel not found: {v}',
+  'Reagiere, um Rollen zu erhalten.': 'React to get roles.',
+  'Reaction Role übernommen': 'Reaction role imported',
+  'Übernehmen fehlgeschlagen': 'Import failed',
+  'In Discord ansehen': 'View in Discord',
+  übernommen: 'imported',
+  'Text wird nicht angezeigt, weil die Nachricht von einem Mitglied stammt.':
+    'The text is hidden because a member wrote this message.',
+  'Typ bei Carl-bot': 'Type in Carl-bot',
+  'Steht in /reactionrole show.': 'Shown in /reactionrole show.',
+  'Rolle für {emoji}': 'Role for {emoji}',
+  'Aus dem Text erkannt, bitte prüfen.': 'Detected from the text, please check.',
+  'Nachricht übernehmen': 'Import message',
+  'Nexora betreibt deine vorhandenen Nachrichten weiter. Text und Reaktionen bleiben, wie sie sind.':
+    'Nexora keeps your existing messages running. Text and reactions stay as they are.',
+  'Kanal durchsuchen': 'Search channel',
+  'Nachricht laden': 'Load message',
+  'Keine passenden Nachrichten gefunden. Nutze bei älteren Nachrichten den Link.':
+    'No matching messages found. For older messages, use the link.',
+  'Nicht übertragbar: Rollenlimits (limit, maxroles) und verknüpfte Nachrichten (link). Pro Nachricht sind höchstens 20 Reaktionen möglich.':
+    'Cannot be transferred: role limits (limit, maxroles) and linked messages (link). Each message can have at most 20 reactions.',
+  'Tag gespeichert, aber noch ausgeschaltet': 'Tag saved, but still switched off',
+  'Tag übernommen': 'Tag imported',
+  'Hol dir den Quelltext mit /tag raw oder aus dem Carl-bot-Dashboard. Nexora übersetzt die Variablen.':
+    'Get the source with /tag raw or from the Carl-bot dashboard. Nexora translates the variables.',
+  'Name des Tags': 'Tag name',
+  'Kleinbuchstaben, Zahlen, - und _, höchstens 32 Zeichen.':
+    'Lowercase letters, numbers, - and _, at most 32 characters.',
+  Quelltext: 'Source',
+  'Aus /tag raw kopiert': 'Copied from /tag raw',
+  'Entfernt die Backslashes vor Sonderzeichen. Bei Text aus dem Dashboard ausschalten.':
+    'Removes the backslashes before special characters. Switch off for text from the dashboard.',
+  Ergebnis: 'Result',
+  'Der Tag wird ausgeschaltet gespeichert, damit nichts Falsches passiert. Passe ihn unter „Custom Commands“ an und schalte ihn dann ein.':
+    'The tag is saved switched off so nothing goes wrong. Adjust it under “Custom Commands” and then switch it on.',
+  'Tag übernehmen': 'Import tag',
+  'Zeile {line}: Wert nicht erkannt': 'Line {line}: value not recognized',
+  'Zeile {line}: „{name}“ nicht eindeutig gefunden': 'Line {line}: no unique match for “{name}”',
+  'Zeile {line}: Mitglied kommt doppelt vor': 'Line {line}: member appears twice',
+  'Suche fehlgeschlagen': 'Search failed',
+  '{imported} Mitglieder übernommen': '{imported} members imported',
+  '{kept} hatten in Nexora schon gleich viel oder mehr XP.':
+    '{kept} already had as much or more XP in Nexora.',
+  'Eine Zeile pro Mitglied: ID oder Benutzername, Semikolon, dann XP oder Level.':
+    'One line per member: ID or username, semicolon, then XP or level.',
+  'Levelkurve von Carl-bot übernehmen': 'Use Carl-bot’s level curve',
+  'Stellt Basis 100 und Zuwachs 5 ein. Damit ergeben gleich viele XP genau dasselbe Level. Level bestehender Mitglieder werden neu berechnet.':
+    'Sets base 100 and growth 5, so the same XP gives exactly the same level. Levels of existing members are recalculated.',
+  'Vorhandene Werte ersetzen': 'Replace existing values',
+  'Aus = der höhere XP-Wert bleibt erhalten.': 'Off = the higher XP value is kept.',
+  '{count} Namen auf dem Server suchen': 'Look up {count} names on the server',
+  '{ready} von {count} Zeilen bereit': '{ready} of {count} lines ready',
+  'Diese Zeilen werden übersprungen': 'These lines will be skipped',
+  '… und {count} weitere': '… and {count} more',
+  'Level übernehmen': 'Import levels',
+  Mitglieder: 'Members',
+  'Beitritt & Austritt': 'Joins & leaves',
+  Server: 'Server',
+  Sprachkanäle: 'Voice channels',
+  'Logging übernommen': 'Logging imported',
+  'Führe /log export aus und füge die Zahl hier ein. Bestehende Log-Kanäle bleiben.':
+    'Run /log export and paste the number here. Existing log channels are kept.',
+  'Code aus /log export': 'Code from /log export',
+  'Das ist kein gültiger Code. Erwartet wird nur eine Zahl.':
+    'This is not a valid code. Only a number is expected.',
+  'In Nexora nicht vorhanden: {v}': 'Not available in Nexora: {v}',
+  'Der Code enthält keine Kanäle. Wähle sie bitte aus; ohne Kanal wird die Gruppe ausgelassen.':
+    'The code contains no channels. Please choose them; groups without a channel are skipped.',
+  '{count} Ereignisse': '{count} events',
+  'Logging übernehmen': 'Import logging',
+  Willkommensnachricht: 'Welcome message',
+  'Bann-Nachricht': 'Ban message',
+  'Texte übernommen': 'Texts imported',
+  'Begrüßung und andere Texte': 'Welcome and other texts',
+  'Kopiere die Texte aus dem Carl-bot-Dashboard. Eine neue Willkommensnachricht kommt dazu, die anderen Texte ersetzen den bisherigen Stand.':
+    'Copy the texts from the Carl-bot dashboard. The welcome message is added; the other texts replace what is there now.',
+  'Bitte ändere den Text, bevor du ihn übernimmst.': 'Please change the text before importing it.',
+  'Die Nachricht wird ausgeschaltet gespeichert. Passe sie danach unter „Welcome & Farewell“ an.':
+    'The message is saved switched off. Adjust it afterwards under “Welcome & Farewell”.',
+  'Kanal für die Begrüßung': 'Welcome channel',
+  'Kanal für Abschied und Bann': 'Farewell and ban channel',
+  'Texte übernehmen': 'Import texts',
+  'Von Hand übertragen': 'Transfer manually',
+  'Dafür gibt es keinen Import. Links die Nexora-Seite, rechts die Quelle bei Carl-bot.':
+    'There is no import for these. Nexora page on the left, source in Carl-bot on the right.',
+  'Übernimm deine Einstellungen Schritt für Schritt. Du siehst jedes Ergebnis, bevor es gespeichert wird.':
+    'Bring over your settings step by step. You see every result before it is saved.',
+  'So klappt der Wechsel ohne doppelte Nachrichten': 'How to switch without duplicate messages',
+  'Hier alles übernehmen. Der Import schaltet keine Module ein.':
+    'Import everything here. The import does not switch on any modules.',
+  'Die Funktion bei Carl-bot abschalten.': 'Switch the feature off in Carl-bot.',
+  'Das passende Modul in Nexora einschalten und kurz testen.':
+    'Switch on the matching module in Nexora and test it briefly.',
+  'Carl-bot erst entfernen, wenn alles läuft.': 'Only remove Carl-bot once everything works.',
+  'Ist ein Modul schon aktiv, gilt Übernommenes sofort. Reaction Roles und Custom Commands (Tags) sind von Anfang an aktiv: Schalte sie bei Bedarf vor dem Import aus. Sonst antworten bei gleichem Präfix beide Bots.':
+    'If a module is already active, imported settings apply immediately. Reaction Roles and Custom Commands (tags) are active from the start: switch them off before importing if needed. Otherwise both bots reply when they share a prefix.',
+  'Levelrollen und ignorierte Kanäle': 'Level roles and ignored channels',
+  'Verwarnungen und Warnstufen': 'Warnings and warning thresholds',
+  'Carl-bot bietet keinen Gesamtexport an. Nexora fragt dich nie nach Zugangsdaten für Carl-bot und steht in keiner Verbindung zu Carl-bot oder dessen Betreibern.':
+    'Carl-bot offers no full export. Nexora never asks for your Carl-bot credentials and is not affiliated with Carl-bot or its operators.',
+  'Rollen synchronisiert': 'Roles synchronized',
+  'Die Nachricht stammt von einem anderen Autor, ihr Text lässt sich nur dort ändern.':
+    'The message was written by someone else, so its text can only be changed there.',
   'AutoPurge für 10 Kanäle': 'AutoPurge for 10 channels',
   'AutoPurge für 50 Kanäle': 'AutoPurge for 50 channels',
   'Alle Nachrichten': 'All messages',

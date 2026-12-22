@@ -11,6 +11,7 @@ import { guildOverviewRoutes } from './guild/overview.js';
 import { guildResourceRoutes } from './guild/resources.js';
 import { guildCommunityRoutes } from './guild/community.js';
 import { guildExtraRoutes } from './guild/extras.js';
+import { guildImportRoutes } from './guild/import.js';
 
 export async function guildRoutes(app: FastifyInstance) {
   const { prisma } = app.deps;
@@ -94,6 +95,7 @@ export async function guildRoutes(app: FastifyInstance) {
       await scoped.register(guildResourceRoutes);
       await scoped.register(guildCommunityRoutes);
       await scoped.register(guildExtraRoutes);
+      await scoped.register(guildImportRoutes);
     },
     { prefix: '/:guildId' },
   );

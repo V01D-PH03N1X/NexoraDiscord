@@ -89,6 +89,8 @@ interface State {
   variables: Map<string, string>;
   result: TagResult;
   rng: () => number;
+  /** Gesetzt durch {break}: ersetzt die gesamte Ausgabe. */
+  override: string | null;
 }
 
 /* ---------------------------------------------------------------- Parser ---------------------- */
@@ -181,7 +183,8 @@ function evaluateBlock(raw: string, st: State, depth: number): string | null {
   if (!fn && !isVariable) return null;
   st.steps++;
   if (st.steps > st.opts.maxSteps) throw new TagLimitError(t('Maximale Auswertungsschritte erreicht'));
-  if (!fn) return st.variables.get(parts.name)!;
+  const bare = parts.param === null && parts.payload === null;
+  if (!fn || (isVariable && bare && YIELDS_TO_VARIABLE.has(parts.name))) return st.variables.get(parts.name)!;
   // Lazy-Blöcke werten Parameter/Payload selbst aus (Bedingungen).
   if (LAZY.has(parts.name)) return fn({ ...parts }, st, depth);
   const call: BlockCall = {
@@ -308,7 +311,13 @@ function userAttr(u: TagUser, attr: string | null): string {
 
 const roleList = (s: string | null) => (s ?? '').split(/[,\s]+/).filter((x) => /^\d{17,20}$/.test(x));
 
-const LAZY = new Set(['if', 'and', 'or']);
+/** Listen werden an ~ getrennt; nur ohne ~ gilt das Komma als Trenner. */
+const splitList = (s: string) => s.split(s.includes('~') ? '~' : ',');
+
+const LAZY = new Set(['if', 'and', 'or', 'break']);
+
+/** Später ergänzte Blöcke: Bestehende Vorlagen können gleichnamige Variablen nutzen, die gehen dann vor. */
+const YIELDS_TO_VARIABLE = new Set(['break', 'join', 'ord', 'list', 'cycle', 'in', 'contains', 'unix']);
 
 const BLOCKS: Record<string, BlockFn> = {
   user: (c, st) => userAttr(st.ctx.user, c.param),
@@ -350,6 +359,8 @@ const BLOCKS: Record<string, BlockFn> = {
   args: (c, st) => {
     const args = st.ctx.args ?? [];
     if (c.param === null) return args.join(' ');
+    const from = /^\s*([1-9]\d*)\+\s*$/.exec(c.param);
+    if (from) return args.slice(Number(from[1]) - 1).join(' ');
     const n = Number(c.param);
     if (!Number.isInteger(n)) return '';
     return n === 0 ? args.join(' ') : (args[n - 1] ?? '');
@@ -372,7 +383,7 @@ const BLOCKS: Record<string, BlockFn> = {
     }
   },
   random: (c, st) => {
-    const items = (c.payload ?? c.param ?? '').split(/[~,]/).filter((s) => s.length > 0);
+    const items = splitList(c.payload ?? c.param ?? '').filter((s) => s.length > 0);
     if (items.length === 0) return '';
     return items[Math.floor(st.rng() * items.length)]!.trim();
   },
@@ -393,6 +404,27 @@ const BLOCKS: Record<string, BlockFn> = {
     if (!from) return c.payload ?? '';
     return (c.payload ?? '').split(from).join(to);
   },
+  join: (c) => (c.payload ?? '').split(' ').join(c.param ?? ''),
+  ord: (c) => {
+    const raw = (c.payload ?? c.param ?? '').trim();
+    if (!/^\d+$/.test(raw)) return raw;
+    const n = Number(raw);
+    const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+    return `${raw}${suffix}`;
+  },
+  list: (c) => {
+    const i = Number(c.param);
+    return Number.isInteger(i) && i >= 0 ? (splitList(c.payload ?? '')[i]?.trim() ?? '') : '';
+  },
+  cycle: (c) => {
+    const items = splitList(c.payload ?? '');
+    const i = Number(c.param);
+    if (!Number.isInteger(i)) return '';
+    return items[((i % items.length) + items.length) % items.length]!.trim();
+  },
+  in: (c) => String((c.payload ?? '').includes(c.param ?? '')),
+  contains: (c) => String((c.payload ?? '').split(/[\s,]+/).includes((c.param ?? '').trim())),
+  unix: (_c, st) => String(Math.floor((st.ctx.now ?? new Date()).getTime() / 1000)),
   urlencode: (c) => encodeURIComponent(c.payload ?? c.param ?? ''),
   time: (c, st) => {
     const now = st.ctx.now ?? new Date();
@@ -456,6 +488,11 @@ const BLOCKS: Record<string, BlockFn> = {
     const [thenPart = '', elsePart = ''] = splitTopLevel(c.payload ?? '', '|');
     return interpret(compare(cond) ? thenPart : elsePart, st, depth + 1);
   },
+  break: (c, st, depth) => {
+    if (compare(interpret(c.param ?? '', st, depth + 1)))
+      st.override ??= interpret(c.payload ?? '', st, depth + 1);
+    return '';
+  },
   and: (c, st, depth) => {
     const conds = splitTopLevel(c.param ?? '', '|').map((p) => compare(interpret(p, st, depth + 1)));
     const [thenPart = '', elsePart = ''] = splitTopLevel(c.payload ?? '', '|');
@@ -514,9 +551,10 @@ export function renderTagScript(template: string, ctx: TagContext, options: TagO
   };
   const variables = new Map<string, string>();
   for (const [k, v] of Object.entries(ctx.vars ?? {})) variables.set(k.toLowerCase(), String(v));
-  const st: State = { ctx, opts, steps: 0, variables, result, rng: ctx.rng ?? Math.random };
+  const st: State = { ctx, opts, steps: 0, variables, result, rng: ctx.rng ?? Math.random, override: null };
   try {
-    let out = interpret(template, st, 0).trim();
+    let out = interpret(template, st, 0);
+    out = (st.override ?? out).trim();
     if (!opts.allowEveryone) out = sanitizeMentions(out);
     result.output = out.slice(0, opts.maxOutput);
   } catch (err) {
@@ -527,6 +565,9 @@ export function renderTagScript(template: string, ctx: TagContext, options: TagO
   result.steps = st.steps;
   return result;
 }
+
+/** Namen aller Blöcke, die die Engine auswertet. */
+export const TAGSCRIPT_BLOCKS: ReadonlySet<string> = new Set(Object.keys(BLOCKS));
 
 /** Liste dokumentierter Blöcke für die Dashboard-Hilfe. */
 export const TAGSCRIPT_REFERENCE: { block: string; description: string }[] = [
@@ -545,7 +586,10 @@ export const TAGSCRIPT_REFERENCE: { block: string; description: string }[] = [
   },
   { block: '{membercount}', description: 'Aktuelle Mitgliederzahl' },
   { block: '{channel}', description: 'Kanalname; {channel(mention)}, {channel(id)}, {channel(topic)}' },
-  { block: '{args}', description: 'Alle Argumente; {args(1)} erstes Argument; {argcount}' },
+  {
+    block: '{args}',
+    description: 'Alle Argumente; {args(1)} erstes Argument; {args(2+)} ab dem zweiten; {argcount}',
+  },
   { block: '{var(name):wert}', description: 'Variable setzen, danach mit {name} verwenden' },
   { block: '{math:1+2*3}', description: 'Berechnung (+ - * / % ^ und Klammern)' },
   { block: '{random:a~b~c}', description: 'Zufällige Auswahl' },
@@ -554,6 +598,17 @@ export const TAGSCRIPT_REFERENCE: { block: string; description: string }[] = [
     block: '{if(a==b):dann|sonst}',
     description: 'Bedingung mit ==, !=, >, <, >=, <=; {and(..|..)}, {or(..|..)}',
   },
+  { block: '{break(a==b):text}', description: 'Trifft die Bedingung zu, wird nur dieser Text gesendet' },
+  {
+    block: '{list(0):a~b~c} {cycle(4):a~b~c}',
+    description: 'Eintrag an einer Position (ab 0); cycle beginnt am Ende wieder von vorn',
+  },
+  {
+    block: '{in(wort):text} {contains(wort):text}',
+    description: 'true/false: kommt als Teiltext bzw. als ganzes Wort vor',
+  },
+  { block: '{join(_):text} {ord:3}', description: 'Leerzeichen ersetzen / englische Ordnungszahl (3rd)' },
+  { block: '{unix}', description: 'Aktuelle Unix-Zeit in Sekunden' },
   { block: '{upper:text} {lower:text}', description: 'Groß-/Kleinschreibung' },
   { block: '{replace(alt,neu):text}', description: 'Text ersetzen' },
   { block: '{time(R)}', description: 'Aktueller Zeitstempel im Discord-Format (t,T,d,D,f,F,R)' },

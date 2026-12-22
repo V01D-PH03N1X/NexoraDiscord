@@ -2,6 +2,13 @@ import type { Catalog } from '../index.js';
 
 /** Englische Übersetzungen (Schlüssel = deutscher Ausgangstext). */
 export const EN_COMMON: Catalog = {
+  'Trifft die Bedingung zu, wird nur dieser Text gesendet': 'If the condition is met, only this text is sent',
+  'Eintrag an einer Position (ab 0); cycle beginnt am Ende wieder von vorn':
+    'Entry at a position (from 0); cycle starts over at the end',
+  'true/false: kommt als Teiltext bzw. als ganzes Wort vor':
+    'true/false: occurs as part of the text or as a whole word',
+  'Leerzeichen ersetzen / englische Ordnungszahl (3rd)': 'Replace spaces / English ordinal number (3rd)',
+  'Aktuelle Unix-Zeit in Sekunden': 'Current Unix time in seconds',
   'AutoPurge-Kanäle': 'AutoPurge channels',
   'Kanäle, in denen alte Nachrichten automatisch gelöscht werden':
     'Channels in which old messages are deleted automatically',
@@ -33,8 +40,8 @@ export const EN_COMMON: Catalog = {
   'Aktuelle Mitgliederzahl': 'Current member count',
   'Aktueller Zeitstempel im Discord-Format (t,T,d,D,f,F,R)':
     'Current timestamp in Discord format (t,T,d,D,f,F,R)',
-  'Alle Argumente; {args(1)} erstes Argument; {argcount}':
-    'All arguments; {args(1)} first argument; {argcount}',
+  'Alle Argumente; {args(1)} erstes Argument; {args(2+)} ab dem zweiten; {argcount}':
+    'All arguments; {args(1)} first argument; {args(2+)} from the second on; {argcount}',
   Allgemein: 'General',
   Angenommen: 'Approved',
   'Antwort in einen anderen Kanal senden': 'Send the response to another channel',

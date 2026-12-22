@@ -82,7 +82,7 @@ export async function publishReactionRole(
   ctx: BotContext,
   guild: Guild,
   id: string,
-): Promise<{ messageId: string; url: string }> {
+): Promise<{ messageId: string; url: string; adopted: boolean }> {
   const rr = await ctx.prisma.reactionRole.findFirst({ where: { id, guildId: guild.id } });
   if (!rr) throw new Error(t('Reaction-Role-Konfiguration nicht gefunden'));
   const channel = await guild.channels.fetch(rr.channelId).catch(() => null);
@@ -104,8 +104,13 @@ export async function publishReactionRole(
   };
 
   let message = rr.messageId ? await channel.messages.fetch(rr.messageId).catch(() => null) : null;
-  if (message) await message.edit(payload);
-  else message = await channel.send(payload);
+  // Übernommene Nachricht eines anderen Bots: Der Text ist nicht änderbar, Reaktionen funktionieren trotzdem.
+  // Buttons und Menüs brauchen eine eigene Nachricht.
+  const foreign = Boolean(message && message.author.id !== ctx.client.user!.id);
+  const adopted = foreign && rr.type === 'reaction';
+  if (foreign && !adopted) message = null;
+  if (!message) message = await channel.send(payload);
+  else if (!adopted) await message.edit(payload);
 
   if (rr.type === 'reaction') {
     const wanted = new Set(options.map((o) => emojiKey(o.emoji!)));
@@ -113,13 +118,30 @@ export async function publishReactionRole(
       const key = r.emoji.id ? `${r.emoji.name}:${r.emoji.id}` : r.emoji.name!;
       if (!wanted.has(key) && r.me) await r.users.remove(ctx.client.user!.id).catch(() => undefined);
     }
-    for (const o of options) await message.react(emojiKey(o.emoji!));
+    for (const o of options) {
+      // Bei übernommenen Nachrichten sind die Emojis schon da; ein fremdes Emoji darf dann nicht scheitern
+      const reaction = message.react(emojiKey(o.emoji!));
+      await (adopted ? reaction.catch(() => undefined) : reaction);
+    }
   } else if (message.reactions.cache.size > 0) {
     await message.reactions.removeAll().catch(() => undefined);
   }
   await ctx.prisma.reactionRole.update({ where: { id: rr.id }, data: { messageId: message.id } });
   ctx.settings.invalidate(guild.id);
-  return { messageId: message.id, url: message.url };
+  return { messageId: message.id, url: message.url, adopted };
+}
+
+/** Löscht die Nachricht einer Reaction Role – aber nie eine übernommene Nachricht anderer Autoren. */
+export async function deleteReactionRoleMessage(
+  ctx: BotContext,
+  guild: Guild,
+  channelId: string,
+  messageId: string,
+): Promise<void> {
+  const channel = guild.channels.cache.get(channelId);
+  if (!channel?.isTextBased()) return;
+  const message = await channel.messages.fetch(messageId).catch(() => null);
+  if (message?.author.id === ctx.client.user!.id) await message.delete().catch(() => undefined);
 }
 
 /** Wendet den Modus an und liefert hinzugefügte/entfernte Rollen. */

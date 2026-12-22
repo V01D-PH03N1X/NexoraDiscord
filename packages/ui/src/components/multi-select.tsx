@@ -200,6 +200,7 @@ export function Combobox({
 }) {
   const { open, setOpen, ref } = usePopover();
   const selected = options.find((o) => o.value === value);
+  const clearable = nullable && Boolean(value) && !disabled;
   return (
     <div ref={ref} className={cn('relative', className)}>
       <button
@@ -225,22 +226,20 @@ export function Combobox({
             <span className="text-muted-foreground">{placeholder}</span>
           )}
         </span>
-        {nullable && value && (
-          <span
-            role="button"
-            tabIndex={-1}
-            aria-label={t('Auswahl entfernen')}
-            onClick={(e) => {
-              e.stopPropagation();
-              onChange(null);
-            }}
-            className="rounded p-0.5 text-muted-foreground hover:text-destructive"
-          >
-            <X className="size-3.5" />
-          </span>
-        )}
+        {/* Platz für den Entfernen-Knopf, der als eigenes Element daneben liegt */}
+        {clearable && <span className="w-5 shrink-0" aria-hidden />}
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
+      {clearable && (
+        <button
+          type="button"
+          aria-label={t('Auswahl entfernen')}
+          onClick={() => onChange(null)}
+          className="absolute right-8 top-[1.125rem] -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-destructive"
+        >
+          <X className="size-3.5" />
+        </button>
+      )}
       {open && (
         <OptionList
           options={options}

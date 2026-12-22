@@ -32,6 +32,22 @@ const fakeFetch: typeof fetch = async (input) => {
 /** Veränderbarer Zustand für die Manager-Rollen-Tests. */
 const managerState = { roleIds: [] as string[], memberRoles: [] as string[], botPresent: true };
 
+/** Zustand für den Import (Reaction Roles, Level). */
+const BOT_ROLE = '600000000000000002';
+const ROLE_OK = '600000000000000001';
+const TEXT = '500000000000000003';
+const MSG = '700000000000000001';
+const HUMAN_MSG = '700000000000000002';
+const CLIENT_ID = '300000000000000001';
+const SHOW_MSG = '700000000000000003';
+const BOARD_MSG = '700000000000000004';
+const GONE_MSG = '700000000000000009';
+const OTHER_TEXT = '500000000000000004';
+const importState = {
+  adopted: [] as { messageId: string; type: string }[],
+  levels: new Map<string, { userId: string; xp: number; level: number }>(),
+};
+
 const guildRow = { id: GUILD_OK, name: 'OK', icon: null, ownerId: '1', memberCount: 5, botPresent: true };
 /** Minimaler Prisma-Stub für die getesteten Pfade. */
 const prismaStub = {
@@ -65,6 +81,28 @@ const prismaStub = {
   },
   globalConfig: { findUnique: async () => null },
   entitlementOverride: { findMany: async () => [] },
+  reactionRole: {
+    count: async () => importState.adopted.length,
+    findMany: async () => importState.adopted,
+    findFirst: async ({ where }: { where: { messageId: string } }) =>
+      importState.adopted.find((r) => r.messageId === where.messageId) ?? null,
+    create: async ({ data }: { data: { messageId: string; type: string } }) => {
+      importState.adopted.push(data);
+      return { id: 'rr1', ...data };
+    },
+  },
+  levelMember: {
+    findMany: async () => [...importState.levels.values()],
+    createMany: async ({ data }: { data: { userId: string; xp: number; level: number }[] }) =>
+      data.forEach((d) => importState.levels.set(d.userId, d)),
+    update: async (a: {
+      where: { guildId_userId: { userId: string } };
+      data: { xp: number; level: number };
+    }) => Object.assign(importState.levels.get(a.where.guildId_userId.userId)!, a.data),
+    updateMany: async (a: { where: { userId: { in: string[] } }; data: { level: number } }) =>
+      a.where.userId.in.forEach((id) => Object.assign(importState.levels.get(id)!, a.data)),
+  },
+  $transaction: async (ops: Promise<unknown>[]) => Promise.all(ops),
   auditLog: { create: async () => ({}) },
   $queryRaw: async () => 1,
 };
@@ -108,10 +146,58 @@ beforeAll(async () => {
     redisSub: new RedisMock() as unknown as AppDeps['redis'],
     redisBlocking: new RedisMock() as unknown as AppDeps['redis'],
     discord: {
-      getMember: async () => ({ roles: managerState.memberRoles }),
+      getMember: async () => ({
+        roles: managerState.memberRoles.length ? managerState.memberRoles : [BOT_ROLE],
+      }),
+      getRoles: async () => [
+        { id: BOT_ROLE, name: 'Bot', position: 10, managed: true, color: 0 },
+        { id: ROLE_OK, name: 'Gamer', position: 1, managed: false, color: 0 },
+      ],
+      getMessage: async (channelId: string, id: string) => {
+        const embed = (fields: object[], description?: string) => ({
+          id,
+          content: '',
+          embeds: [{ title: 'x', description, fields }],
+          author: { id: '1', bot: true },
+        });
+        if (id === SHOW_MSG)
+          return embed([
+            { name: MSG, value: `🎮 <@&${ROLE_OK}>\n🎲 <@&${BOT_ROLE}>` },
+            { name: GONE_MSG, value: `🎮 <@&${ROLE_OK}>` },
+          ]);
+        if (id === BOARD_MSG) return embed([], '1. <@123456789012345678> 25xp lvl 0');
+        if (channelId !== TEXT || (id !== MSG && id !== HUMAN_MSG))
+          throw Object.assign(new Error('Unknown Message'), { status: 404 });
+        return {
+          id,
+          content: `🎮 : <@&${ROLE_OK}>`,
+          embeds: [],
+          author: { id: '1', bot: id === MSG },
+          reactions: [{ emoji: { id: null, name: '🎮' }, count: 3 }],
+        };
+      },
+      getMessages: async () =>
+        [
+          { id: MSG, author: { id: '1', bot: true } },
+          { id: HUMAN_MSG, author: { id: '2' } },
+          { id: GONE_MSG, author: { id: CLIENT_ID, bot: true } },
+        ].map((m) => ({
+          ...m,
+          content: '',
+          embeds: [],
+          reactions: [{ emoji: { id: null, name: '🎮' }, count: 1 }],
+        })),
+      searchMembers: async () => [
+        { nick: 'Alice', user: { id: '1', username: 'eins', global_name: null } },
+        { nick: null, user: { id: '2', username: 'alice', global_name: null } },
+        { nick: 'Bob', user: { id: '3', username: 'b1', global_name: null } },
+        { nick: 'Bob', user: { id: '4', username: 'b2', global_name: null } },
+      ],
       getChannels: async () => [
         { id: VOICE, name: 'Cam', type: 2 },
         { id: STAGE, name: 'Stage', type: 13 },
+        { id: OTHER_TEXT, name: 'allgemein', type: 0 },
+        { id: TEXT, name: 'rollen', type: 0 },
       ],
     } as unknown as AppDeps['discord'],
     oauth: new DiscordOAuth(
@@ -202,6 +288,111 @@ describe('Sicherheit der API', () => {
     // Stage-Kanäle werden abgelehnt
     expect((await put('camOnly', { channelIds: [STAGE] })).json()).toMatchObject({
       error: 'INVALID_CHANNEL_TYPE',
+    });
+  });
+
+  describe('Import', () => {
+    const post = async (path: string, payload: object, guild = GUILD_OK) => {
+      const { cookie, csrf } = await sessionCookie();
+      return app.inject({
+        method: 'POST',
+        url: `/guilds/${guild}${path}`,
+        headers: { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' },
+        payload,
+      });
+    };
+    const link = (guild: string, channel = TEXT, msg = MSG) =>
+      `https://discord.com/channels/${guild}/${channel}/${msg}`;
+
+    it('liest nur Nachrichten des eigenen Servers', async () => {
+      const path = '/import/reaction-messages';
+      expect((await post(path, { link: link(GUILD_OK) }, GUILD_NO_PERMS)).statusCode).toBe(403);
+      expect((await post(path, { link: link(GUILD_NO_PERMS) })).statusCode).toBe(400);
+      expect((await post(path, { link: link(GUILD_OK, '500000000000000099') })).json().error).toBe(
+        'INVALID_CHANNEL',
+      );
+      const ok = await post(path, { link: link(GUILD_OK) });
+      expect(ok.json().messages).toMatchObject([
+        { messageId: MSG, linked: false, reactions: [{ emoji: '🎮', suggestedRoleId: ROLE_OK }] },
+      ]);
+      // Texte von Mitgliedern gibt die API nicht heraus
+      expect(
+        (await post(path, { link: link(GUILD_OK, TEXT, HUMAN_MSG) })).json().messages[0].text,
+      ).toBeNull();
+    });
+
+    it('findet über /reactionrole show alle Nachrichten samt Kanal', async () => {
+      const res = await post('/import/reaction-messages', { link: link(GUILD_OK, OTHER_TEXT, SHOW_MSG) });
+      expect(res.json()).toMatchObject({
+        missing: [GONE_MSG],
+        messages: [
+          {
+            messageId: MSG,
+            channelId: TEXT,
+            fromOverview: true,
+            reactions: [
+              { emoji: '🎮', count: 3, suggestedRoleId: ROLE_OK },
+              { emoji: '🎲', count: 0, suggestedRoleId: BOT_ROLE },
+            ],
+          },
+        ],
+      });
+    });
+
+    it('findet beim Durchsuchen auch umbenannte Bots, aber nicht Nexora selbst', async () => {
+      const res = await post('/import/reaction-messages', { channelId: TEXT });
+      expect(res.json().messages.map((m: { messageId: string }) => m.messageId)).toEqual([MSG]);
+    });
+
+    it('liest die Rangliste und gibt keinen anderen Text heraus', async () => {
+      const path = '/import/leaderboard';
+      expect((await post(path, { link: link(GUILD_OK, TEXT, BOARD_MSG) })).json()).toEqual([
+        { userId: '123456789012345678', xp: 25, level: undefined },
+      ]);
+      expect((await post(path, { link: link(GUILD_OK) })).statusCode).toBe(400);
+      expect((await post(path, { link: link(GUILD_NO_PERMS, TEXT, BOARD_MSG) })).statusCode).toBe(400);
+    });
+
+    it('übernimmt eine Nachricht genau einmal und nur mit vergebbaren Rollen', async () => {
+      const body = (roleId: string) => ({
+        messageId: MSG,
+        name: 'Rollen',
+        channelId: TEXT,
+        type: 'reaction',
+        message: { content: 'x' },
+        options: [{ emoji: '🎮', roleId }],
+      });
+      expect((await post('/reaction-roles/adopt', body(BOT_ROLE))).json().error).toBe('ROLE_NOT_ASSIGNABLE');
+      expect((await post('/reaction-roles/adopt', body(ROLE_OK))).statusCode).toBe(201);
+      expect(importState.adopted).toMatchObject([{ messageId: MSG, type: 'reaction' }]);
+      expect((await post('/reaction-roles/adopt', body(ROLE_OK))).statusCode).toBe(409);
+    }, 20_000);
+
+    it('übernimmt Level, behält höhere Werte und rechnet bestehende Level um', async () => {
+      const [a, b, c, d] = ['1', '2', '3', '4'].map((n) => n.repeat(18)) as [string, string, string, string];
+      importState.levels.set(b, { userId: b, xp: 5000, level: 1 });
+      importState.levels.set(c, { userId: c, xp: 255, level: 0 });
+      const res = await post('/import/levels', {
+        adoptCurve: true,
+        entries: [
+          { userId: a, xp: 100 },
+          { userId: b, xp: 10 },
+          { userId: d, level: 2 },
+        ],
+      });
+      expect(res.json()).toEqual({ imported: 2, kept: 1 });
+      expect(importState.levels.get(a)).toMatchObject({ xp: 100, level: 1 });
+      expect(importState.levels.get(b)!.xp).toBe(5000);
+      expect(importState.levels.get(c)).toMatchObject({ xp: 255, level: 2 });
+      expect(importState.levels.get(d)).toMatchObject({ xp: 255, level: 2 });
+      expect((await post('/import/levels', { adoptCurve: true, entries: [{ userId: a }] })).statusCode).toBe(
+        400,
+      );
+    });
+
+    it('löst Namen nur bei eindeutigem Treffer auf', async () => {
+      const res = await post('/import/resolve-members', { names: ['alice', 'Bob', 'niemand'] });
+      expect(res.json()).toEqual({ alice: '2', Bob: null, niemand: null });
     });
   });
 

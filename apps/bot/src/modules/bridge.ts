@@ -13,7 +13,7 @@ import type { BotContext } from '../lib/context.js';
 import { buildMessage } from '../lib/send.js';
 import { buildTagContext } from '../lib/tag-context.js';
 import { reconcileCamOnly } from './cam-only.js';
-import { publishReactionRole } from './reaction-roles.js';
+import { deleteReactionRoleMessage, publishReactionRole } from './reaction-roles.js';
 import { repostSticky } from './sticky.js';
 import { decideSuggestion } from './suggestions.js';
 import { deleteTempChannel, sendInterface } from './temp-voice.js';
@@ -54,8 +54,7 @@ async function handle(ctx: BotContext, cmd: BotCommandMessage, guild: Guild): Pr
           data: await publishReactionRole(ctx, guild, cmd.reactionRoleId),
         };
       case 'reactionRole.delete': {
-        const ch = guild.channels.cache.get(cmd.channelId);
-        if (ch?.isTextBased()) await ch.messages.delete(cmd.messageId).catch(() => undefined);
+        await deleteReactionRoleMessage(ctx, guild, cmd.channelId, cmd.messageId);
         return { requestId: cmd.requestId, ok: true };
       }
       case 'sticky.refresh':

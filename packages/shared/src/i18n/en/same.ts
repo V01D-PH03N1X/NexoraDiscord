@@ -1,5 +1,6 @@
 /** Texte, die im Englischen unverändert bleiben (Eigennamen, Fachbegriffe). Für den Vollständigkeitstest. */
 export const SAME_IN_EN: readonly string[] = [
+  'Tags',
   'AutoPurge',
   'JACKPOT! 🎉',
   '**{v}.** <@{userId}> · Level {level} · {v2} XP',

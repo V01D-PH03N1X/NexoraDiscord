@@ -3,6 +3,7 @@
 Stand: 15.12.2026
 
 ## Phase 1–2: Fundament, Kernlogik ✅
+
 - [x] Monorepo (pnpm Workspaces), TypeScript strict, ESLint, Prettier, Vitest
 - [x] Prisma-Schema für alle Module, initiale Migration
 - [x] Zod-Schemas aller Modulkonfigurationen (geteilt von API, Bot, Dashboard)
@@ -11,6 +12,7 @@ Stand: 15.12.2026
 - [x] TagScript-Engine (Variablen, Argumente, Bedingungen, Zufall, Mathe, Aktionen) – getestet
 
 ## Phase 3: Dashboard ✅
+
 - [x] Login über Discord OAuth2, Serverauswahl, Übersicht mit Statistiken
 - [x] Konfigurationsseiten für alle Module, Embed-Builder mit Vorschau und JSON-Import/-Export
 - [x] Fallverwaltung, Mitgliederprofile, Leaderboard-Verwaltung, Vorschlagsentscheidungen
@@ -19,6 +21,7 @@ Stand: 15.12.2026
 - [x] Admin-Bereich
 
 ## Phase 4–6: Bot, Worker, Premium ✅
+
 - [x] Moderation, Automod, Reaction Roles, Autoroles, Logging, Welcome/Farewell
 - [x] Custom Commands, Trigger, Levels, Suggestions, Starboard, Sticky Messages, Temp Channels, Fun
 - [x] Temp Voice: Interface mit Buttons (Kanal-Chat und zentraler Kanal), `/voice`, Sperren/Verstecken, Vertrauen/Blockieren, Einladen, Rauswerfen, Region, Übernehmen/Übertragen, gespeicherte Einstellungen pro Mitglied, Aufräumen nach Neustart
@@ -28,13 +31,17 @@ Stand: 15.12.2026
 - [x] Stripe Checkout, Kundenportal, Webhooks, Rechnungen; manuelle Vergabe
 
 ## Phase 7–8: Betrieb ✅
+
 - [x] Dockerfile (Multi-Stage), Compose mit Migration, Caddy, Healthchecks
 - [x] Doku: Architektur, Deployment, Backup, Monitoring
 
 ## Offen / nächste Schritte
+
 - [ ] **End-to-End-Test mit echtem Discord-Bot und echter Datenbank** in einer Staging-Umgebung (lokal nur mit Mocks/Stubs getestet)
 - [ ] Integrationstests der Bot-Module gegen eine Test-Guild
 - [x] AutoPurge (Premium), CamOnly-Kanäle, 17 weitere Spaß-Befehle
+- [x] Umzug von Carl-bot: Reaction Roles (vorhandene Nachrichten), Tags, Level, Logging, Begrüßungstexte
+- [x] Carl-bot-Ausgaben (`/reactionrole show`, `/level leaderboard`) per Nachrichtenlink einlesen
 - [x] Mehrsprachigkeit Deutsch/Englisch (Dashboard, API, Bot, Worker, Slash Commands)
 - [ ] Englische Rechtstexte (Datenschutz, Nutzungsbedingungen) rechtlich prüfen lassen
 - [ ] Live-Tests gegen Discord: Temp Voice (inkl. Warteraum), Geburtstage, Bot-Branding (Avatar/Banner/Nickname, Rate-Limits) – Hilfe: `doctor.js` prüft Intents, Commands, Rechte

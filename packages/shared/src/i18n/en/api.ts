@@ -2,6 +2,14 @@ import type { Catalog } from '../index.js';
 
 /** Englische Übersetzungen (Schlüssel = deutscher Ausgangstext). */
 export const EN_API: Catalog = {
+  'In dieser Nachricht steht keine Rangliste': 'This message contains no leaderboard',
+  'Das ist kein gültiger Discord-Nachrichtenlink': 'This is not a valid Discord message link',
+  'Der Link gehört zu einem anderen Server': 'The link belongs to a different server',
+  'Diese Nachricht hat keine Reaktionen': 'This message has no reactions',
+  'Der Bot kann diesen Kanal nicht lesen': 'The bot cannot read this channel',
+  'Ein Mitglied kommt mehrfach vor': 'A member appears more than once',
+  'XP oder Level angeben': 'Enter either XP or level',
+  'Diese Nachricht ist bereits mit Nexora verknüpft': 'This message is already linked to Nexora',
   'Der Kanal „{name}“ wird für diese Funktion nicht unterstützt':
     'The channel “{name}” is not supported for this feature',
   '[gelöscht auf Anfrage]': '[deleted on request]',

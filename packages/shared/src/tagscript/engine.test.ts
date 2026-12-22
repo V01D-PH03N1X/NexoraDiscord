@@ -34,6 +34,12 @@ describe('TagScript', () => {
     expect(r('{channel(mention)}')).toBe('<#555555555555555555>');
   });
 
+  it('gibt Variablen Vorrang vor später ergänzten Blöcken', () => {
+    expect(r('{var(list):x}{list}')).toBe('x');
+    expect(r('{var(break):x}{break} {break(1==2):y}')).toBe('x');
+    expect(r('{var(list):x}{list(1):a~b}')).toBe('b');
+  });
+
   it('lässt unbekannte Blöcke und normale Klammern stehen', () => {
     expect(r('{unbekannt} und {json: 1}')).toBe('{unbekannt} und {json: 1}');
     expect(r('\\{user\\}')).toBe('{user}');

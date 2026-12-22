@@ -50,8 +50,17 @@ Die Umgebungsvariablen werden beim Start jedes Dienstes validiert; fehlende Wert
 - **Schlüssel ist der deutsche Text:** `t('Gespeichert')`, Platzhalter als `{name}`. Die englischen Übersetzungen liegen in `packages/shared/src/i18n/en/` (`common`, `bot` – auch für den Worker –, `api`, `dashboard`). Fehlt eine Übersetzung, erscheint der deutsche Text.
 - **Dashboard:** Sprache aus dem Cookie `nexora_lang` (Umschalter oben rechts), sonst aus `Accept-Language`.
 - **API:** Fehlermeldungen in derselben Sprache (Cookie vor `Accept-Language`).
-- **Bot und Worker:** Sprache pro Server unter *Einstellungen → Bot-Sprache* (`general.language`). Standardtexte (z. B. Level-Up, Begrüßung) werden übersetzt, selbst geschriebene Texte bleiben unverändert. Slash Commands bekommen englische Namen und Beschreibungen für englische Discord-Clients – nach einem Update die Befehle einmal neu registrieren: im Docker-Betrieb `docker compose run --rm bot node apps/bot/dist/deploy-commands.js` (siehe [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)), lokal `pnpm commands:deploy` (braucht `DISCORD_CLIENT_ID` und `DISCORD_BOT_TOKEN` in der lokalen `.env`).
+- **Bot und Worker:** Sprache pro Server unter _Einstellungen → Bot-Sprache_ (`general.language`). Standardtexte (z. B. Level-Up, Begrüßung) werden übersetzt, selbst geschriebene Texte bleiben unverändert. Slash Commands bekommen englische Namen und Beschreibungen für englische Discord-Clients – nach einem Update die Befehle einmal neu registrieren: im Docker-Betrieb `docker compose run --rm bot node apps/bot/dist/deploy-commands.js` (siehe [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)), lokal `pnpm commands:deploy` (braucht `DISCORD_CLIENT_ID` und `DISCORD_BOT_TOKEN` in der lokalen `.env`).
 - **Neue Texte:** `pnpm test` prüft, dass jeder `t('…')`-Text eine englische Übersetzung hat (oder in `en/same.ts` als unverändert eingetragen ist) und die Platzhalter übereinstimmen.
+
+## Umzug von Carl-bot
+
+Dashboard → Server → „Umzug von Carl-bot“. Carl-bot hat keinen Gesamtexport; der Assistent nutzt nur dokumentierte Ausgaben und Daten des eigenen Servers, nie Carl-bot-Zugangsdaten.
+
+- **Reaction Roles:** vorhandene Nachrichten werden übernommen und bleiben unverändert (`POST /reaction-roles/adopt`); ein Link zur Ausgabe von `/reactionrole show` findet alle auf einmal
+- **Tags und Begrüßungstexte:** Übersetzung nach Nexora-TagScript (`packages/shared/src/import/carl.ts`); nicht Übertragbares wird gemeldet und ausgeschaltet gespeichert
+- **Level:** Link zur Ausgabe von `/level leaderboard` oder Liste aus ID/Name und XP/Level; Levelkurve Basis 100, Zuwachs 5 entspricht Carl-bot
+- **Logging:** Zahlencode aus `/log export`
 
 ## Tests
 

@@ -335,12 +335,17 @@ export function ReactionRolesPage() {
   const atLimit = useAtLimit('reactionRoles.messages', items.length);
   const publish = useMutation({
     mutationFn: (id: string) =>
-      api<{ messageId?: string }>(`/guilds/${guildId}/reaction-roles/${id}/publish`, {
+      api<{ messageId?: string; adopted?: boolean }>(`/guilds/${guildId}/reaction-roles/${id}/publish`, {
         method: 'POST',
         body: {},
       }),
-    onSuccess: () => {
-      toast.success(t('Nachricht in Discord veröffentlicht'));
+    onSuccess: (r) => {
+      if (r.adopted)
+        toast.success(
+          t('Rollen synchronisiert'),
+          t('Die Nachricht stammt von einem anderen Autor, ihr Text lässt sich nur dort ändern.'),
+        );
+      else toast.success(t('Nachricht in Discord veröffentlicht'));
       void invalidate();
     },
     onError: (e) => toast.error(t('Veröffentlichen fehlgeschlagen'), errorMessage(e)),

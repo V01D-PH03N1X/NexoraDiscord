@@ -17,12 +17,15 @@ import {
   type CustomCommandInput,
   type ReactionRoleInput,
 } from '@nexora/shared';
+import type { ReactionRole } from '@nexora/database';
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
 import { sendBotCommand } from '../../lib/bot-bridge.js';
-import { registerCrud } from '../../lib/crud.js';
+import { registerCrud, type CrudOptions } from '../../lib/crud.js';
 import { assertAssignableRoles, assertGuildChannels } from '../../lib/discord-data.js';
-import { ApiError, badRequest, notFound } from '../../lib/errors.js';
+import { ApiError, badRequest, notFound, parse } from '../../lib/errors.js';
+import { getEntitlements, publishConfigChange } from '../../lib/guild-cache.js';
 
 /** Fügt gespeicherte JSON-Daten mit Metadaten zusammen. */
 const withData = <T extends { data: unknown }>(row: T) => {
@@ -88,7 +91,7 @@ export async function guildResourceRoutes(app: FastifyInstance) {
   });
 
   /* ---------------------------------------------------------------- Reaction Roles */
-  registerCrud<ReactionRoleInput, Awaited<ReturnType<typeof prisma.reactionRole.create>>>(app, {
+  const reactionRoles: CrudOptions<ReactionRoleInput, ReactionRole> = {
     path: '/reaction-roles',
     scope: 'reactionRoles',
     label: 'Reaction-Role-Nachricht',
@@ -128,6 +131,39 @@ export async function guildResourceRoutes(app: FastifyInstance) {
         }).catch((err) => app2.log.warn({ err }, 'Reaction-Role-Nachricht konnte nicht gelöscht werden'));
       }
     },
+  };
+  registerCrud(app, reactionRoles);
+
+  /**
+   * Vorhandene Reaktions-Nachricht (auch eines anderen Bots) übernehmen: gleiche Prüfungen wie beim
+   * Anlegen, die Nachricht und die Reaktionen der Mitglieder bleiben unverändert.
+   */
+  app.post('/reaction-roles/adopt', async (req, reply) => {
+    const { guildId } = req.params as { guildId: string };
+    const actorId = req.session!.userId;
+    const { messageId, ...body } = parse(
+      z.looseObject({ messageId: z.string().regex(/^\d{17,20}$/) }),
+      req.body,
+    );
+    const input = parse(reactionRoleInputSchema, { ...body, type: 'reaction' });
+    const ent = await getEntitlements(app, guildId);
+    assertWithinLimit(ent, 'reactionRoles.messages', await prisma.reactionRole.count({ where: { guildId } }));
+    await reactionRoles.validate!(app, guildId, input, ent);
+    // Der Kanal gehört zum Server (geprüft in validate); die Nachricht muss in genau diesem Kanal liegen
+    const message = await app.deps.discord.getMessage(input.channelId, messageId).catch(() => null);
+    if (!message) throw notFound(t('Nachricht'));
+    if (await prisma.reactionRole.findFirst({ where: { messageId } }))
+      throw new ApiError(409, 'CONFLICT', t('Diese Nachricht ist bereits mit Nexora verknüpft'));
+    const row = await prisma.reactionRole.create({
+      data: { guildId, messageId, ...reactionRoles.toData(input, { guildId, actorId }) } as never,
+    });
+    await publishConfigChange(app, guildId, 'reactionRoles', actorId);
+    await audit(app, { guildId, actorId, action: 'reactionRoles.adopt', target: row.id });
+    // Eigene Reaktionen ergänzen, damit die Emojis auch ohne den alten Bot stehen bleiben
+    await sendBotCommand(app, { type: 'reactionRole.publish', guildId, reactionRoleId: row.id }).catch(
+      (err) => app.log.warn({ err }, 'Übernommene Reaction Role konnte nicht synchronisiert werden'),
+    );
+    return reply.status(201).send(row);
   });
 
   /** Nachricht im Discord erstellen oder aktualisieren (Synchronisierung Dashboard → Discord). */
