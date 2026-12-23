@@ -481,7 +481,11 @@ export function StickyPage() {
                 />
               </Field>
             </div>
-            <MessageEditor value={edit.message} onChange={(m) => setEdit({ ...edit, message: m })} />
+            <MessageEditor
+              value={edit.message}
+              onChange={(m) => setEdit({ ...edit, message: m })}
+              channelId={edit.channelId}
+            />
             {error && <Alert variant="error">{error}</Alert>}
           </div>
         </Dialog>

@@ -3,6 +3,7 @@ import { Alert, Button, Switch } from '@nexora/ui';
 import { Plus, Trash2 } from 'lucide-react';
 import { Controller, useFieldArray } from 'react-hook-form';
 import { MessageEditor } from '@/components/discord/message-editor';
+import type { VariableGroup } from '@/components/discord/variables';
 import { ChannelSelect, Field, ToggleRow } from '@/components/forms/fields';
 import { useGuild } from '@/hooks/use-guild';
 import { ModuleConfigForm, PageHeader, Section } from './page';
@@ -33,11 +34,19 @@ function Form({ f, limit }: { f: any; limit: number }) {
   const dmOn = f.watch('dm.enabled');
   const farewellOn = f.watch('farewell.enabled');
   const banOn = f.watch('banAnnouncement.enabled');
-  const msgField = (name: string) => (
+  const msgField = (name: string, variables: readonly VariableGroup[], channelId?: string | null) => (
     <Controller
       control={f.control}
       name={name}
-      render={({ field }) => <MessageEditor value={field.value} onChange={field.onChange} hint={t(HINT)} />}
+      render={({ field }) => (
+        <MessageEditor
+          value={field.value}
+          onChange={field.onChange}
+          hint={t(HINT)}
+          variables={variables}
+          channelId={channelId}
+        />
+      )}
     />
   );
   return (
@@ -102,7 +111,11 @@ function Form({ f, limit }: { f: any; limit: number }) {
                 <Trash2 />
               </Button>
             </div>
-            {msgField(`messages.${i}.message`)}
+            {msgField(
+              `messages.${i}.message`,
+              ['user', 'server', 'channel', 'position'],
+              f.watch(`messages.${i}.channelId`),
+            )}
           </div>
         ))}
       </Section>
@@ -127,7 +140,7 @@ function Form({ f, limit }: { f: any; limit: number }) {
             )}
           />
         </ToggleRow>
-        {dmOn && msgField('dm.message')}
+        {dmOn && msgField('dm.message', ['user', 'server', 'position'])}
       </Section>
       <Section title={t('Abschied')}>
         <ToggleRow label={t('Abschiedsnachricht')}>
@@ -159,7 +172,7 @@ function Form({ f, limit }: { f: any; limit: number }) {
                 render={({ field }) => <ChannelSelect value={field.value} onChange={field.onChange} />}
               />
             </Field>
-            {msgField('farewell.message')}
+            {msgField('farewell.message', ['user', 'server', 'channel'], f.watch('farewell.channelId'))}
           </>
         )}
       </Section>
@@ -193,7 +206,11 @@ function Form({ f, limit }: { f: any; limit: number }) {
                 render={({ field }) => <ChannelSelect value={field.value} onChange={field.onChange} />}
               />
             </Field>
-            {msgField('banAnnouncement.message')}
+            {msgField(
+              'banAnnouncement.message',
+              ['user', 'server', 'channel', 'reason'],
+              f.watch('banAnnouncement.channelId'),
+            )}
           </>
         )}
       </Section>

@@ -1,8 +1,9 @@
 import type { ModCase } from '@nexora/database';
-import type { CaseDTO, Paginated } from '@nexora/shared';
+import type { CaseDTO, GuildMemberDTO, Paginated } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
+import { getGuildMember, searchGuildMembers } from '../../lib/discord-data.js';
 import { notFound, parse } from '../../lib/errors.js';
 import { t } from '@nexora/shared';
 
@@ -116,6 +117,24 @@ export async function guildModerationRoutes(app: FastifyInstance) {
     const updated = await prisma.modCase.update({ where: { id: c.id }, data: { active: false } });
     await audit(app, { guildId, actorId: req.session!.userId, action: 'case.revoke', target: String(n) });
     return toCaseDTO(updated);
+  });
+
+  /** Mitgliedersuche für Erwähnungen in Nachrichten. */
+  app.get(
+    '/members/search',
+    { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } },
+    async (req): Promise<GuildMemberDTO[]> => {
+      const { guildId } = req.params as { guildId: string };
+      const { q } = parse(z.object({ q: z.string().trim().min(1).max(100) }), req.query);
+      return searchGuildMembers(app, guildId, q);
+    },
+  );
+
+  app.get('/members/:userId', async (req): Promise<GuildMemberDTO> => {
+    const { guildId, userId } = req.params as { guildId: string; userId: string };
+    const member = await getGuildMember(app, guildId, parse(snow, userId));
+    if (!member) throw notFound(t('Mitglied'));
+    return member;
   });
 
   /** Benutzerprofil mit Verstoßübersicht und Notizen. */

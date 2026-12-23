@@ -43,6 +43,7 @@ const SHOW_MSG = '700000000000000003';
 const BOARD_MSG = '700000000000000004';
 const GONE_MSG = '700000000000000009';
 const OTHER_TEXT = '500000000000000004';
+const GONE_USER = '900000000000000404';
 const THREAD = '500000000000000005';
 const FOREIGN_THREAD = '500000000000000006';
 const HIDDEN = '500000000000000007';
@@ -150,9 +151,14 @@ beforeAll(async () => {
     redisSub: new RedisMock() as unknown as AppDeps['redis'],
     redisBlocking: new RedisMock() as unknown as AppDeps['redis'],
     discord: {
-      getMember: async () => ({
-        roles: managerState.memberRoles.length ? managerState.memberRoles : [BOT_ROLE],
-      }),
+      getMember: async (_guild: string, id: string) => {
+        if (id === GONE_USER) throw Object.assign(new Error('Unknown Member'), { status: 404 });
+        return {
+          nick: 'Lexi',
+          user: { id, username: 'alex', global_name: 'Alex', avatar: null },
+          roles: managerState.memberRoles.length ? managerState.memberRoles : [BOT_ROLE],
+        };
+      },
       getRoles: async () => [
         { id: BOT_ROLE, name: 'Bot', position: 10, managed: true, color: 0 },
         { id: ROLE_OK, name: 'Gamer', position: 1, managed: false, color: 0 },
@@ -301,6 +307,20 @@ describe('Sicherheit der API', () => {
     expect((await put('camOnly', { channelIds: [STAGE] })).json()).toMatchObject({
       error: 'INVALID_CHANNEL_TYPE',
     });
+  });
+
+  it('findet Mitglieder für Erwähnungen, aber nur auf verwaltbaren Servern', async () => {
+    const { cookie } = await sessionCookie();
+    const get = (path: string, guild = GUILD_OK) =>
+      app.inject({ method: 'GET', url: `/guilds/${guild}/members/${path}`, headers: { cookie } });
+    const found = await get('search?q=al');
+    expect(found.json()[0]).toMatchObject({ id: '1', username: 'eins', displayName: 'Alice' });
+    expect((await get('search?q=%20')).statusCode).toBe(400);
+    expect((await get('search?q=al', GUILD_NO_PERMS)).statusCode).toBe(403);
+    expect((await get('123456789012345678', GUILD_NO_PERMS)).statusCode).toBe(403);
+    expect((await get('123456789012345678')).json()).toMatchObject({ displayName: 'Lexi' });
+    expect((await get(GONE_USER)).statusCode).toBe(404);
+    expect((await get('abc')).statusCode).toBe(400);
   });
 
   describe('Import', () => {

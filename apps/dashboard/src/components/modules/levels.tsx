@@ -11,7 +11,6 @@ import {
   THead,
   Table,
   Td,
-  Textarea,
   Th,
   Tr,
   useToast,
@@ -20,6 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Plus, RotateCcw, Trash2, TrendingUp } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useFieldArray } from 'react-hook-form';
+import { FormatField } from '@/components/discord/format-field';
 import {
   ChannelMultiSelect,
   ChannelSelect,
@@ -138,7 +138,19 @@ function LevelsForm({ f, rewardLimit, multipliers }: { f: any; rewardLimit: numb
         )}
         {mode !== 'off' && (
           <Field label={t('Nachricht')} description="{user(mention)}, {level}">
-            <Textarea {...f.register('announce.message')} rows={2} maxLength={2000} />
+            <Controller
+              control={f.control}
+              name="announce.message"
+              render={({ field }) => (
+                <FormatField
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  variables={['user', 'level', 'server', 'channel']}
+                  rows={2}
+                  max={2000}
+                />
+              )}
+            />
           </Field>
         )}
       </Section>

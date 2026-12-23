@@ -3,19 +3,14 @@ import { t, embedSchema, messageTemplateSchema, type EmbedData, type MessageTemp
 import { Alert, Button, Checkbox, Input, Label, Switch, Tabs, Textarea } from '@nexora/ui';
 import { ArrowDown, ArrowUp, Copy, Download, Plus, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { useGuild } from '@/hooks/use-guild';
+import { FormatField } from './format-field';
 import { MessagePreview } from './message-preview';
+import type { VariableGroup } from './variables';
+
+/** Nachrichten ohne auslösendes Mitglied, z. B. Embeds und Reaction Roles. */
+const DEFAULT_VARIABLES: readonly VariableGroup[] = ['server', 'channel'];
 
 const EMPTY_EMBED: EmbedData = { fields: [], timestamp: false };
-
-function Counter({ value, max }: { value: string | undefined; max: number }) {
-  const n = value?.length ?? 0;
-  return (
-    <span className={`text-[11px] ${n > max ? 'text-destructive' : 'text-muted-foreground'}`}>
-      {n}/{max}
-    </span>
-  );
-}
 
 /** Entfernt leere optionale Felder, damit die API-Validierung nicht an leeren Strings scheitert. */
 export function cleanEmbed(e: EmbedData): EmbedData {
@@ -54,7 +49,15 @@ export function cleanMessage(m: Partial<MessageTemplate> | undefined): MessageTe
   return { content: m?.content ?? '', embed: m?.embed ? cleanEmbed(m.embed) : undefined };
 }
 
-export function EmbedEditor({ value, onChange }: { value: EmbedData; onChange: (e: EmbedData) => void }) {
+export function EmbedEditor({
+  value,
+  onChange,
+  variables = DEFAULT_VARIABLES,
+}: {
+  value: EmbedData;
+  onChange: (e: EmbedData) => void;
+  variables?: readonly VariableGroup[];
+}) {
   const set = <K extends keyof EmbedData>(k: K, v: EmbedData[K]) => onChange({ ...value, [k]: v });
   const fields = value.fields ?? [];
   const setField = (i: number, patch: Partial<EmbedData['fields'][number]>) =>
@@ -70,14 +73,15 @@ export function EmbedEditor({ value, onChange }: { value: EmbedData; onChange: (
   };
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-        <div className="space-y-1">
-          <div className="flex justify-between">
-            <Label>{t('Titel')}</Label>
-            <Counter value={value.title} max={256} />
-          </div>
-          <Input value={value.title ?? ''} onChange={(e) => set('title', e.target.value)} maxLength={256} />
-        </div>
+      <div className="space-y-4">
+        <FormatField
+          label={t('Titel')}
+          mode="title"
+          variables={variables}
+          value={value.title ?? ''}
+          onChange={(x) => set('title', x)}
+          max={256}
+        />
         <div className="space-y-1">
           <Label>{t('Farbe')}</Label>
           <div className="flex gap-2">
@@ -97,18 +101,14 @@ export function EmbedEditor({ value, onChange }: { value: EmbedData; onChange: (
           </div>
         </div>
       </div>
-      <div className="space-y-1">
-        <div className="flex justify-between">
-          <Label>{t('Beschreibung')}</Label>
-          <Counter value={value.description} max={4096} />
-        </div>
-        <Textarea
-          value={value.description ?? ''}
-          onChange={(e) => set('description', e.target.value)}
-          rows={5}
-          maxLength={4096}
-        />
-      </div>
+      <FormatField
+        label={t('Beschreibung')}
+        variables={variables}
+        value={value.description ?? ''}
+        onChange={(x) => set('description', x)}
+        rows={5}
+        max={4096}
+      />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <Label>{t('Titel-Link')}</Label>
@@ -118,13 +118,13 @@ export function EmbedEditor({ value, onChange }: { value: EmbedData; onChange: (
             placeholder="https://…"
           />
         </div>
-        <div className="space-y-1">
-          <Label>{t('Autor')}</Label>
-          <Input
-            value={value.author?.name ?? ''}
-            onChange={(e) => set('author', { ...value.author, name: e.target.value })}
-          />
-        </div>
+        <FormatField
+          label={t('Autor')}
+          mode="plain"
+          variables={variables}
+          value={value.author?.name ?? ''}
+          onChange={(name) => set('author', { ...value.author, name })}
+        />
         <div className="space-y-1">
           <Label>{t('Autor-Icon-URL')}</Label>
           <Input
@@ -151,16 +151,14 @@ export function EmbedEditor({ value, onChange }: { value: EmbedData; onChange: (
             placeholder="https://…"
           />
         </div>
-        <div className="space-y-1">
-          <div className="flex justify-between">
-            <Label>{t('Footer')}</Label>
-            <Counter value={value.footer?.text} max={2048} />
-          </div>
-          <Input
-            value={value.footer?.text ?? ''}
-            onChange={(e) => set('footer', { ...value.footer, text: e.target.value })}
-          />
-        </div>
+        <FormatField
+          label={t('Footer')}
+          mode="plain"
+          variables={variables}
+          value={value.footer?.text ?? ''}
+          onChange={(text) => set('footer', { ...value.footer, text })}
+          max={2048}
+        />
         <div className="space-y-1">
           <Label>{t('Footer-Icon-URL')}</Label>
           <Input
@@ -190,12 +188,16 @@ export function EmbedEditor({ value, onChange }: { value: EmbedData; onChange: (
         </div>
         {fields.map((f, i) => (
           <div key={i} className="space-y-2 rounded-lg border border-border p-3">
-            <div className="flex gap-2">
-              <Input
+            <div className="flex items-end gap-2">
+              <FormatField
+                className="min-w-0 flex-1"
+                aria-label={t('Name von Feld {n}', { n: i + 1 })}
+                mode="title"
+                variables={variables}
                 value={f.name}
-                onChange={(e) => setField(i, { name: e.target.value })}
+                onChange={(name) => setField(i, { name })}
                 placeholder={t('Name')}
-                maxLength={256}
+                max={256}
               />
               <Button
                 size="icon"
@@ -229,12 +231,14 @@ export function EmbedEditor({ value, onChange }: { value: EmbedData; onChange: (
                 <Trash2 />
               </Button>
             </div>
-            <Textarea
+            <FormatField
+              aria-label={t('Wert von Feld {n}', { n: i + 1 })}
+              variables={variables}
               value={f.value}
-              onChange={(e) => setField(i, { value: e.target.value })}
+              onChange={(x) => setField(i, { value: x })}
               placeholder={t('Wert')}
               rows={2}
-              maxLength={1024}
+              max={1024}
             />
             <label className="flex items-center gap-2 text-xs">
               <Checkbox checked={f.inline} onChange={(e) => setField(i, { inline: e.target.checked })} />{' '}
@@ -253,13 +257,18 @@ export function MessageEditor({
   onChange,
   allowEmbed = true,
   hint,
+  variables = DEFAULT_VARIABLES,
+  channelId,
 }: {
   value: Partial<MessageTemplate> | undefined;
   onChange: (m: MessageTemplate) => void;
   allowEmbed?: boolean;
   hint?: React.ReactNode;
+  /** Variablen, die der Bot an dieser Stelle einsetzt. */
+  variables?: readonly VariableGroup[];
+  /** Zielkanal, damit die Vorschau `{channel(mention)}` richtig zeigt. */
+  channelId?: string | null;
 }) {
-  const { meta } = useGuild();
   const [tab, setTab] = useState<'text' | 'embed' | 'json'>('text');
   const [json, setJson] = useState('');
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -324,16 +333,16 @@ export function MessageEditor({
         />
         {tab === 'text' && (
           <div className="space-y-1">
-            <div className="flex justify-between">
-              <Label>{t('Nachricht')}</Label>
-              <Counter value={msg.content} max={2000} />
-            </div>
-            <Textarea
+            <FormatField
+              label={t('Nachricht')}
+              variables={variables}
               value={msg.content}
-              onChange={(e) => onChange({ ...msg, content: e.target.value })}
+              onChange={(content) => onChange({ ...msg, content })}
               rows={6}
-              maxLength={2000}
-              placeholder={t('Willkommen {user(mention)} auf {server(name)}!')}
+              max={2000}
+              placeholder={
+                variables.includes('user') ? t('Willkommen {user(mention)} auf {server(name)}!') : undefined
+              }
             />
             {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
           </div>
@@ -351,7 +360,11 @@ export function MessageEditor({
             </label>
             {msg.embed && (
               <>
-                <EmbedEditor value={msg.embed} onChange={(embed) => onChange({ ...msg, embed })} />
+                <EmbedEditor
+                  value={msg.embed}
+                  onChange={(embed) => onChange({ ...msg, embed })}
+                  variables={variables}
+                />
                 <p className={`text-xs ${totalEmbed > 6000 ? 'text-destructive' : 'text-muted-foreground'}`}>
                   {t('Embed gesamt: {totalEmbed}/6000 Zeichen', { totalEmbed })}
                 </p>
@@ -396,7 +409,7 @@ export function MessageEditor({
       </div>
       <div className="space-y-2">
         <Label>{t('Vorschau')}</Label>
-        <MessagePreview message={msg} guildName={meta.guild.name} />
+        <MessagePreview message={msg} channelId={channelId} />
         {msg.embed && !embedSchema.safeParse(cleanEmbed(msg.embed)).success && (
           <Alert variant="warning">{t('Das Embed enthält ungültige Werte (z. B. URL oder Farbe).')}</Alert>
         )}

@@ -9,21 +9,11 @@ import {
   type FeedInput,
   type MessageTemplate,
 } from '@nexora/shared';
-import {
-  Alert,
-  Badge,
-  Button,
-  Dialog,
-  EmptyState,
-  Input,
-  NativeSelect,
-  Switch,
-  Textarea,
-  useToast,
-} from '@nexora/ui';
+import { Alert, Badge, Button, Dialog, EmptyState, Input, NativeSelect, Switch, useToast } from '@nexora/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, ListChecks, Pencil, Plus, Rss, Save, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { FormatField } from '@/components/discord/format-field';
 import { cleanEmbed, cleanMessage, EmbedEditor, MessageEditor } from '@/components/discord/message-editor';
 import { ChannelSelect, Field, RoleSelect, ToggleRow } from '@/components/forms/fields';
 import { useCollection, useGuild, useSettings } from '@/hooks/use-guild';
@@ -266,7 +256,11 @@ export function ScheduledPage() {
                 </NativeSelect>
               </Field>
             </div>
-            <MessageEditor value={edit.message} onChange={(m) => setEdit({ ...edit, message: m })} />
+            <MessageEditor
+              value={edit.message}
+              onChange={(m) => setEdit({ ...edit, message: m })}
+              variables={['server']}
+            />
             {error && <Alert variant="error">{error}</Alert>}
           </div>
         </Dialog>
@@ -705,11 +699,12 @@ export function FeedsPage() {
               </Field>
             </div>
             <Field label={t('Nachricht (optional)')} description={t('Variablen: {title}, {url}, {author}')}>
-              <Textarea
+              <FormatField
                 value={edit.message}
-                onChange={(e) => setEdit({ ...edit, message: e.target.value })}
+                onChange={(message) => setEdit({ ...edit, message })}
+                variables={['feed', 'server']}
                 rows={2}
-                maxLength={2000}
+                max={2000}
               />
             </Field>
             <ToggleRow
@@ -729,7 +724,11 @@ export function FeedsPage() {
               />
             </ToggleRow>
             {edit.embed && (
-              <EmbedEditor value={edit.embed} onChange={(e) => setEdit({ ...edit, embed: e })} />
+              <EmbedEditor
+                value={edit.embed}
+                onChange={(e) => setEdit({ ...edit, embed: e })}
+                variables={['feed', 'server']}
+              />
             )}
             {error && <Alert variant="error">{error}</Alert>}
           </div>

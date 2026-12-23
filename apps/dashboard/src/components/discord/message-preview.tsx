@@ -1,14 +1,31 @@
 'use client';
 import type { EmbedData, MessageTemplate } from '@nexora/shared';
-import { previewVariables, renderMarkdown } from './markdown';
 import { t } from '@nexora/shared';
+import { useContext } from 'react';
+import { GuildContext } from '@/hooks/use-guild';
+import { renderInline, renderMarkdown } from './markdown';
+import { previewVariables } from './variables';
 
 function safeUrl(u?: string): string | undefined {
   return u && /^https:\/\//.test(u) ? u : undefined;
 }
 
-export function EmbedPreview({ embed, guildName }: { embed: EmbedData; guildName?: string }) {
-  const v = (s?: string) => (s ? previewVariables(s, guildName) : s);
+/** Setzt Beispielwerte ein; Servername und Kanal stammen vom echten Server. */
+function usePreviewText(channelId?: string | null) {
+  const meta = useContext(GuildContext)?.meta;
+  const channels = meta?.channels ?? [];
+  const channel =
+    channels.find((c) => c.id === channelId) ??
+    channels.filter((c) => c.type === 0).sort((a, b) => a.position - b.position)[0];
+  return (s: string | undefined) =>
+    s
+      ? previewVariables(s, { guildName: meta?.guild.name, memberCount: meta?.guild.memberCount, channel })
+      : '';
+}
+
+export function EmbedPreview({ embed, channelId }: { embed: EmbedData; channelId?: string | null }) {
+  const v = usePreviewText(channelId);
+  const title = (s?: string) => renderInline(v(s), { mentions: false });
   const inlineRows: EmbedData['fields'][] = [];
   for (const f of embed.fields ?? []) {
     const last = inlineRows[inlineRows.length - 1];
@@ -33,11 +50,15 @@ export function EmbedPreview({ embed, guildName }: { embed: EmbedData; guildName
           )}
           {embed.title && (
             <div className="font-semibold text-white">
-              {safeUrl(embed.url) ? <a href={safeUrl(embed.url)}>{v(embed.title)}</a> : v(embed.title)}
+              {safeUrl(embed.url) ? (
+                <a href={safeUrl(embed.url)}>{title(embed.title)}</a>
+              ) : (
+                title(embed.title)
+              )}
             </div>
           )}
           {embed.description && (
-            <div className="whitespace-pre-wrap break-words">{renderMarkdown(v(embed.description)!)}</div>
+            <div className="whitespace-pre-wrap break-words">{renderMarkdown(v(embed.description))}</div>
           )}
           {inlineRows.length > 0 && (
             <div className="space-y-2 pt-1">
@@ -49,9 +70,9 @@ export function EmbedPreview({ embed, guildName }: { embed: EmbedData; guildName
                 >
                   {row.map((f, j) => (
                     <div key={j} className="min-w-0">
-                      <div className="text-xs font-semibold text-white">{v(f.name)}</div>
+                      <div className="text-xs font-semibold text-white">{title(f.name)}</div>
                       <div className="whitespace-pre-wrap break-words text-sm">
-                        {renderMarkdown(v(f.value)!)}
+                        {renderMarkdown(v(f.value))}
                       </div>
                     </div>
                   ))}
@@ -85,15 +106,16 @@ export function EmbedPreview({ embed, guildName }: { embed: EmbedData; guildName
 export function MessagePreview({
   message,
   botName = 'Yukora',
-  guildName,
+  channelId,
   children,
 }: {
   message: Partial<MessageTemplate>;
   botName?: string;
-  guildName?: string;
+  /** Kanal, in den gesendet wird, für `{channel(mention)}`. */
+  channelId?: string | null;
   children?: React.ReactNode;
 }) {
-  const content = message.content ? previewVariables(message.content, guildName) : '';
+  const content = usePreviewText(channelId)(message.content);
   return (
     <div className="discord-preview rounded-lg p-4 text-[15px] leading-relaxed">
       <div className="flex gap-3">
@@ -109,7 +131,7 @@ export function MessagePreview({
             </span>
           </div>
           {content && <div className="whitespace-pre-wrap break-words">{renderMarkdown(content)}</div>}
-          {message.embed && <EmbedPreview embed={message.embed} guildName={guildName} />}
+          {message.embed && <EmbedPreview embed={message.embed} channelId={channelId} />}
           {children}
           {!content && !message.embed && !children && (
             <p className="italic" style={{ color: 'var(--dp-muted)' }}>

@@ -4,6 +4,7 @@ import { Alert, Badge, Button, Dialog, EmptyState, Input, NativeSelect, useToast
 import { useMutation } from '@tanstack/react-query';
 import { ChevronDown, Pencil, Plus, Send, Smile, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { renderInline } from '@/components/discord/markdown';
 import { cleanMessage, MessageEditor } from '@/components/discord/message-editor';
 import { MessagePreview } from '@/components/discord/message-preview';
 import {
@@ -68,7 +69,7 @@ function ComponentsPreview({ rr }: { rr: ReactionRoleInput }) {
       <div className="mt-2 flex flex-wrap gap-1">
         {rr.options.map((o, i) => (
           <span key={i} className="rounded-md border border-[#5865f2]/50 bg-[#5865f2]/20 px-2 py-0.5 text-sm">
-            {o.emoji} 1
+            {renderInline(o.emoji ?? '')} 1
           </span>
         ))}
       </div>
@@ -91,7 +92,7 @@ function ComponentsPreview({ rr }: { rr: ReactionRoleInput }) {
           key={i}
           className={`rounded px-3 py-1.5 text-sm font-medium ${STYLE_CLASS[o.style] ?? STYLE_CLASS.secondary}`}
         >
-          {o.emoji} {o.label || (!o.emoji ? roleName(o.roleId) : '')}
+          {renderInline(o.emoji ?? '')} {o.label || (!o.emoji ? roleName(o.roleId) : '')}
         </span>
       ))}
     </div>
@@ -294,10 +295,10 @@ function RREditor({
           </datalist>
         </Section>
         <Section title={t('Nachricht')}>
-          <MessageEditor value={v.message} onChange={(m) => set('message', m)} />
+          <MessageEditor value={v.message} onChange={(m) => set('message', m)} channelId={v.channelId} />
           <div>
             <p className="mb-2 text-sm font-medium">{t('Vorschau mit Komponenten')}</p>
-            <MessagePreview message={v.message} guildName={meta.guild.name}>
+            <MessagePreview message={v.message} channelId={v.channelId}>
               <ComponentsPreview rr={v} />
             </MessagePreview>
           </div>

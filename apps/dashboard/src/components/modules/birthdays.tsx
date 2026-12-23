@@ -106,7 +106,12 @@ function ConfigSections({ f }: { f: Form }) {
             control={f.control}
             name="message"
             render={({ field }) => (
-              <MessageEditor value={field.value} onChange={field.onChange} hint={<Hint />} />
+              <MessageEditor
+                value={field.value}
+                onChange={field.onChange}
+                hint={<Hint />}
+                variables={['user', 'server', 'age']}
+              />
             )}
           />
         </div>

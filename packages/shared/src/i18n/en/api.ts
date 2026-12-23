@@ -152,4 +152,5 @@ export const EN_API: Catalog = {
   'Deine Erklärung vom {date}: „{text}“': 'Your declaration of {date}: “{text}”',
   'Bitte bestätige zuerst den sofortigen Beginn von Premium':
     'Please confirm the immediate start of Premium first',
+  Mitglied: 'Member',
 };

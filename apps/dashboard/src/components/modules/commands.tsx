@@ -20,12 +20,13 @@ import {
   Switch,
   TagInput,
   Tabs,
-  Textarea,
 } from '@nexora/ui';
 import { FlaskConical, Pencil, Plus, Tags, Trash2, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { FormatField } from '@/components/discord/format-field';
 import { cleanEmbed, EmbedEditor } from '@/components/discord/message-editor';
 import { MessagePreview } from '@/components/discord/message-preview';
+import { SAMPLE_USER_ID, type VariableGroup } from '@/components/discord/variables';
 import {
   ChannelMultiSelect,
   ChannelSelect,
@@ -42,6 +43,8 @@ import { ConfirmDialog, LimitBadge, PageHeader, Section, useAtLimit } from './pa
 const issuesText = (issues: { path: PropertyKey[]; message: string }[]) =>
   issues.map((i) => `${i.path.map(String).join('.') || 'Eingabe'}: ${i.message}`).join('; ');
 
+const VARIABLES: readonly VariableGroup[] = ['user', 'args', 'server', 'channel'];
+
 /** Führt TagScript lokal im Browser mit Beispieldaten aus (dieselbe Engine wie der Bot). */
 function TagScriptTester({ template }: { template: string }) {
   const { meta } = useGuild();
@@ -50,7 +53,7 @@ function TagScriptTester({ template }: { template: string }) {
   const result = useMemo(() => {
     const now = new Date();
     const user = {
-      id: '123456789012345678',
+      id: SAMPLE_USER_ID,
       username: 'alex',
       displayName: 'Alex',
       avatarUrl: '/icon.svg',
@@ -58,6 +61,7 @@ function TagScriptTester({ template }: { template: string }) {
       joinedAt: new Date('2023-01-01'),
       roleIds: [],
     };
+    const channel = meta.channels.filter((c) => c.type === 0).sort((a, b) => a.position - b.position)[0];
     try {
       return renderTagScript(
         template,
@@ -71,7 +75,7 @@ function TagScriptTester({ template }: { template: string }) {
             ownerId: '0',
             createdAt: now,
           },
-          channel: { id: '0', name: 'allgemein', topic: null },
+          channel: { id: channel?.id ?? '0', name: channel?.name ?? 'allgemein', topic: null },
           args: args.trim() ? args.trim().split(/\s+/) : [],
           now,
         },
@@ -100,7 +104,6 @@ function TagScriptTester({ template }: { template: string }) {
         message={{
           content: result.blocked ? t('(Ausgabe durch {require}/{blacklist} blockiert)') : result.output,
         }}
-        guildName={meta.guild.name}
       />
       <p className="text-xs text-muted-foreground">
         {t('{steps} Schritte', { steps: result.steps })}
@@ -263,17 +266,19 @@ function CommandDialog({
                   <Plus />
                 </Button>
               </div>
-              <Textarea
+              <FormatField
+                aria-label={t('Antwort {v}', { v: active + 1 })}
                 value={v.responses[active] ?? ''}
-                onChange={(e) =>
+                onChange={(x) =>
                   set(
                     'responses',
-                    v.responses.map((r, i) => (i === active ? e.target.value : r)),
+                    v.responses.map((r, i) => (i === active ? x : r)),
                   )
                 }
+                variables={VARIABLES}
                 rows={10}
-                className="font-mono text-sm"
-                maxLength={4000}
+                inputClassName="font-mono text-sm"
+                max={4000}
               />
               {v.responses.length > 1 && (
                 <Button
@@ -305,7 +310,9 @@ function CommandDialog({
                 onCheckedChange={(x) => set('embed', x ? { fields: [], timestamp: false } : undefined)}
               />
             </ToggleRow>
-            {v.embed && <EmbedEditor value={v.embed} onChange={(e) => set('embed', e)} />}
+            {v.embed && (
+              <EmbedEditor value={v.embed} onChange={(e) => set('embed', e)} variables={VARIABLES} />
+            )}
           </div>
         )}
         {tab === 'access' && (
@@ -618,11 +625,13 @@ function TriggerDialog({
                 />
               )}
               {(a.type === 'reply' || a.type === 'sendMessage' || a.type === 'dm') && (
-                <Textarea
+                <FormatField
+                  aria-label={t('TagScript-Vorlage')}
                   value={a.template}
-                  onChange={(e) => setAction(i, { ...a, template: e.target.value })}
+                  onChange={(template) => setAction(i, { ...a, template })}
+                  variables={['user', 'server', 'channel']}
                   rows={3}
-                  maxLength={a.type === 'dm' ? 2000 : 4000}
+                  max={a.type === 'dm' ? 2000 : 4000}
                   placeholder={t('TagScript-Vorlage')}
                 />
               )}

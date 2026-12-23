@@ -26,6 +26,7 @@ import { useMutation } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Pencil, Plus, ShieldAlert, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useFieldArray } from 'react-hook-form';
+import { FormatField } from '@/components/discord/format-field';
 import {
   ChannelMultiSelect,
   ChannelSelect,
@@ -499,13 +500,19 @@ function RuleDialog({
             'Wird bei „Verwarnen“ bzw. „Nachricht löschen“ kurz angezeigt. {user(mention)}, {rule}',
           )}
         >
-          <Input value={r.warnMessage} onChange={(e) => set('warnMessage', e.target.value)} maxLength={500} />
+          <FormatField
+            value={r.warnMessage}
+            onChange={(x) => set('warnMessage', x)}
+            variables={['user', 'rule', 'server', 'channel']}
+            max={500}
+          />
         </Field>
         <Field label={t('Direktnachricht an Mitglied (optional)')}>
-          <Textarea
+          <FormatField
             value={r.dmMessage ?? ''}
-            onChange={(e) => set('dmMessage', e.target.value)}
-            maxLength={1000}
+            onChange={(x) => set('dmMessage', x)}
+            variables={['user', 'rule', 'server', 'channel']}
+            max={1000}
             rows={2}
           />
         </Field>

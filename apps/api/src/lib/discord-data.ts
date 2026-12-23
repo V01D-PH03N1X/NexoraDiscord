@@ -1,4 +1,5 @@
-import type { GuildChannelDTO, GuildRoleDTO } from '@nexora/shared';
+import { userAvatarUrl, type DiscordRest } from '@nexora/discord';
+import type { GuildChannelDTO, GuildMemberDTO, GuildRoleDTO } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import { ApiError } from './errors.js';
 import { t } from '@nexora/shared';
@@ -55,6 +56,36 @@ export function getGuildEmojis(app: FastifyInstance, guildId: string) {
       name: e.name ?? '',
       animated: Boolean(e.animated),
     })),
+  );
+}
+
+const toMember = (m: Awaited<ReturnType<DiscordRest['getMember']>>): GuildMemberDTO => ({
+  id: m.user.id,
+  username: m.user.username,
+  displayName: m.nick ?? m.user.global_name ?? m.user.username,
+  avatarUrl: userAvatarUrl(m.user.id, m.user.avatar, 64),
+});
+
+/** Mitglieder, deren Name oder Nickname mit `query` beginnt. */
+export async function searchGuildMembers(
+  app: FastifyInstance,
+  guildId: string,
+  query: string,
+): Promise<GuildMemberDTO[]> {
+  return (await app.deps.discord.searchMembers(guildId, query, 15)).map(toMember);
+}
+
+/** Einzelnes Mitglied; null, wenn es nicht (mehr) auf dem Server ist. */
+export function getGuildMember(
+  app: FastifyInstance,
+  guildId: string,
+  userId: string,
+): Promise<GuildMemberDTO | null> {
+  return cached(app, `nexora:dc:member:${guildId}:${userId}`, 300, () =>
+    app.deps.discord.getMember(guildId, userId).then(toMember, (err: { status?: number }) => {
+      if (err.status === 404) return null;
+      throw err;
+    }),
   );
 }
 
