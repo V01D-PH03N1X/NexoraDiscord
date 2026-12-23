@@ -755,8 +755,12 @@ export const EN_DASHBOARD: Catalog = {
     'Members set their birthday with /birthday set.',
   'Mitglieder tragen ihren Geburtstag mit /birthday set ein. Am Geburtstag gratuliert der Bot im gewählten Kanal und vergibt optional für 24 Stunden eine Geburtstagsrolle.':
     'Members set their birthday with /birthday set. On their birthday the bot congratulates them in the selected channel and optionally assigns a birthday role for 24 hours.',
-  'Moderation, Automod, Reaction Roles, Logging, Levels, Custom Commands und mehr – über ein modernes Dashboard steuerbar.':
-    'Moderation, automod, reaction roles, logging, levels, custom commands and more – controlled via a modern dashboard.',
+  'Kostenloser Discord-Bot auf Deutsch und Englisch: Moderation, Automod, Reaction Roles, Levels, Logging und Sprachkanäle, einfach per Dashboard einstellbar.':
+    'Free Discord bot in English and German: moderation, automod, reaction roles, levels, logging and voice channels, all easy to set up in a web dashboard.',
+  'Welche Daten der Discord-Bot Yukora und sein Dashboard verarbeiten, wie lange sie gespeichert werden und welche Rechte du hast.':
+    'Which data the Discord bot Yukora and its dashboard process, how long it is stored and which rights you have.',
+  'Die Bedingungen für den Discord-Bot Yukora: Leistungen, Preise, Laufzeit, Kündigung und Widerruf.':
+    'The terms for the Discord bot Yukora: services, prices, duration, cancellation and withdrawal.',
   Moderationsaktion: 'Moderation action',
   'Moderationsbefehle ohne Grund werden abgelehnt.': 'Moderation commands without a reason are rejected.',
   Moderationsfälle: 'Moderation cases',

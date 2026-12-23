@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMe } from '@/hooks/use-me';
 import { api } from '@/lib/api';
 import { LOCALE_NAMES, t, type Locale } from '@nexora/shared';
-import { changeLocale, useLocale } from '@/lib/i18n';
+import { changeLocale, saveLocale, useLocale } from '@/lib/i18n';
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -25,19 +25,29 @@ export function ThemeToggle() {
   );
 }
 
-/** Sprachumschalter (Deutsch/English); speichert die Wahl im Cookie und lädt neu. */
-export function LanguageToggle() {
+/**
+ * Sprachumschalter (Deutsch/English); speichert die Wahl im Cookie und lädt neu.
+ * Mit `hrefs` wird daraus ein Link auf die Adresse der jeweiligen Sprache, dem auch Suchmaschinen folgen.
+ */
+export function LanguageToggle({ hrefs }: { hrefs?: Record<Locale, string> }) {
   const locale = useLocale();
   const next: Locale = locale === 'de' ? 'en' : 'de';
+  const props = {
+    className:
+      'rounded-lg px-2 py-1.5 text-xs font-semibold uppercase text-muted-foreground hover:bg-muted hover:text-foreground',
+    // Der sichtbare Kürzel-Text muss im zugänglichen Namen vorkommen (WCAG 2.5.3)
+    'aria-label': `${next.toUpperCase()} – ${t('Sprache wechseln: {language}', { language: LOCALE_NAMES[next] })}`,
+    title: LOCALE_NAMES[next],
+  };
+  if (hrefs) {
+    return (
+      <a {...props} href={hrefs[next]} hrefLang={next} onClick={() => saveLocale(next)}>
+        {next.toUpperCase()}
+      </a>
+    );
+  }
   return (
-    <button
-      type="button"
-      onClick={() => changeLocale(next)}
-      className="rounded-lg px-2 py-1.5 text-xs font-semibold uppercase text-muted-foreground hover:bg-muted hover:text-foreground"
-      // Der sichtbare Kürzel-Text muss im zugänglichen Namen vorkommen (WCAG 2.5.3)
-      aria-label={`${next.toUpperCase()} – ${t('Sprache wechseln: {language}', { language: LOCALE_NAMES[next] })}`}
-      title={LOCALE_NAMES[next]}
-    >
+    <button {...props} type="button" onClick={() => changeLocale(next)}>
       {next.toUpperCase()}
     </button>
   );

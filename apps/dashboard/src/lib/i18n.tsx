@@ -41,8 +41,13 @@ export function I18nProvider({ locale, children }: { locale: Locale; children: R
 
 /** Speichert die Sprachwahl (1 Jahr) und lädt neu, damit alle Texte und Daten in der neuen Sprache erscheinen. */
 export function changeLocale(locale: Locale): void {
-  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
+  saveLocale(locale);
   location.reload();
+}
+
+/** Speichert die Sprachwahl für 1 Jahr. */
+export function saveLocale(locale: Locale): void {
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
 }
 
 export function useLocale(): Locale {

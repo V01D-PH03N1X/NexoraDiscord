@@ -45,25 +45,26 @@ export async function OperatorAddress({ contact = false }: { contact?: boolean }
   );
 }
 
+/** Normale Links statt `<Link>`: von /en aus muss die Sprache der Zielseite neu bestimmt werden. */
 export async function LegalLinks() {
   const t = await getServerT();
   return (
     <nav aria-label={t('Rechtliches')} className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-      <Link href="/imprint" className="hover:text-foreground">
+      <a href="/imprint" className="hover:text-foreground">
         {t('Impressum')}
-      </Link>
-      <Link href="/privacy" className="hover:text-foreground">
+      </a>
+      <a href="/privacy" className="hover:text-foreground">
         {t('Datenschutz')}
-      </Link>
-      <Link href="/terms" className="hover:text-foreground">
+      </a>
+      <a href="/terms" className="hover:text-foreground">
         {t('AGB')}
-      </Link>
-      <Link href="/cancel" className="hover:text-foreground">
+      </a>
+      <a href="/cancel" className="hover:text-foreground">
         {t('Verträge hier kündigen')}
-      </Link>
-      <Link href="/withdraw" className="hover:text-foreground">
+      </a>
+      <a href="/withdraw" className="hover:text-foreground">
         {t('Vertrag widerrufen')}
-      </Link>
+      </a>
     </nav>
   );
 }

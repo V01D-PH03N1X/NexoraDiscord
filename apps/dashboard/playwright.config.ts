@@ -8,6 +8,7 @@ const server = (port: number, env: Record<string, string>) => ({
   env: {
     // API zeigt ins Leere – alle API-Aufrufe werden im Test abgefangen.
     API_INTERNAL_URL: 'http://127.0.0.1:9',
+    PUBLIC_DASHBOARD_URL: 'https://yukora.example',
     LEGAL_OPERATOR_NAME: 'Erika Muster',
     LEGAL_CONTACT_EMAIL: 'kontakt@example.com',
     ...env,

@@ -2,10 +2,17 @@ import { LEGAL_UPDATED, LegalLayout, OperatorAddress, getOperator } from '@/comp
 import { withdrawalNotice } from '@nexora/shared';
 import Link from 'next/link';
 import { getServerT } from '@/lib/i18n-server';
+import { publicMetadata } from '@/lib/seo';
 
 export async function generateMetadata() {
   const t = await getServerT();
-  return { title: t('Allgemeine Geschäftsbedingungen') };
+  return publicMetadata({
+    path: '/terms',
+    title: t('Allgemeine Geschäftsbedingungen'),
+    description: t(
+      'Die Bedingungen für den Discord-Bot Yukora: Leistungen, Preise, Laufzeit, Kündigung und Widerruf.',
+    ),
+  });
 }
 export const dynamic = 'force-dynamic';
 

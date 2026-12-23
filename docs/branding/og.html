@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- Vorlage für apps/dashboard/public/og-{de,en}.png (1200×630); Texte per ?lang=en -->
+<style>
+  body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+    background:
+      radial-gradient(circle at 85% 10%, #a855f7aa, transparent 45%), linear-gradient(#1e1b4b, #4c1d95);
+  }
+  main {
+    display: flex;
+    align-items: center;
+    gap: 70px;
+    height: 100%;
+    padding: 0 80px;
+  }
+  img {
+    width: 330px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 128px;
+    line-height: 1;
+  }
+  p {
+    margin: 26px 0 0;
+    font-size: 42px;
+    line-height: 1.3;
+    color: #e0e7ff;
+  }
+</style>
+<main>
+  <img src="../../apps/dashboard/public/icon.svg" alt="" />
+  <div>
+    <h1>Yukora</h1>
+    <p id="text"></p>
+  </div>
+</main>
+<script>
+  const en = location.search.includes('en');
+  document.getElementById('text').textContent = en
+    ? 'The Discord bot for moderation, community and voice channels'
+    : 'Der Discord-Bot für Moderation, Community und Sprachkanäle';
+</script>

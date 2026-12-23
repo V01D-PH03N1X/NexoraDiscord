@@ -1,9 +1,16 @@
 import { LEGAL_UPDATED, LegalLayout, OperatorAddress, getOperator } from '@/components/legal';
 import { getServerT } from '@/lib/i18n-server';
+import { publicMetadata } from '@/lib/seo';
 
 export async function generateMetadata() {
   const t = await getServerT();
-  return { title: t('Datenschutz') };
+  return publicMetadata({
+    path: '/privacy',
+    title: t('Datenschutz'),
+    description: t(
+      'Welche Daten der Discord-Bot Yukora und sein Dashboard verarbeiten, wie lange sie gespeichert werden und welche Rechte du hast.',
+    ),
+  });
 }
 export const dynamic = 'force-dynamic';
 
