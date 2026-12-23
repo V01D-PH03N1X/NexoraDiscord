@@ -49,11 +49,11 @@ export async function logEvent(
   }
 }
 
-const userLine = (u: { id: string; tag?: string } | null | undefined) =>
+export const userLine = (u: { id: string; tag?: string } | null | undefined) =>
   u ? `<@${u.id}> · ${u.tag ?? u.id}` : 'Unbekannt';
 
 /** Ermittelt den Auslöser einer Aktion über das Audit-Log (best effort, erfordert „Audit-Log anzeigen“). */
-async function executor(guild: Guild, type: AuditLogEvent, targetId: string): Promise<string | null> {
+export async function executor(guild: Guild, type: AuditLogEvent, targetId: string): Promise<string | null> {
   const logs = await guild.fetchAuditLogs({ type, limit: 5 }).catch(() => null);
   const entry = logs?.entries.find(
     (e) => (e.target as { id?: string } | null)?.id === targetId && Date.now() - e.createdTimestamp < 10_000,

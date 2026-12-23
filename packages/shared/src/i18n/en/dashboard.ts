@@ -1018,6 +1018,8 @@ export const EN_DASHBOARD: Catalog = {
   'Twitch-Streams, YouTube-Videos, RSS-Feeds und kostenlose Spiele-Aktionen.':
     'Twitch streams, YouTube videos, RSS feeds and free game promotions.',
   Typ: 'Type',
+  'Über 30 Server-Ereignisse, verteilt auf mehrere Log-Kanäle mit eigener Auswahl.':
+    'Over 30 server events, spread across several log channels, each with its own selection.',
   'über Bot-Rolle': 'above bot role',
   'Überall abmelden': 'Log out everywhere',
   'Übermäßig kombinierte Zeichen': 'Excessive combining characters',
@@ -1427,11 +1429,12 @@ export const EN_DASHBOARD: Catalog = {
     '{price} per month. Renews monthly and can be cancelled at any time effective at the end of the paid month.',
   '{price} pro Jahr. Kündbar zum Ende des ersten Jahres, danach jederzeit mit einem Monat Frist.':
     '{price} per year. Can be cancelled effective at the end of the first year, after that at any time with one month’s notice.',
-  'Timeout aufgehoben': 'Timeout removed',
-  Gesperrt: 'Locked',
-  Entsperrt: 'Unlocked',
+  'Nachricht angepinnt/losgelöst': 'Message pinned/unpinned',
+  'Emojis geändert': 'Emojis changed',
+  'Sticker geändert': 'Stickers changed',
+  'Webhooks geändert': 'Webhooks changed',
+  'Für Timeouts, Kicks, Pins, Emojis, Sticker, Webhooks und neue Bots braucht Yukora die Berechtigung „Audit-Log anzeigen“.':
+    'For timeouts, kicks, pins, emojis, stickers, webhooks and new bots, Yukora needs the “View Audit Log” permission.',
   '@Rolle': '@Role',
   '#kanal': '#channel',
-  'Über 20 Server-Ereignisse, verteilt auf mehrere Log-Kanäle mit eigener Auswahl.':
-    'Over 20 server events, spread across several log channels, each with its own selection.',
 };

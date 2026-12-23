@@ -18,10 +18,14 @@ export const LOG_EVENT_LABEL: Record<LogEvent, string> = {
   messageDelete: 'Nachricht gelöscht',
   messageEdit: 'Nachricht bearbeitet',
   messageBulkDelete: 'Massenlöschung',
+  messagePin: 'Nachricht angepinnt/losgelöst',
   memberJoin: 'Beitritt',
   memberLeave: 'Austritt',
   memberBan: 'Bann',
   memberUnban: 'Entbannung',
+  memberKick: 'Kick',
+  memberTimeout: 'Timeout verhängt',
+  memberTimeoutRemove: 'Timeout aufgehoben',
   memberRoleUpdate: 'Rollenänderung',
   memberNicknameUpdate: 'Nickname geändert',
   memberAvatarUpdate: 'Server-Avatar geändert',
@@ -31,6 +35,9 @@ export const LOG_EVENT_LABEL: Record<LogEvent, string> = {
   channelCreate: 'Kanal erstellt',
   channelDelete: 'Kanal gelöscht',
   channelUpdate: 'Kanal geändert',
+  threadCreate: 'Thread erstellt',
+  threadDelete: 'Thread gelöscht',
+  threadUpdate: 'Thread bearbeitet',
   voiceJoin: 'Voice beigetreten',
   voiceLeave: 'Voice verlassen',
   voiceMove: 'Voice gewechselt',
@@ -38,11 +45,15 @@ export const LOG_EVENT_LABEL: Record<LogEvent, string> = {
   guildUpdate: 'Server geändert',
   inviteCreate: 'Einladung erstellt',
   inviteDelete: 'Einladung gelöscht',
+  emojiUpdate: 'Emojis geändert',
+  stickerUpdate: 'Sticker geändert',
+  webhookUpdate: 'Webhooks geändert',
+  botAdd: 'Bot hinzugefügt',
   moderationAction: 'Moderationsaktion',
 };
 
-const GROUPS: { label: string; events: LogEvent[] }[] = [
-  { label: 'Nachrichten', events: ['messageDelete', 'messageEdit', 'messageBulkDelete'] },
+export const LOG_EVENT_GROUPS: { label: string; events: LogEvent[] }[] = [
+  { label: 'Nachrichten', events: ['messageDelete', 'messageEdit', 'messageBulkDelete', 'messagePin'] },
   {
     label: 'Mitglieder',
     events: [
@@ -50,6 +61,9 @@ const GROUPS: { label: string; events: LogEvent[] }[] = [
       'memberLeave',
       'memberBan',
       'memberUnban',
+      'memberKick',
+      'memberTimeout',
+      'memberTimeoutRemove',
       'memberRoleUpdate',
       'memberNicknameUpdate',
       'memberAvatarUpdate',
@@ -67,8 +81,13 @@ const GROUPS: { label: string; events: LogEvent[] }[] = [
       'guildUpdate',
       'inviteCreate',
       'inviteDelete',
+      'emojiUpdate',
+      'stickerUpdate',
+      'webhookUpdate',
+      'botAdd',
     ],
   },
+  { label: 'Threads', events: ['threadCreate', 'threadDelete', 'threadUpdate'] },
   { label: 'Voice', events: ['voiceJoin', 'voiceLeave', 'voiceMove', 'voiceStateUpdate'] },
   { label: 'Moderation', events: ['moderationAction'] },
 ];
@@ -113,6 +132,11 @@ function LoggingForm({ f, limit }: { f: any; limit: number }) {
           </Button>
         }
       >
+        <Alert variant="info">
+          {t(
+            'Für Timeouts, Kicks, Pins, Emojis, Sticker, Webhooks und neue Bots braucht Yukora die Berechtigung „Audit-Log anzeigen“.',
+          )}
+        </Alert>
         {atLimit && <Alert variant="info">{t('Mit Premium sind mehr Log-Kanäle möglich.')}</Alert>}
         {routes.fields.length === 0 && (
           <p className="text-sm text-muted-foreground">{t('Noch kein Log-Kanal eingerichtet.')}</p>
@@ -155,7 +179,7 @@ function LoggingForm({ f, limit }: { f: any; limit: number }) {
                   field.onChange(on ? [...val, e] : val.filter((x) => x !== e));
                 return (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {GROUPS.map((g) => (
+                    {LOG_EVENT_GROUPS.map((g) => (
                       <div key={g.label}>
                         <label className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           <Checkbox

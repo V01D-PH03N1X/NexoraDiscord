@@ -375,12 +375,12 @@ const LOG_BITS: { bit: number; name: string; group: CarlLogGroup; event: LogEven
   { bit: 131072, name: 'roleupdate', group: 'server', event: 'roleUpdate' },
   { bit: 262144, name: 'roledelete', group: 'server', event: 'roleDelete' },
   { bit: 524288, name: 'serverupdate', group: 'server', event: 'guildUpdate' },
-  { bit: 1048576, name: 'emoji', group: 'server', event: null },
-  { bit: 4194304, name: 'timeout', group: 'member', event: null },
-  { bit: 8388608, name: 'removetimeout', group: 'member', event: null },
-  { bit: 16777216, name: 'threadcreate', group: 'server', event: null },
-  { bit: 33554432, name: 'threadupdate', group: 'server', event: null },
-  { bit: 67108864, name: 'threaddelete', group: 'server', event: null },
+  { bit: 1048576, name: 'emoji', group: 'server', event: 'emojiUpdate' },
+  { bit: 4194304, name: 'timeout', group: 'member', event: 'memberTimeout' },
+  { bit: 8388608, name: 'removetimeout', group: 'member', event: 'memberTimeoutRemove' },
+  { bit: 16777216, name: 'threadcreate', group: 'server', event: 'threadCreate' },
+  { bit: 33554432, name: 'threadupdate', group: 'server', event: 'threadUpdate' },
+  { bit: 67108864, name: 'threaddelete', group: 'server', event: 'threadDelete' },
 ];
 const LOG_MAX = 134217727;
 

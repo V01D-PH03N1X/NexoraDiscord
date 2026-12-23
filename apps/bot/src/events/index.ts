@@ -4,6 +4,7 @@ import { Events, Guild, type Client } from 'discord.js';
 import type { BotContext } from '../lib/context.js';
 import { handleJoinProtection } from '../modules/automod.js';
 import { handleCamOnlyVoiceState, startCamOnly } from '../modules/cam-only.js';
+import { registerAuditLogging } from '../modules/logging-audit.js';
 import { registerLogging } from '../modules/logging.js';
 import {
   applyJoinRoles,
@@ -66,7 +67,8 @@ function guildIdOf(arg: unknown): string | null {
 function localizeEvents(ctx: BotContext, client: Client): void {
   const emit = client.emit.bind(client) as (event: string, ...args: unknown[]) => boolean;
   (client as unknown as { emit: typeof emit }).emit = (event, ...args) => {
-    const guildId = guildIdOf(args[0]);
+    // Audit-Log-Einträge kennen ihren Server nicht, er kommt als zweites Argument
+    const guildId = guildIdOf(args[0]) ?? (args[1] instanceof Guild ? args[1].id : null);
     if (guildId) return withLocale(ctx.settings.localeOf(guildId), () => emit(event, ...args));
     const userLocale = (args[0] as { locale?: string } | undefined)?.locale;
     if (typeof userLocale === 'string') return withLocale(pickLocale(userLocale), () => emit(event, ...args));
@@ -178,6 +180,7 @@ export function registerEvents(ctx: BotContext, client: Client): void {
   );
 
   registerLogging(ctx, client);
+  registerAuditLogging(ctx, client);
 
   client.once(
     Events.ClientReady,

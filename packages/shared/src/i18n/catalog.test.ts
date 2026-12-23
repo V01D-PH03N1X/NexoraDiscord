@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { LOG_EVENTS } from '../schemas/modules.js';
 import { EN_API } from './en/api.js';
 import { EN_BOT } from './en/bot.js';
 import { EN_COMMON } from './en/common.js';
@@ -62,5 +63,15 @@ describe('englische Kataloge', () => {
       .filter(([k, v]) => vars(k) !== vars(v))
       .map(([k]) => k);
     expect(broken).toEqual([]);
+  });
+
+  it('kennen jedes Log-Ereignis, und das Dashboard bietet jedes genau einmal an', () => {
+    const src = readFileSync(join(ROOT, 'apps/dashboard/src/components/modules/logging.tsx'), 'utf8');
+    const groups = src.slice(src.indexOf('LOG_EVENT_GROUPS:'), src.indexOf('export function LoggingPage'));
+    for (const e of LOG_EVENTS) {
+      expect(groups.split(`'${e}'`), e).toHaveLength(2);
+      const label = src.match(new RegExp(`\\b${e}: '([^']+)'`))?.[1] ?? '';
+      expect(label in all || same.has(label), `${e}: ${label}`).toBe(true);
+    }
   });
 });

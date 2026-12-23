@@ -141,7 +141,11 @@ describe('Carl-bot: Logging', () => {
     expect(decodeCarlLogCode('3')?.events.message).toEqual(['messageDelete', 'messageEdit']);
     const all = decodeCarlLogCode(' 134217727 ')!;
     expect(all.events.voice).toEqual(['voiceJoin', 'voiceMove', 'voiceLeave']);
-    expect(all.unsupported).toContain('emoji');
+    expect(all.unsupported).toEqual([]);
+    expect(all.events.member).toEqual(expect.arrayContaining(['memberTimeout', 'memberTimeoutRemove']));
+    expect(all.events.server).toEqual(
+      expect.arrayContaining(['emojiUpdate', 'threadCreate', 'threadUpdate', 'threadDelete']),
+    );
     // „default“ laut Doku: Nachrichten, Mitglieder, Beitritte
     const def = decodeCarlLogCode('1023')!;
     expect([def.events.server, def.events.voice, def.unsupported]).toEqual([[], [], []]);

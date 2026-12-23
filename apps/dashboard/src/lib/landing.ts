@@ -43,7 +43,7 @@ export const LANDING_FEATURES: { title: string; items: LandingFeature[] }[] = [
       {
         icon: ScrollText,
         title: 'Logging',
-        text: 'Über 20 Server-Ereignisse, verteilt auf mehrere Log-Kanäle mit eigener Auswahl.',
+        text: 'Über 30 Server-Ereignisse, verteilt auf mehrere Log-Kanäle mit eigener Auswahl.',
       },
       {
         icon: Eraser,

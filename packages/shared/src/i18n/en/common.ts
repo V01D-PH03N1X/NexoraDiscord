@@ -253,4 +253,12 @@ export const EN_COMMON: Catalog = {
     'If you requested that the services begin during the withdrawal period, you must pay us a reasonable amount corresponding to the proportion of services already provided up to the time you notify us of exercising your right of withdrawal, compared with the total scope of services provided for in the contract.',
   'Ich verlange ausdrücklich, dass Premium sofort und damit vor Ablauf der Widerrufsfrist beginnt. Mir ist bekannt, dass ich bei einem Widerruf die bis dahin genutzte Zeit anteilig bezahle und dass mein Widerrufsrecht erlischt, sobald die Leistung vollständig erbracht ist.':
     'I expressly request that Premium starts immediately and therefore before the withdrawal period ends. I am aware that if I withdraw, I pay pro rata for the time used until then, and that my right of withdrawal expires once the service has been fully provided.',
+  'Timeout aufgehoben': 'Timeout removed',
+  Entsperrt: 'Unlocked',
+  Gesperrt: 'Locked',
+  'Timeout verhängt': 'Timeout applied',
+  'Thread erstellt': 'Thread created',
+  'Thread gelöscht': 'Thread deleted',
+  'Thread bearbeitet': 'Thread edited',
+  'Bot hinzugefügt': 'Bot added',
 };
