@@ -18,14 +18,14 @@
 6. `https://<domain>` öffnen, anmelden, Bot einladen.
 7. Prüfen: `docker compose run --rm bot node apps/bot/dist/doctor.js` (Intents, Commands, Rechte, DB, Redis – siehe OPERATIONS.md).
 
-**Wichtig:** Im Discord Developer Portal unter *Bot → Privileged Gateway Intents* „Server Members Intent“ und
+**Wichtig:** Im Discord Developer Portal unter _Bot → Privileged Gateway Intents_ „Server Members Intent“ und
 „Message Content Intent“ aktivieren. Ohne sie lehnt Discord die Verbindung ab – der Bot erscheint dann offline und das Dashboard meldet ihn als „nicht auf dem Server“.
 
 ## Stripe (optional)
 
-1. Produkte „Premium“ und „Premium Plus“ mit je einem Monats- und Jahrespreis anlegen, Preis-IDs in `STRIPE_PRICE_*` eintragen.
+1. `STRIPE_SECRET_KEY` in `.env` eintragen und Produkte samt Preisen anlegen lassen: `docker compose run --rm --no-deps api node apps/api/dist/stripe-setup.js` (mit Live-Schlüssel zusätzlich `--live`). Die ausgegebenen Preis-IDs in `STRIPE_PRICE_*` übernehmen. Mehrfaches Ausführen legt nichts doppelt an.
 2. Webhook-Endpunkt `https://<domain>/api/billing/webhook` mit den Events `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.paid`, `invoice.payment_failed`, `invoice.finalized`; Signing-Secret in `STRIPE_WEBHOOK_SECRET`.
-3. Kundenportal in Stripe aktivieren (Kündigung, Zahlungsmethode).
+3. Kundenportal in Stripe aktivieren (Kündigung, Zahlungsmethode, Tarifwechsel nur zwischen den Preisen aus Schritt 1; Mengenänderung aus). Bei einem Wechsel auf einen kleineren Tarif behalten die zuerst zugewiesenen Server Premium, überzählige werden freigegeben.
 
 Ohne Stripe-Variablen ist Online-Zahlung deaktiviert; Premium kann im Admin-Bereich manuell vergeben werden.
 

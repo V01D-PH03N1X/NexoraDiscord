@@ -129,35 +129,50 @@ export async function billingRoutes(app: FastifyInstance) {
       req.body,
     );
     await assertGuildAccess(app, s.userId, body.guildId);
-    const sub = await prisma.subscription.findFirst({
-      where: { id: body.subscriptionId, userId: s.userId, status: { in: [...ACTIVE] } },
-      include: { guilds: true },
-    });
-    if (!sub) throw notFound(t('Aktives Abonnement'));
-    if (sub.guilds.length >= GUILD_SLOTS[sub.tier])
-      throw new ApiError(409, 'NO_SLOTS', t('Alle Server-Slots dieses Abonnements sind belegt'));
-    const guild = await prisma.guild.findUnique({ where: { id: body.guildId } });
-    if (!guild) throw new ApiError(409, 'BOT_NOT_IN_GUILD', t('Der Bot ist nicht auf diesem Server'));
-    const existing = await prisma.guildPremium.findUnique({ where: { guildId: body.guildId } });
-    if (
-      existing &&
-      existing.subscriptionId !== sub.id &&
-      (!existing.expiresAt || existing.expiresAt > new Date())
-    ) {
-      throw new ApiError(409, 'ALREADY_PREMIUM', t('Dieser Server hat bereits Premium'));
-    }
-    await prisma.guildPremium.upsert({
-      where: { guildId: body.guildId },
-      create: {
-        guildId: body.guildId,
-        tier: sub.tier,
-        subscriptionId: sub.id,
-        expiresAt: sub.currentPeriodEnd,
-      },
-      update: { tier: sub.tier, subscriptionId: sub.id, expiresAt: sub.currentPeriodEnd, grantedById: null },
+    await prisma.$transaction(async (tx) => {
+      // Zeile des Abos sperren: Gleichzeitige Zuweisungen und Tarifwechsel laufen nacheinander,
+      // sonst könnten parallele Anfragen dieselben freien Slots mehrfach belegen.
+      await tx.$queryRaw`SELECT "id" FROM "Subscription" WHERE "id" = ${body.subscriptionId} AND "userId" = ${s.userId} FOR UPDATE`;
+      const sub = await tx.subscription.findFirst({
+        where: { id: body.subscriptionId, userId: s.userId, status: { in: [...ACTIVE] } },
+        include: { guilds: true },
+      });
+      if (!sub) throw notFound(t('Aktives Abonnement'));
+      if (sub.guilds.length >= GUILD_SLOTS[sub.tier])
+        throw new ApiError(409, 'NO_SLOTS', t('Alle Server-Slots dieses Abonnements sind belegt'));
+      const guild = await tx.guild.findUnique({ where: { id: body.guildId } });
+      if (!guild) throw new ApiError(409, 'BOT_NOT_IN_GUILD', t('Der Bot ist nicht auf diesem Server'));
+      const existing = await tx.guildPremium.findUnique({ where: { guildId: body.guildId } });
+      if (
+        existing &&
+        existing.subscriptionId !== sub.id &&
+        (!existing.expiresAt || existing.expiresAt > new Date())
+      ) {
+        throw new ApiError(409, 'ALREADY_PREMIUM', t('Dieser Server hat bereits Premium'));
+      }
+      await tx.guildPremium.upsert({
+        where: { guildId: body.guildId },
+        create: {
+          guildId: body.guildId,
+          tier: sub.tier,
+          subscriptionId: sub.id,
+          expiresAt: sub.currentPeriodEnd,
+        },
+        update: {
+          tier: sub.tier,
+          subscriptionId: sub.id,
+          expiresAt: sub.currentPeriodEnd,
+          grantedById: null,
+        },
+      });
     });
     await invalidateEntitlements(app, body.guildId);
-    await audit(app, { guildId: body.guildId, actorId: s.userId, action: 'premium.assign', target: sub.id });
+    await audit(app, {
+      guildId: body.guildId,
+      actorId: s.userId,
+      action: 'premium.assign',
+      target: body.subscriptionId,
+    });
     return { ok: true };
   });
 
@@ -192,6 +207,17 @@ export async function billingRoutes(app: FastifyInstance) {
   });
 }
 
+/**
+ * Endet das Abo mit der laufenden Periode? Im flexiblen Abrechnungsmodus setzt Stripe bei einer Kündigung
+ * nur `cancel_at`; `cancel_at_period_end` bleibt false. Ein späteres Enddatum zählt nicht, weil bis dahin
+ * noch einmal abgebucht wird.
+ */
+function endsWithPeriod(sub: Stripe.Subscription): boolean {
+  if (sub.cancel_at_period_end) return true;
+  const periodEnd = sub.items.data[0]?.current_period_end;
+  return sub.cancel_at !== null && periodEnd !== undefined && sub.cancel_at <= periodEnd;
+}
+
 async function syncSubscription(app: FastifyInstance, sub: Stripe.Subscription): Promise<void> {
   const { prisma } = app.deps;
   const userId = sub.metadata.userId;
@@ -200,30 +226,50 @@ async function syncSubscription(app: FastifyInstance, sub: Stripe.Subscription):
   const tier = tierForPrice(app, item?.price.id) ?? (sub.metadata.tier as PlanTier | undefined) ?? 'PREMIUM';
   const periodEnd = item?.current_period_end ? new Date(item.current_period_end * 1000) : null;
   const status = mapStatus(sub.status);
-  const row = await prisma.subscription.upsert({
-    where: { stripeSubscriptionId: sub.id },
-    create: {
-      userId,
-      tier,
-      status,
-      provider: 'stripe',
-      interval: item?.price.recurring?.interval ?? null,
-      stripeSubscriptionId: sub.id,
-      currentPeriodEnd: periodEnd,
-      cancelAtPeriodEnd: sub.cancel_at_period_end,
-    },
-    update: { tier, status, currentPeriodEnd: periodEnd, cancelAtPeriodEnd: sub.cancel_at_period_end },
-  });
-  // Zugewiesene Server aktualisieren (Stufe/Ablauf) bzw. bei Ende freigeben.
-  const guilds = await prisma.guildPremium.findMany({ where: { subscriptionId: row.id } });
-  if (status === 'CANCELED' || status === 'EXPIRED') {
-    await prisma.guildPremium.deleteMany({ where: { subscriptionId: row.id } });
-  } else {
-    await prisma.guildPremium.updateMany({
+  const cancelAtPeriodEnd = endsWithPeriod(sub);
+  // Das Upsert sperrt die Zeile des Abos bis zum Ende der Transaktion (siehe /assign).
+  const { row, guilds, excess } = await prisma.$transaction(async (tx) => {
+    const row = await tx.subscription.upsert({
+      where: { stripeSubscriptionId: sub.id },
+      create: {
+        userId,
+        tier,
+        status,
+        provider: 'stripe',
+        interval: item?.price.recurring?.interval ?? null,
+        stripeSubscriptionId: sub.id,
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd,
+      },
+      update: { tier, status, currentPeriodEnd: periodEnd, cancelAtPeriodEnd },
+    });
+    const guilds = await tx.guildPremium.findMany({
+      where: { subscriptionId: row.id },
+      orderBy: [{ createdAt: 'asc' }, { guildId: 'asc' }],
+    });
+    // Zugewiesene Server bei Ende freigeben, sonst Stufe und Ablauf aktualisieren.
+    if (status === 'CANCELED' || status === 'EXPIRED') {
+      await tx.guildPremium.deleteMany({ where: { subscriptionId: row.id } });
+      return { row, guilds, excess: [] };
+    }
+    // Kleinerer Tarif: Nur so viele Server behalten Premium, wie Slots bezahlt sind (zuerst zugewiesene zuerst).
+    const excess = guilds.slice(GUILD_SLOTS[tier]).map((g) => g.guildId);
+    if (excess.length > 0)
+      await tx.guildPremium.deleteMany({ where: { subscriptionId: row.id, guildId: { in: excess } } });
+    await tx.guildPremium.updateMany({
       where: { subscriptionId: row.id },
       data: { tier, expiresAt: periodEnd },
     });
-  }
+    return { row, guilds, excess };
+  });
+  for (const guildId of excess)
+    await audit(app, {
+      guildId,
+      actorId: userId,
+      action: 'premium.unassign',
+      target: row.id,
+      metadata: { reason: 'plan_change', tier },
+    });
   for (const g of guilds) await invalidateEntitlements(app, g.guildId);
 }
 
@@ -241,7 +287,12 @@ export async function handleStripeEvent(app: FastifyInstance, event: Stripe.Even
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
     case 'customer.subscription.deleted':
-      await syncSubscription(app, event.data.object);
+      // Stripe garantiert keine Reihenfolge: aktuellen Stand abrufen, damit ein verspätetes Event
+      // keinen alten (größeren) Tarif wiederherstellt.
+      await syncSubscription(
+        app,
+        stripe ? await stripe.subscriptions.retrieve(event.data.object.id) : event.data.object,
+      );
       break;
     case 'invoice.paid':
     case 'invoice.payment_failed':

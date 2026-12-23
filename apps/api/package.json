@@ -7,6 +7,7 @@
     "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
     "build": "tsup",
     "start": "node dist/main.js",
+    "stripe:setup": "tsx --env-file-if-exists=../../.env src/stripe-setup.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
