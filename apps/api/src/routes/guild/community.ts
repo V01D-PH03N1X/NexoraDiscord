@@ -1,7 +1,7 @@
 import {
   t,
   cacheKeys,
-  daysUntilBirthday,
+  upcomingBirthdays,
   levelFromXp,
   validateBirthday,
   type AutoPurgeStatus,
@@ -12,7 +12,7 @@ import { audit } from '../../lib/audit.js';
 import { sendBotCommand } from '../../lib/bot-bridge.js';
 import { assertGuildChannels } from '../../lib/discord-data.js';
 import { badRequest, notFound, parse } from '../../lib/errors.js';
-import { getSettings } from '../../lib/guild-cache.js';
+import { getSettings, publishConfigChange } from '../../lib/guild-cache.js';
 
 const snow = z.string().regex(/^\d{17,20}$/);
 
@@ -207,19 +207,17 @@ export async function guildCommunityRoutes(app: FastifyInstance) {
     const { guildId } = req.params as { guildId: string };
     const settings = await getSettings(app, guildId);
     const rows = await prisma.birthday.findMany({ where: { guildId }, take: 5000 });
-    const now = new Date();
-    return rows
-      .map((b) => ({
-        userId: b.userId,
-        username: b.username,
-        month: b.month,
-        day: b.day,
-        // Geburtsjahr wird im Dashboard nicht angezeigt (Datensparsamkeit) – nur ob eines hinterlegt ist
-        hasYear: b.year !== null,
-        timezone: b.timezone,
-        daysUntil: daysUntilBirthday(b, now, b.timezone ?? settings.configs.general.timezone),
-      }))
-      .sort((a, b) => a.daysUntil - b.daysUntil);
+    const { general, birthdays } = settings.configs;
+    return upcomingBirthdays(rows, new Date(), general.timezone, birthdays.useMemberTimezone).map((b) => ({
+      userId: b.userId,
+      username: b.username,
+      month: b.month,
+      day: b.day,
+      // Geburtsjahr wird im Dashboard nicht angezeigt (Datensparsamkeit) – nur ob eines hinterlegt ist
+      hasYear: b.year !== null,
+      timezone: b.timezone,
+      daysUntil: b.daysUntil,
+    }));
   });
 
   app.put('/birthdays/:userId', async (req) => {
@@ -255,6 +253,7 @@ export async function guildCommunityRoutes(app: FastifyInstance) {
       create: { guildId, userId, ...data },
       update: data,
     });
+    await publishConfigChange(app, guildId, 'birthdays', req.session!.userId);
     await audit(app, { guildId, actorId: req.session!.userId, action: 'birthday.set', target: userId });
     return { ok: true };
   });
@@ -264,6 +263,7 @@ export async function guildCommunityRoutes(app: FastifyInstance) {
     parse(snow, userId);
     const res = await prisma.birthday.deleteMany({ where: { guildId, userId } });
     if (res.count === 0) throw notFound(t('Geburtstag'));
+    await publishConfigChange(app, guildId, 'birthdays', req.session!.userId);
     await audit(app, { guildId, actorId: req.session!.userId, action: 'birthday.delete', target: userId });
     return reply.code(204).send();
   });

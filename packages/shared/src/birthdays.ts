@@ -1,6 +1,6 @@
 /** Reine Hilfsfunktionen für das Geburtstagsmodul (Bot, Worker und API nutzen dieselbe Logik). */
 
-import { t } from '@nexora/shared';
+import { intlLocale, t } from '@nexora/shared';
 export const MONTH_NAMES_DE = [
   'Januar',
   'Februar',
@@ -111,5 +111,26 @@ export function daysUntilBirthday(b: BirthdayLike, now: Date, timeZone: string):
 }
 
 export function formatBirthday(month: number, day: number, year?: number | null): string {
-  return `${day}. ${MONTH_NAMES_DE[month - 1] ?? '?'}${year ? ` ${year}` : ''}`;
+  // Schaltjahr als Platzhalter, damit auch der 29. Februar stimmt
+  const date = new Date(Date.UTC(2000, month - 1, day)).toLocaleDateString(intlLocale(), {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+  return year ? `${date} ${year}` : date;
+}
+
+/** Sortiert nach dem nächsten Geburtstag; bei Gleichstand bleibt die Reihenfolge stabil. */
+export function upcomingBirthdays<B extends BirthdayLike & { userId: string; timezone?: string | null }>(
+  rows: B[],
+  now: Date,
+  guildTimezone: string,
+  useMemberTimezone: boolean,
+): (B & { daysUntil: number })[] {
+  return rows
+    .map((b) => ({
+      ...b,
+      daysUntil: daysUntilBirthday(b, now, (useMemberTimezone && b.timezone) || guildTimezone),
+    }))
+    .sort((a, b) => a.daysUntil - b.daysUntil || a.userId.localeCompare(b.userId));
 }

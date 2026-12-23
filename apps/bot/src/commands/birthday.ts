@@ -1,4 +1,11 @@
-import { t, MONTH_NAMES_DE, daysUntilBirthday, formatBirthday, validateBirthday } from '@nexora/shared';
+import {
+  t,
+  MONTH_NAMES_DE,
+  daysUntilBirthday,
+  formatBirthday,
+  upcomingBirthdays,
+  validateBirthday,
+} from '@nexora/shared';
 import {
   EmbedBuilder,
   PermissionFlagsBits,
@@ -8,6 +15,7 @@ import {
 } from 'discord.js';
 import type { BotContext } from '../lib/context.js';
 import { COLORS, errEmbed, okEmbed } from '../lib/embeds.js';
+import { birthdayLine, refreshBirthdayList } from '../modules/birthday-list.js';
 import type { SlashCommand } from './types.js';
 
 const TIMEZONES: string[] = (() => {
@@ -125,10 +133,11 @@ async function save(ctx: BotContext, i: ChatInputCommandInteraction<'cached'>, u
     create: { guildId: i.guildId, userId: user.id, ...data, timezone: tz },
     update: data,
   });
+  void refreshBirthdayList(ctx, i.guildId);
   const who = self ? t('Dein Geburtstag') : t('Geburtstag von <@{id}>', { id: user.id });
   const zone = tz ? t(' (Zeitzone {tz})', { tz }) : '';
   return i.reply({
-    embeds: [okEmbed(`${who}: **${formatBirthday(month, day, year)}**${zone} gespeichert.`)],
+    embeds: [okEmbed(`${who}: **${formatBirthday(month, day, year)}**${zone} ${t('gespeichert.')}`)],
     ephemeral: true,
     allowedMentions: { parse: [] },
   });
@@ -158,6 +167,7 @@ export const birthdayCommands: SlashCommand[] = [
           return i.reply({ embeds: [errEmbed(t('Dafür brauchst du „Server verwalten“.'))], ephemeral: true });
         const userId = sub === 'remove' ? i.user.id : i.options.getUser('mitglied', true).id;
         const res = await ctx.prisma.birthday.deleteMany({ where: { guildId: i.guildId, userId } });
+        if (res.count) void refreshBirthdayList(ctx, i.guildId);
         return i.reply({
           embeds: [
             res.count
@@ -186,8 +196,12 @@ export const birthdayCommands: SlashCommand[] = [
             ],
             ephemeral: true,
           });
-        const days = daysUntilBirthday(b, new Date(), b.timezone ?? guildTz);
-        const when = days === 0 ? 'heute 🎉' : days === 1 ? 'morgen' : t('in {days} Tagen', { days });
+        const days = daysUntilBirthday(
+          b,
+          new Date(),
+          (rt.settings.configs.birthdays.useMemberTimezone && b.timezone) || guildTz,
+        );
+        const when = days === 0 ? t('🎉 heute') : days === 1 ? t('morgen') : t('in {days} Tagen', { days });
         // Das Geburtsjahr anderer Mitglieder wird nicht angezeigt.
         const date = formatBirthday(b.month, b.day, user.id === i.user.id ? b.year : null);
         return i.reply({
@@ -203,26 +217,23 @@ export const birthdayCommands: SlashCommand[] = [
 
       // upcoming
       const rows = await ctx.prisma.birthday.findMany({ where: { guildId: i.guildId }, take: 5000 });
-      const now = new Date();
-      const list = rows
-        .map((b) => ({ b, days: daysUntilBirthday(b, now, b.timezone ?? guildTz) }))
-        .sort((a, b) => a.days - b.days)
-        .slice(0, 15);
+      const list = upcomingBirthdays(
+        rows,
+        new Date(),
+        guildTz,
+        rt.settings.configs.birthdays.useMemberTimezone,
+      ).slice(0, 15);
       if (list.length === 0)
         return i.reply({
           embeds: [errEmbed(t('Noch keine Geburtstage eingetragen. Nutze `/birthday set`.'))],
           ephemeral: true,
         });
-      const lines = list.map(
-        ({ b, days }) =>
-          `**${formatBirthday(b.month, b.day)}** – <@${b.userId}> ${days === 0 ? '🎉 heute' : `(in ${days} ${days === 1 ? 'Tag' : 'Tagen'})`}`,
-      );
       return i.reply({
         embeds: [
           new EmbedBuilder()
             .setColor(COLORS.brand)
             .setTitle(t('🎂 Nächste Geburtstage'))
-            .setDescription(lines.join('\n')),
+            .setDescription(list.map(birthdayLine).join('\n')),
         ],
         allowedMentions: { parse: [] },
       });

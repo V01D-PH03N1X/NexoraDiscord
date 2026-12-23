@@ -664,4 +664,23 @@ export const EN_BOT: Catalog = {
   Archiviert: 'Archived',
   'Wieder geöffnet': 'Reopened',
   'Erstellt von': 'Created by',
+  'Das Modul „{name}“ ist vom Betreiber vorübergehend abgeschaltet.':
+    'The “{name}” module has been temporarily switched off by the operator.',
+  'Das Modul „{name}“ ist auf diesem Server ausgeschaltet.':
+    'The “{name}” module is switched off on this server.',
+  'Wer den Server verwaltet, schaltet es [im Dashboard]({url}) oben rechts mit „Modul aktiv“ ein.':
+    'Server managers can switch it on [in the dashboard]({url}) with “Module active” at the top right.',
+  'Wer den Server verwaltet, schaltet es im Dashboard oben rechts mit „Modul aktiv“ ein.':
+    'Server managers can switch it on in the dashboard with “Module active” at the top right.',
+  '🎂 Geburtstage': '🎂 Birthdays',
+  'Noch keine Geburtstage eingetragen.': 'No birthdays added yet.',
+  '{count} eingetragen': '{count} added',
+  'Eintragen mit /birthday set': 'Add yours with /birthday set',
+  '🎉 heute': '🎉 today',
+  '(morgen)': '(tomorrow)',
+  morgen: 'tomorrow',
+  'gespeichert.': 'saved.',
+  Zurück: 'Back',
+  Weiter: 'Next',
+  'Die Geburtstagsliste ist ausgeschaltet.': 'The birthday list is switched off.',
 };

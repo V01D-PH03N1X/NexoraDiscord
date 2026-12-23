@@ -309,6 +309,19 @@ describe('Sicherheit der API', () => {
     });
   });
 
+  it('verlangt für die Geburtstagsliste einen Kanal', async () => {
+    const { cookie, csrf } = await sessionCookie();
+    const put = (config: unknown) =>
+      app.inject({
+        method: 'PUT',
+        url: `/guilds/${GUILD_OK}/modules/birthdays`,
+        headers: { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' },
+        payload: { config },
+      });
+    expect((await put({ listEnabled: true })).statusCode).toBe(400);
+    expect((await put({ listEnabled: true, channelId: TEXT })).statusCode).toBe(200);
+  });
+
   it('findet Mitglieder für Erwähnungen, aber nur auf verwaltbaren Servern', async () => {
     const { cookie } = await sessionCookie();
     const get = (path: string, guild = GUILD_OK) =>

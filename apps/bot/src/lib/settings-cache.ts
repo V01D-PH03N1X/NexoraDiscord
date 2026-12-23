@@ -61,7 +61,17 @@ export class SettingsCache {
     if (hit && Date.now() - hit.loadedAt < TTL_MS) return hit;
     const pending = this.loading.get(guildId);
     if (pending) return pending;
-    const p = this.load(guildId).finally(() => this.loading.delete(guildId));
+    const p: Promise<GuildRuntime> = this.load(guildId)
+      .then((runtime) => {
+        // Kam währenddessen eine Änderung, ist dieses Ergebnis schon veraltet: neu laden statt merken
+        if (this.loading.get(guildId) !== p) return this.get(guildId);
+        this.cache.set(guildId, runtime);
+        this.locales.set(guildId, runtime.settings.configs.general.language);
+        return runtime;
+      })
+      .finally(() => {
+        if (this.loading.get(guildId) === p) this.loading.delete(guildId);
+      });
     this.loading.set(guildId, p);
     return p;
   }
@@ -69,9 +79,11 @@ export class SettingsCache {
   invalidate(guildId: string): void {
     if (guildId === '*') {
       this.cache.clear();
+      this.loading.clear();
       void this.loadLocales([...this.locales.keys()]);
     } else {
       this.cache.delete(guildId);
+      this.loading.delete(guildId);
       void this.loadLocales([guildId]);
     }
   }
@@ -126,7 +138,7 @@ export class SettingsCache {
       cmdMap.set(c.name, data);
       for (const alias of data.aliases) if (!cmdMap.has(alias)) cmdMap.set(alias, data);
     }
-    const runtime: GuildRuntime = {
+    return {
       settings,
       entitlements,
       automodRules: rules.map((r) => ({ ...(r.data as unknown as AutomodRuleInput), id: r.id })),
@@ -137,8 +149,5 @@ export class SettingsCache {
       commandPermissions: new Map(perms.map((p) => [p.command, p])),
       loadedAt: Date.now(),
     };
-    this.cache.set(guildId, runtime);
-    this.locales.set(guildId, settings.configs.general.language);
-    return runtime;
   }
 }

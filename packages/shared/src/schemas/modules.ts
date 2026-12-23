@@ -300,6 +300,8 @@ export const birthdaysConfigSchema = z.object({
   message: messageTemplateSchema.default({
     content: '🎂 Alles Gute zum Geburtstag, {user(mention)}!{if({age}!=): Du wirst heute **{age}**.|}',
   }),
+  /** Blätterbare Liste aller Geburtstage, die im selben Kanal immer ganz unten steht. */
+  listEnabled: z.boolean().default(false),
   /** Rolle, die Geburtstagskinder für 24 Stunden erhalten. */
   roleId: snowflake.nullable().default(null),
   /** Uhrzeit (0–23) der Gratulation in der Zeitzone des Mitglieds bzw. des Servers. */

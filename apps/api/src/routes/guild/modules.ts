@@ -98,6 +98,7 @@ async function validateModule(
     case 'birthdays': {
       const c = cfg as ModuleConfig<'birthdays'>;
       await assertGuildChannels(app, guildId, [c.channelId]);
+      if (c.listEnabled && !c.channelId) throw badRequest(t('Wähle einen Kanal für die Geburtstagsliste'));
       if (c.roleId) await assertAssignableRoles(app, guildId, [c.roleId]);
       break;
     }

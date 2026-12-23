@@ -1,12 +1,14 @@
-import { t, EntitlementError, cacheKeys } from '@nexora/shared';
+import { t, EntitlementError, MODULES, cacheKeys, type ModuleKey } from '@nexora/shared';
 import { PermissionFlagsBits, type ChatInputCommandInteraction, type Interaction } from 'discord.js';
 import { COMMAND_MAP } from '../commands/index.js';
 import { handleFunButton } from '../commands/fun.js';
 import { handleTagModal } from '../commands/community.js';
 import type { BotContext } from '../lib/context.js';
+import type { GuildRuntime } from '../lib/settings-cache.js';
 import { errEmbed } from '../lib/embeds.js';
 import { incShardMetric } from '../lib/metrics.js';
 import { ModerationError } from '../lib/moderation.js';
+import { LIST_PREFIX, handleBirthdayListButton } from '../modules/birthday-list.js';
 import { handleRoleButton, handleRoleSelect } from '../modules/reaction-roles.js';
 import { handleVote } from '../modules/suggestions.js';
 import {
@@ -16,6 +18,32 @@ import {
   handleWaitingRoomButton,
 } from '../modules/temp-voice.js';
 
+/** Dashboard-Seiten der Module, die Befehle mitbringen, wenn der Pfad vom Modulnamen abweicht. */
+const MODULE_PAGES: Partial<Record<ModuleKey, string>> = {
+  tempChannels: 'temp-channels',
+  camOnly: 'cam-only',
+  autoPurge: 'auto-purge',
+  customCommands: 'custom-commands',
+  reactionRoles: 'reaction-roles',
+};
+
+/** Erklärt, welches Modul fehlt und wo man es einschaltet. */
+export function moduleOffMessage(ctx: BotContext, rt: GuildRuntime, module: ModuleKey): string {
+  const name = t(MODULES.find((m) => m.key === module)?.name ?? module);
+  if (rt.settings.platformDisabled.includes(module))
+    return t('Das Modul „{name}“ ist vom Betreiber vorübergehend abgeschaltet.', { name });
+  const base = ctx.env.PUBLIC_DASHBOARD_URL?.replace(/\/+$/, '');
+  const url = base && `${base}/servers/${rt.settings.guildId}/${MODULE_PAGES[module] ?? module}`;
+  return [
+    t('Das Modul „{name}“ ist auf diesem Server ausgeschaltet.', { name }),
+    url
+      ? t('Wer den Server verwaltet, schaltet es [im Dashboard]({url}) oben rechts mit „Modul aktiv“ ein.', {
+          url,
+        })
+      : t('Wer den Server verwaltet, schaltet es im Dashboard oben rechts mit „Modul aktiv“ ein.'),
+  ].join('\n');
+}
+
 /** Server-spezifische Befehlsrechte aus dem Dashboard (Command Permissions). */
 async function permissionDenied(
   ctx: BotContext,
@@ -23,8 +51,7 @@ async function permissionDenied(
 ): Promise<string | null> {
   const rt = await ctx.settings.get(i.guildId);
   const cmd = COMMAND_MAP.get(i.commandName);
-  if (cmd?.module && !rt.settings.enabled[cmd.module])
-    return t('Dieses Modul ist auf diesem Server deaktiviert.');
+  if (cmd?.module && !rt.settings.enabled[cmd.module]) return moduleOffMessage(ctx, rt, cmd.module);
   if (cmd?.module === 'fun' && rt.settings.configs.fun.disabledCommands.includes(i.commandName))
     return t('Dieser Befehl ist auf diesem Server deaktiviert.');
   const p = rt.commandPermissions.get(i.commandName);
@@ -92,16 +119,17 @@ export async function handleInteraction(ctx: BotContext, i: Interaction): Promis
       if (i.customId.startsWith('rr:')) return await handleRoleButton(ctx, i);
       if (i.customId.startsWith('sug:')) return await handleVote(ctx, i);
       if (i.customId.startsWith('fun:')) {
-        const s = (await ctx.settings.get(i.guildId)).settings;
-        if (!s.enabled.fun) {
+        const rt = await ctx.settings.get(i.guildId);
+        if (!rt.settings.enabled.fun) {
           await i.reply({
-            embeds: [errEmbed(t('Dieses Modul ist auf diesem Server deaktiviert.'))],
+            embeds: [errEmbed(moduleOffMessage(ctx, rt, 'fun'))],
             ephemeral: true,
           });
           return;
         }
         return await handleFunButton(ctx, i);
       }
+      if (i.customId.startsWith(LIST_PREFIX)) return await handleBirthdayListButton(ctx, i);
       if (i.customId.startsWith('tv:b:')) return await handleTempVoiceButton(ctx, i);
       if (i.customId.startsWith('tv:w:')) return await handleWaitingRoomButton(ctx, i);
       return;

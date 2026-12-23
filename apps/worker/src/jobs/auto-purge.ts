@@ -94,22 +94,24 @@ async function runRule(
   return status.deleted;
 }
 
-/** Nachrichten, die der Bot selbst noch braucht: Reaction Roles, Sticky Messages, offene Vorschläge. */
+/** Nachrichten, die der Bot selbst noch braucht: Reaction Roles, Sticky Messages, Geburtstagsliste, offene Vorschläge. */
 async function protectedMessages(
   ctx: WorkerContext,
   guildId: string,
   channelIds: string[],
 ): Promise<Set<string>> {
   const where = { guildId, channelId: { in: channelIds } };
-  const [rr, sticky, suggestions] = await Promise.all([
+  const [rr, sticky, birthdays, suggestions] = await Promise.all([
     ctx.prisma.reactionRole.findMany({ where, select: { messageId: true } }),
     ctx.prisma.stickyMessage.findMany({ where, select: { lastMessageId: true } }),
+    ctx.prisma.birthdayList.findMany({ where, select: { messageId: true } }),
     ctx.prisma.suggestion.findMany({ where: { ...where, status: 'PENDING' }, select: { messageId: true } }),
   ]);
   return new Set(
     [
       ...rr.map((r) => r.messageId),
       ...sticky.map((s) => s.lastMessageId),
+      ...birthdays.map((b) => b.messageId),
       ...suggestions.map((s) => s.messageId),
     ].filter((id): id is string => Boolean(id)),
   );

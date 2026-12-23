@@ -12,6 +12,7 @@ import type { Redis } from 'ioredis';
 import type { BotContext } from '../lib/context.js';
 import { buildMessage } from '../lib/send.js';
 import { buildTagContext } from '../lib/tag-context.js';
+import { refreshAllBirthdayLists, refreshBirthdayList } from './birthday-list.js';
 import { reconcileCamOnly } from './cam-only.js';
 import { deleteReactionRoleMessage, publishReactionRole } from './reaction-roles.js';
 import { repostSticky } from './sticky.js';
@@ -31,6 +32,12 @@ export function startBridge(ctx: BotContext, sub: Redis): void {
       ctx.settings.invalidate(guildId);
       // Mitglieder können schon in einem neu eingetragenen CamOnly-Kanal sitzen
       if (scope === 'camOnly' || guildId === '*') void reconcileCamOnly(ctx, guildId);
+      // Eintrag, Schalter, Kanal, Farbe oder Sprache geändert
+      if (guildId === '*')
+        void refreshAllBirthdayLists(ctx).catch((err) =>
+          ctx.logger.warn({ err }, 'Geburtstagslisten konnten nicht aktualisiert werden'),
+        );
+      else if (scope === 'birthdays' || scope === 'general') void refreshBirthdayList(ctx, guildId);
       return;
     }
     if (channel !== CHANNELS.botCommand) return;

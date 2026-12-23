@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { audit } from '../lib/audit.js';
 import { decrypt } from '../lib/crypto.js';
 import { ApiError, notFound } from '../lib/errors.js';
+import { publishConfigChange } from '../lib/guild-cache.js';
 import { destroySession, destroyUserSessions, requireSession } from '../lib/session.js';
 import { isPlatformAdmin } from '../lib/users.js';
 import { t } from '@nexora/shared';
@@ -132,6 +133,10 @@ export async function meRoutes(app: FastifyInstance) {
     const user = await prisma.user.findUnique({ where: { id: uid } });
     if (user?.accessTokenEnc)
       await app.deps.oauth.revoke(decrypt(user.accessTokenEnc, app.deps.env.TOKEN_ENCRYPTION_KEY));
+    const birthdayGuilds = await prisma.birthday.findMany({
+      where: { userId: uid },
+      select: { guildId: true },
+    });
     await prisma.$transaction([
       prisma.levelMember.deleteMany({ where: { userId: uid } }),
       prisma.reminder.deleteMany({ where: { userId: uid } }),
@@ -148,6 +153,8 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.auditLog.updateMany({ where: { actorId: uid }, data: { metadata: undefined } }),
       prisma.user.delete({ where: { id: uid } }),
     ]);
+    // Geburtstagslisten auf den betroffenen Servern sofort aktualisieren
+    for (const b of birthdayGuilds) await publishConfigChange(app, b.guildId, 'birthdays', '0');
     await destroyUserSessions(app, uid);
     await destroySession(app, req, reply);
     return reply.status(204).send();

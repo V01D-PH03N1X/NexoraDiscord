@@ -1,6 +1,6 @@
 'use client';
 import { t, MONTH_NAMES_DE, formatBirthday, validateBirthday, type ModuleConfigs } from '@nexora/shared';
-import { Badge, Button, Dialog, EmptyState, Input, NativeSelect, Switch, useToast } from '@nexora/ui';
+import { Alert, Badge, Button, Dialog, EmptyState, Input, NativeSelect, Switch, useToast } from '@nexora/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Cake, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -51,7 +51,7 @@ export function BirthdaysPage() {
 }
 
 function ConfigSections({ f }: { f: Form }) {
-  const sw = (name: 'useMemberTimezone' | 'allowYear' | 'pingMember') => (
+  const sw = (name: 'useMemberTimezone' | 'allowYear' | 'pingMember' | 'listEnabled') => (
     <Controller
       control={f.control}
       name={name}
@@ -115,6 +115,21 @@ function ConfigSections({ f }: { f: Form }) {
             )}
           />
         </div>
+      </Section>
+      <Section title={t('Geburtstagsliste')}>
+        <ToggleRow
+          label={t('Aktuelle Liste im Kanal anzeigen')}
+          description={t(
+            'Zeigt alle eingetragenen Geburtstage zum Durchblättern im Kanal oben. Die Liste bleibt immer ganz unten und aktualisiert sich von selbst.',
+          )}
+        >
+          {sw('listEnabled')}
+        </ToggleRow>
+        {f.watch('listEnabled') && !f.watch('channelId') && (
+          <Alert variant="warning" title={t('Kanal fehlt')}>
+            {t('Wähle oben unter „Gratulation“ einen Kanal, sonst kann die Liste nicht erscheinen.')}
+          </Alert>
+        )}
       </Section>
       <Section title={t('Eintragen')}>
         <div className="grid gap-4 sm:grid-cols-2">

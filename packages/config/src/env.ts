@@ -85,6 +85,8 @@ export function parseShardList(raw: string | undefined): number[] | null {
 export const botEnvSchema = baseEnvSchema
   .merge(discordEnvSchema)
   .extend({
+    /** Für Links ins Dashboard, z. B. wenn ein Modul ausgeschaltet ist. */
+    PUBLIC_DASHBOARD_URL: z.string().url().optional(),
     SHARD_COUNT: z.union([z.literal('auto'), z.coerce.number().int().positive()]).default('auto'),
     /** Shards, die dieser Host startet (Sharding über mehrere Hosts). Leer = alle. */
     SHARD_LIST: z

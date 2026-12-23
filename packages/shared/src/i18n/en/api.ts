@@ -153,4 +153,5 @@ export const EN_API: Catalog = {
   'Bitte bestätige zuerst den sofortigen Beginn von Premium':
     'Please confirm the immediate start of Premium first',
   Mitglied: 'Member',
+  'Wähle einen Kanal für die Geburtstagsliste': 'Choose a channel for the birthday list',
 };

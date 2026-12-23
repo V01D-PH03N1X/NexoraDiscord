@@ -59,6 +59,7 @@ const MODULES = {
       allowYear: true,
       pingMember: true,
       allowedRoleIds: [],
+      listEnabled: false,
     },
   },
 };
@@ -161,4 +162,12 @@ test('Dialog: Tab bleibt im Dialog (Fokusfalle)', async ({ page }) => {
     const inside = await dialog.evaluate((el) => el.contains(document.activeElement));
     expect(inside).toBe(true);
   }
+});
+
+test('Geburtstagsliste: Schalter warnt ohne Kanal', async ({ page }) => {
+  await mockGuild(page);
+  await page.goto(`/servers/${GUILD}/birthdays`);
+  await page.getByRole('switch', { name: 'Aktuelle Liste im Kanal anzeigen' }).click();
+  await expect(page.getByText('Kanal fehlt')).toBeVisible();
+  await expect(page.getByText('Ungespeicherte Änderungen')).toBeVisible();
 });

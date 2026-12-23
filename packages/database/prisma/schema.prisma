@@ -495,6 +495,14 @@ model Birthday {
   @@index([month, day])
 }
 
+/// Aktuelle Nachricht der Geburtstagsliste (höchstens eine pro Server)
+model BirthdayList {
+  guildId   String   @id
+  channelId String
+  messageId String
+  updatedAt DateTime @updatedAt
+}
+
 // ───────────────────────────── Automatisierung ─────────────────────────────
 
 model CustomCommand {

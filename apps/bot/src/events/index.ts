@@ -3,6 +3,7 @@ import { pickLocale } from '@nexora/shared';
 import { Events, Guild, type Client } from 'discord.js';
 import type { BotContext } from '../lib/context.js';
 import { handleJoinProtection } from '../modules/automod.js';
+import { registerBirthdayList } from '../modules/birthday-list.js';
 import { handleCamOnlyVoiceState, startCamOnly } from '../modules/cam-only.js';
 import { registerAuditLogging } from '../modules/logging-audit.js';
 import { registerLogging } from '../modules/logging.js';
@@ -181,6 +182,7 @@ export function registerEvents(ctx: BotContext, client: Client): void {
 
   registerLogging(ctx, client);
   registerAuditLogging(ctx, client);
+  registerBirthdayList(ctx, client);
 
   client.once(
     Events.ClientReady,

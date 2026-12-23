@@ -50,6 +50,7 @@ function context(): WorkerContext {
       guildEntitlementOverride: { findMany: none },
       reactionRole: { findMany: none },
       stickyMessage: { findMany: async () => [{ lastMessageId: sticky }] },
+      birthdayList: { findMany: async () => [] },
       suggestion: { findMany: none },
     },
     redis: {

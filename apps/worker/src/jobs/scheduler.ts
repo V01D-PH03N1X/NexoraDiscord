@@ -199,6 +199,7 @@ export async function purgeGuild(ctx: WorkerContext, guildId: string): Promise<v
     ctx.prisma.tempChannel.deleteMany({ where }),
     ctx.prisma.tempVoicePreference.deleteMany({ where }),
     ctx.prisma.birthday.deleteMany({ where }),
+    ctx.prisma.birthdayList.deleteMany({ where }),
     ctx.prisma.customCommand.deleteMany({ where }),
     ctx.prisma.trigger.deleteMany({ where }),
     ctx.prisma.reminder.deleteMany({ where }),

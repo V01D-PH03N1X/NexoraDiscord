@@ -1475,4 +1475,11 @@ export const EN_DASHBOARD: Catalog = {
   'Neues Video': 'New video',
   Servername: 'Server name',
   'Titel des Beitrags': 'Post title',
+  Geburtstagsliste: 'Birthday list',
+  'Aktuelle Liste im Kanal anzeigen': 'Show a live list in the channel',
+  'Zeigt alle eingetragenen Geburtstage zum Durchblättern im Kanal oben. Die Liste bleibt immer ganz unten und aktualisiert sich von selbst.':
+    'Shows all birthdays as a list with pages in the channel above. The list always stays at the bottom and updates itself.',
+  'Kanal fehlt': 'Channel missing',
+  'Wähle oben unter „Gratulation“ einen Kanal, sonst kann die Liste nicht erscheinen.':
+    'Choose a channel under “Congratulations” above, otherwise the list cannot appear.',
 };
