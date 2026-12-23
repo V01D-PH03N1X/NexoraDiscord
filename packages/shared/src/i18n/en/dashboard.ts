@@ -230,7 +230,6 @@ export const EN_DASHBOARD: Catalog = {
   '250 Custom Commands': '250 custom commands',
   '3 Feeds': '3 feeds',
   '3 Server': '3 servers',
-  '30 Automod-Regeln + Regex': '30 automod rules + regex',
   '365 Tage Statistiken': '365 days of statistics',
   '50 Custom Commands': '50 custom commands',
   '90 Tage Statistiken': '90 days of statistics',
@@ -483,7 +482,6 @@ export const EN_DASHBOARD: Catalog = {
   'Eigenes Embed verwenden': 'Use a custom embed',
   'Ein Begriff pro Zeile. Wird von allen Automod-Regeln des Typs „Beleidigungen/Slurs“ verwendet.':
     'One term per line. Used by all automod rules of type “Insults/slurs”.',
-  'Ein Bot für Moderation, Rollen und Community': 'A bot for moderation, roles and community',
   'Eine Nachricht bleibt immer am Ende des Kanals; der Bot postet sie nach neuen Nachrichten erneut.':
     'A message always stays at the bottom of the channel; the bot reposts it after new messages.',
   'Eine Server-ID pro Zeile. Leer = gilt für alle Server.':
@@ -846,8 +844,6 @@ export const EN_DASHBOARD: Catalog = {
   'Yukora – Discord-Bot für Moderation & Community': 'Yukora – Discord bot for moderation & community',
   'Yukora ist ein Discord-Bot mit Web-Dashboard. Die Nutzung der Grundfunktionen ist kostenlos. Premium-Pakete erweitern Limits und Funktionen für zugewiesene Server.':
     'Yukora is a Discord bot with a web dashboard. The basic features are free to use. Premium plans extend limits and features for assigned servers.',
-  'Yukora vereint Moderation, Automod, Reaction Roles, Logging, Levels und Automatisierung in einem Bot – vollständig konfigurierbar über ein modernes Dashboard.':
-    'Yukora combines moderation, automod, reaction roles, logging, levels and automation in one bot – fully configurable via a modern dashboard.',
   'nicht veröffentlicht': 'not published',
   'Nickname, Profilbild, Banner und Bio des Bots nur für diesen Server anpassen (Discord-Funktion für Server-Profile).':
     "Customize the bot's nickname, avatar, banner and bio for this server only (Discord feature for server profiles).",
@@ -1058,8 +1054,8 @@ export const EN_DASHBOARD: Catalog = {
   'Twitch-Streams, YouTube-Videos, RSS-Feeds und kostenlose Spiele-Aktionen.':
     'Twitch streams, YouTube videos, RSS feeds and free game promotions.',
   Typ: 'Type',
-  'Über 20 Server-Ereignisse in beliebig viele Log-Kanäle mit eigener Auswahl.':
-    'Over 20 server events into any number of log channels, each with its own selection.',
+  'Über 20 Server-Ereignisse, verteilt auf mehrere Log-Kanäle mit eigener Auswahl.':
+    'Over 20 server events, spread across several log channels, each with its own selection.',
   'über Bot-Rolle': 'above bot role',
   'Überall abmelden': 'Log out everywhere',
   'Übermäßig kombinierte Zeichen': 'Excessive combining characters',
@@ -1153,8 +1149,6 @@ export const EN_DASHBOARD: Catalog = {
   'XP bearbeiten': 'Edit XP',
   'XP für Level 1': 'XP for level 1',
   'XP-Vergabe': 'XP gain',
-  'XP, Rollenbelohnungen, Suggestions, Starboard, Sticky Messages und Temp Channels.':
-    'XP, role rewards, suggestions, starboard, sticky messages and temp channels.',
   'z. B. 64': 'e.g. 64',
   'z. B. abc123': 'e.g. abc123',
   'Zahlung erfolgreich': 'Payment successful',
@@ -1193,4 +1187,52 @@ export const EN_DASHBOARD: Catalog = {
   Zuweisen: 'Assign',
   'Zuweisung entfernt': 'Assignment removed',
   'Zuweisung fehlgeschlagen': 'Assignment failed',
+  'Yukora vereint Moderation, Rollen, Levels, Sprachkanäle, Spiele und Automatisierung in einem Bot – auf Deutsch und Englisch, vollständig konfigurierbar über ein modernes Dashboard.':
+    'Yukora combines moderation, roles, levels, voice channels, games and automation in one bot – in English and German, fully configurable from a modern dashboard.',
+  '30 Automod-Regeln, davon 15 mit Regex': '30 automod rules, 15 of them with regex',
+  '25 Feeds': '25 feeds',
+  '100 Feeds': '100 feeds',
+  Neuigkeiten: 'What’s new',
+  'Yukora wächst weiter. Das ist zuletzt dazugekommen:':
+    'Yukora keeps growing. Here is what was added recently:',
+  'Sicherheit & Ordnung': 'Safety & order',
+  'Community & Spaß': 'Community & fun',
+  'Automatisierung & Einrichtung': 'Automation & setup',
+  'Löscht alte Nachrichten pro Kanal von selbst – nach 1 Minute bis 13 Tagen. Angepinntes bleibt auf Wunsch stehen.':
+    'Deletes old messages per channel on its own – after 1 minute to 13 days. Pinned messages can be kept.',
+  'Sprachkanäle nur mit Kamera: Wer sie zu lange auslässt, wird erinnert und dann getrennt.':
+    'Camera-only voice channels: anyone who leaves it off too long gets a reminder and is then disconnected.',
+  'XP, Rollenbelohnungen, Suggestions, Starboard und Sticky Messages.':
+    'XP, role rewards, suggestions, starboard and sticky messages.',
+  'Eigene Sprachkanäle auf Knopfdruck: umbenennen, sperren, einladen und ein Warteraum mit Beitrittsanfragen.':
+    'Personal voice channels at the press of a button: rename, lock, invite, plus a waiting room with join requests.',
+  'Gratulation zur Wunschzeit in der eigenen Zeitzone, dazu eine Geburtstagsrolle für 24 Stunden.':
+    'Birthday wishes at your chosen time in each member’s time zone, plus a birthday role for 24 hours.',
+  'Spiele & Spaß': 'Games & fun',
+  'Tic-Tac-Toe, Slots, Schere-Stein-Papier, Umarmungen, Witze und viele weitere Befehle.':
+    'Tic-tac-toe, slots, rock-paper-scissors, hugs, jokes and many more commands.',
+  Umzugsassistent: 'Migration assistant',
+  'Hilft beim Wechsel von einem anderen Bot: Reaction Roles, Tags, Level und Logging übernehmen.':
+    'Helps you switch from another bot: bring over reaction roles, tags, levels and logging.',
+  'Aus Nexora wird Yukora': 'Nexora is now Yukora',
+  'Neuer Name, neues Logo, derselbe Bot. Alle Einstellungen und Daten bleiben erhalten.':
+    'New name, new logo, same bot. All settings and data are kept.',
+  'Wechsle von deinem bisherigen Bot, ohne ganz von vorn anzufangen.':
+    'Switch from your current bot without starting from scratch.',
+  'Vorhandene Reaction-Role-Nachrichten weiterverwenden': 'Keep using existing reaction role messages',
+  'Tags und Begrüßungstexte übersetzen lassen': 'Have tags and welcome texts converted',
+  'Level samt passender Levelkurve übernehmen': 'Bring over levels with a matching level curve',
+  'AutoPurge, CamOnly und mehr Spaß': 'AutoPurge, cam-only and more fun',
+  'Drei Neuerungen für aufgeräumte Kanäle und lebendige Runden.':
+    'Three additions for tidy channels and lively hangouts.',
+  'AutoPurge löscht alte Nachrichten automatisch (Premium)':
+    'AutoPurge deletes old messages automatically (Premium)',
+  'CamOnly-Kanäle für Runden mit eingeschalteter Kamera': 'Cam-only channels for hangouts with cameras on',
+  '17 neue Befehle, von /tictactoe bis /hug': '17 new commands, from /tictactoe to /hug',
+  'Deutsch und Englisch': 'English and German',
+  'Dashboard, Bot und Slash-Befehle sprechen beide Sprachen. Die Bot-Sprache wählst du pro Server.':
+    'The dashboard, bot and slash commands speak both languages. You choose the bot language per server.',
+  'Temp Voice und Geburtstage': 'Temp Voice and birthdays',
+  'Sprachkanäle, die Mitglieder selbst steuern, und automatische Glückwünsche zum Geburtstag.':
+    'Voice channels that members control themselves, and automatic birthday wishes.',
 };
