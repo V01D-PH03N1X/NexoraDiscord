@@ -2,7 +2,8 @@ import { t, FEATURES, cacheKeys } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
-import { forbidden, notFound, parse } from '../lib/errors.js';
+import { processDeclaration } from '../lib/contracts.js';
+import { badRequest, forbidden, notFound, parse } from '../lib/errors.js';
 import { invalidateEntitlements } from '../lib/guild-cache.js';
 import { destroyUserSessions, requireSession } from '../lib/session.js';
 import { isPlatformAdmin } from '../lib/users.js';
@@ -284,6 +285,64 @@ export async function adminRoutes(app: FastifyInstance) {
     else await redis.del(cacheKeys.maintenance);
     await audit(app, { actorId: actor(req), action: 'admin.maintenance', metadata: body });
     return body;
+  });
+
+  /** Kündigungen und Widerrufe; offene zuerst. */
+  app.get('/declarations', async () => {
+    const [open, rest] = await Promise.all([
+      prisma.contractDeclaration.findMany({
+        where: { status: { in: ['REVIEW', 'AWAITING'] } },
+        orderBy: { createdAt: 'asc' },
+        take: 100,
+      }),
+      prisma.contractDeclaration.findMany({
+        where: { status: { notIn: ['REVIEW', 'AWAITING'] } },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      }),
+    ]);
+    return [...open, ...rest];
+  });
+
+  /**
+   * `approve` führt aus: Widerruf mit voller Erstattung, außerordentliche Kündigung sofort mit anteiliger
+   * Erstattung. `close` schließt ab; eine bereits vorgemerkte ordentliche Kündigung bleibt bestehen.
+   */
+  app.post('/declarations/:id/:action', async (req) => {
+    const { id, action } = parse(
+      z.object({ id: z.string().max(50), action: z.enum(['approve', 'close']) }),
+      req.params,
+    );
+    const { stripeSubscriptionId } = parse(
+      z.object({
+        stripeSubscriptionId: z
+          .string()
+          .regex(/^sub_\w+$/)
+          .optional(),
+      }),
+      req.body ?? {},
+    );
+    const row = await prisma.contractDeclaration.findUnique({ where: { id } });
+    if (!row || !['REVIEW', 'AWAITING'].includes(row.status)) throw notFound(t('Offene Erklärung'));
+    const subId = row.stripeSubscriptionId ?? stripeSubscriptionId;
+    if (action === 'approve' && !subId) throw badRequest(t('Bitte gib die Abo-ID aus Stripe an (sub_…)'));
+    const { count } = await prisma.contractDeclaration.updateMany({
+      where: { id, status: row.status },
+      data:
+        action === 'approve'
+          ? {
+              status: 'PENDING',
+              approved: true,
+              stripeSubscriptionId: subId,
+              lastError: null,
+              outcomeSentAt: null,
+            }
+          : { status: row.kind === 'CANCEL' && row.endsAt ? 'SCHEDULED' : 'DONE' },
+    });
+    if (count === 0) throw notFound(t('Offene Erklärung'));
+    await audit(app, { actorId: actor(req), action: `contract.${action}`, target: id });
+    if (action === 'approve') await processDeclaration(app, id);
+    return prisma.contractDeclaration.findUnique({ where: { id } });
   });
 
   app.get('/errors', async (req) => {

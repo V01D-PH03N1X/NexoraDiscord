@@ -4,6 +4,7 @@ import type { DiscordRest } from '@nexora/discord';
 import type { Redis } from 'ioredis';
 import type Stripe from 'stripe';
 import type { DiscordOAuth } from './discord-oauth.js';
+import type { Mailer } from './mailer.js';
 
 export interface AppDeps {
   env: ApiEnv;
@@ -16,6 +17,8 @@ export interface AppDeps {
   discord: DiscordRest;
   oauth: DiscordOAuth;
   stripe: Stripe | null;
+  /** null, solange kein E-Mail-Versand eingerichtet ist. */
+  mailer: Mailer | null;
   logger: Logger;
 }
 

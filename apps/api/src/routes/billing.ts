@@ -1,9 +1,10 @@
 import { GUILD_SLOTS } from '@nexora/database';
-import { t, PLAN_DISPLAY, PLAN_TIERS, type PlanTier } from '@nexora/shared';
+import { currentLocale, t, PLAN_DISPLAY, PLAN_TIERS, type PlanTier } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import type Stripe from 'stripe';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
+import { sendContractConfirmation, settleSubscription } from '../lib/contracts.js';
 import { ApiError, notFound, parse } from '../lib/errors.js';
 import { invalidateEntitlements } from '../lib/guild-cache.js';
 import { requireSession } from '../lib/session.js';
@@ -103,6 +104,7 @@ export async function billingRoutes(app: FastifyInstance) {
       line_items: [{ price, quantity: 1 }],
       success_url: `${dashboard}/account/billing?success=1`,
       cancel_url: `${dashboard}/account/billing?canceled=1`,
+      metadata: { locale: currentLocale() },
       subscription_data: { metadata: { userId: user.id, tier: body.tier } },
       allow_promotion_codes: true,
     });
@@ -218,13 +220,21 @@ function endsWithPeriod(sub: Stripe.Subscription): boolean {
   return sub.cancel_at !== null && periodEnd !== undefined && sub.cancel_at <= periodEnd;
 }
 
+const subscriptionTier = (app: FastifyInstance, sub: Stripe.Subscription): PlanTier =>
+  tierForPrice(app, sub.items.data[0]?.price.id) ?? (sub.metadata.tier as PlanTier | undefined) ?? 'PREMIUM';
+
 async function syncSubscription(app: FastifyInstance, sub: Stripe.Subscription): Promise<void> {
   const { prisma } = app.deps;
   const userId = sub.metadata.userId;
-  if (!userId) return;
+  // Nach dem Löschen des Kontos gibt es nichts mehr zu aktualisieren
+  if (!userId || !(await prisma.user.findUnique({ where: { id: userId }, select: { id: true } }))) return;
   const item = sub.items.data[0];
-  const tier = tierForPrice(app, item?.price.id) ?? (sub.metadata.tier as PlanTier | undefined) ?? 'PREMIUM';
-  const periodEnd = item?.current_period_end ? new Date(item.current_period_end * 1000) : null;
+  const tier = subscriptionTier(app, sub);
+  const paidUntil = item?.current_period_end ?? null;
+  const cancelUnix = sub.cancel_at ?? (sub.cancel_at_period_end ? paidUntil : null);
+  const cancelAt = cancelUnix === null ? null : new Date(cancelUnix * 1000);
+  // Endet das Abo vor der bezahlten Periode, gilt Premium nur bis dahin (der Rest wird erstattet)
+  const periodEnd = paidUntil === null ? null : new Date(Math.min(paidUntil, cancelUnix ?? paidUntil) * 1000);
   const status = mapStatus(sub.status);
   const cancelAtPeriodEnd = endsWithPeriod(sub);
   // Das Upsert sperrt die Zeile des Abos bis zum Ende der Transaktion (siehe /assign).
@@ -240,8 +250,9 @@ async function syncSubscription(app: FastifyInstance, sub: Stripe.Subscription):
         stripeSubscriptionId: sub.id,
         currentPeriodEnd: periodEnd,
         cancelAtPeriodEnd,
+        cancelAt,
       },
-      update: { tier, status, currentPeriodEnd: periodEnd, cancelAtPeriodEnd },
+      update: { tier, status, currentPeriodEnd: periodEnd, cancelAtPeriodEnd, cancelAt },
     });
     const guilds = await tx.guildPremium.findMany({
       where: { subscriptionId: row.id },
@@ -281,19 +292,26 @@ export async function handleStripeEvent(app: FastifyInstance, event: Stripe.Even
       if (session.subscription && stripe) {
         const sub = await stripe.subscriptions.retrieve(String(session.subscription));
         await syncSubscription(app, sub);
+        // Rechnungsadresse merken: Damit lässt sich ein Widerruf ohne Anmeldung zuordnen
+        const email = session.customer_details?.email;
+        if (email && typeof session.customer === 'string') {
+          const customer = await stripe.customers.retrieve(session.customer);
+          if (!customer.deleted && !customer.email) await stripe.customers.update(customer.id, { email });
+        }
+        await sendContractConfirmation(app, session, sub, subscriptionTier(app, sub));
       }
       break;
     }
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
-    case 'customer.subscription.deleted':
+    case 'customer.subscription.deleted': {
       // Stripe garantiert keine Reihenfolge: aktuellen Stand abrufen, damit ein verspätetes Event
       // keinen alten (größeren) Tarif wiederherstellt.
-      await syncSubscription(
-        app,
-        stripe ? await stripe.subscriptions.retrieve(event.data.object.id) : event.data.object,
-      );
+      const sub = stripe ? await stripe.subscriptions.retrieve(event.data.object.id) : event.data.object;
+      await syncSubscription(app, sub);
+      if (sub.status === 'canceled') await settleSubscription(app, sub.id);
       break;
+    }
     case 'invoice.paid':
     case 'invoice.payment_failed':
     case 'invoice.finalized': {

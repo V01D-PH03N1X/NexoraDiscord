@@ -29,6 +29,10 @@ export class DiscordRest {
   getChannels(guildId: string) {
     return this.rest.get(Routes.guildChannels(guildId)) as Promise<APIChannel[]>;
   }
+  /** Einzelner Kanal, auch Threads und Forenbeiträge (fehlen in `getChannels`). */
+  getChannel(channelId: string) {
+    return this.rest.get(Routes.channel(channelId)) as Promise<APIChannel>;
+  }
   getRoles(guildId: string) {
     return this.rest.get(Routes.guildRoles(guildId)) as Promise<APIRole[]>;
   }

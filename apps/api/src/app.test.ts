@@ -43,6 +43,10 @@ const SHOW_MSG = '700000000000000003';
 const BOARD_MSG = '700000000000000004';
 const GONE_MSG = '700000000000000009';
 const OTHER_TEXT = '500000000000000004';
+const THREAD = '500000000000000005';
+const FOREIGN_THREAD = '500000000000000006';
+const HIDDEN = '500000000000000007';
+const THREAD_MSG = '700000000000000005';
 const importState = {
   adopted: [] as { messageId: string; type: string }[],
   levels: new Map<string, { userId: string; xp: number; level: number }>(),
@@ -166,7 +170,8 @@ beforeAll(async () => {
             { name: GONE_MSG, value: `🎮 <@&${ROLE_OK}>` },
           ]);
         if (id === BOARD_MSG) return embed([], '1. <@123456789012345678> 25xp lvl 0');
-        if (channelId !== TEXT || (id !== MSG && id !== HUMAN_MSG))
+        const inThread = channelId === THREAD && id === THREAD_MSG;
+        if (!inThread && (channelId !== TEXT || (id !== MSG && id !== HUMAN_MSG)))
           throw Object.assign(new Error('Unknown Message'), { status: 404 });
         return {
           id,
@@ -193,6 +198,12 @@ beforeAll(async () => {
         { nick: 'Bob', user: { id: '3', username: 'b1', global_name: null } },
         { nick: 'Bob', user: { id: '4', username: 'b2', global_name: null } },
       ],
+      // Threads stehen bei Discord nicht in der Kanalliste
+      getChannel: async (id: string) => {
+        if (id === THREAD) return { id, type: 11, guild_id: GUILD_OK };
+        if (id === FOREIGN_THREAD) return { id, type: 11, guild_id: GUILD_NO_PERMS };
+        throw Object.assign(new Error('Discord'), { status: id === HIDDEN ? 403 : 404 });
+      },
       getChannels: async () => [
         { id: VOICE, name: 'Cam', type: 2 },
         { id: STAGE, name: 'Stage', type: 13 },
@@ -207,6 +218,7 @@ beforeAll(async () => {
       fakeFetch,
     ),
     stripe: null,
+    mailer: null,
   });
   await app.ready();
 });
@@ -321,6 +333,35 @@ describe('Sicherheit der API', () => {
       ).toBeNull();
     });
 
+    it('liest und übernimmt Nachrichten aus Threads, aber nur aus dem eigenen Server', async () => {
+      const path = '/import/reaction-messages';
+      const ok = await post(path, { link: link(GUILD_OK, THREAD, THREAD_MSG) });
+      expect(ok.json().messages).toMatchObject([{ messageId: THREAD_MSG, channelId: THREAD }]);
+      const board = await post('/import/leaderboard', { link: link(GUILD_OK, THREAD, BOARD_MSG) });
+      expect(board.json()).toHaveLength(1);
+      // Übersicht im Thread: Nachrichten in anderen Kanälen werden weiterhin gefunden
+      const show = await post(path, { link: link(GUILD_OK, THREAD, SHOW_MSG) });
+      expect(show.json().messages).toMatchObject([{ messageId: MSG, channelId: TEXT }]);
+
+      const adopt = (channelId: string) =>
+        post('/reaction-roles/adopt', {
+          messageId: THREAD_MSG,
+          name: 'Thread',
+          channelId,
+          type: 'reaction',
+          message: { content: 'x' },
+          options: [{ emoji: '🎮', roleId: ROLE_OK }],
+        });
+      for (const res of [
+        await post(path, { link: link(GUILD_OK, FOREIGN_THREAD, THREAD_MSG) }),
+        await adopt(FOREIGN_THREAD),
+      ])
+        expect(res.json().error).toBe('INVALID_CHANNEL');
+      expect((await post(path, { link: link(GUILD_OK, HIDDEN) })).json().error).toBe('CHANNEL_NOT_READABLE');
+      expect((await adopt(THREAD)).statusCode).toBe(201);
+      importState.adopted.length = 0;
+    }, 20_000);
+
     it('findet über /reactionrole show alle Nachrichten samt Kanal', async () => {
       const res = await post('/import/reaction-messages', { link: link(GUILD_OK, OTHER_TEXT, SHOW_MSG) });
       expect(res.json()).toMatchObject({
@@ -394,6 +435,19 @@ describe('Sicherheit der API', () => {
       const res = await post('/import/resolve-members', { names: ['alice', 'Bob', 'niemand'] });
       expect(res.json()).toEqual({ alice: '2', Bob: null, niemand: null });
     });
+  });
+
+  it('hält Kündigung und Widerruf auch im Wartungsmodus erreichbar', async () => {
+    await redis.set(cacheKeys.maintenance, 'Wartung');
+    try {
+      expect((await app.inject({ method: 'GET', url: '/guilds' })).statusCode).toBe(503);
+      for (const url of ['/contracts/cancel', '/contracts/withdraw'])
+        expect((await app.inject({ method: 'POST', url, payload: {} })).json().error).toBe(
+          'VALIDATION_ERROR',
+        );
+    } finally {
+      await redis.del(cacheKeys.maintenance);
+    }
   });
 
   it('listet nur verwaltbare Server', async () => {

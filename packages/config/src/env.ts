@@ -50,6 +50,13 @@ export const apiEnvSchema = baseEnvSchema.merge(discordEnvSchema).extend({
   STRIPE_PRICE_PREMIUM_YEARLY: z.string().optional(),
   STRIPE_PRICE_PLUS_MONTHLY: z.string().optional(),
   STRIPE_PRICE_PLUS_YEARLY: z.string().optional(),
+  /** E-Mail-Versand über Resend: Bestätigungen für Käufe, Kündigungen und Widerrufe. */
+  RESEND_API_KEY: z.string().optional(),
+  /** Absender, z. B. Yukora <vertrag@example.com>; die Domain muss bei Resend verifiziert sein. */
+  MAIL_FROM: z.string().optional(),
+  LEGAL_OPERATOR_NAME: z.string().optional(),
+  LEGAL_OPERATOR_ADDRESS: z.string().optional(),
+  LEGAL_CONTACT_EMAIL: z.string().optional(),
   COOKIE_SECURE: bool,
 });
 

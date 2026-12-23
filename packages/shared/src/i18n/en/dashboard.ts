@@ -175,7 +175,6 @@ export const EN_DASHBOARD: Catalog = {
   ' · Reaktionen: {v}': ' · reactions: {v}',
   ' · wiederholt alle {v} h': ' · repeats every {v} h',
   '· Benutzer {userId} ·': '· User {userId} ·',
-  '· Kontakt: {email}': '· Contact: {email}',
   '· zuletzt geprüft:': '· last checked:',
   '({timezone}) · nächste Ausführung:': '({timezone}) · next run:',
   '(Ausgabe durch {require}/{blacklist} blockiert)': '(output blocked by {require}/{blacklist})',
@@ -244,15 +243,11 @@ export const EN_DASHBOARD: Catalog = {
   'Abonnement verwalten': 'Manage subscription',
   'Abonnement widerrufen': 'Revoke subscription',
   Abonnements: 'Subscriptions',
-  'Abonnements verlängern sich automatisch und können jederzeit zum Ende des Abrechnungszeitraums über das Zahlungsportal gekündigt werden.':
-    'Subscriptions renew automatically and can be cancelled at any time, effective at the end of the billing period, via the payment portal.',
   Abonnieren: 'Subscribe',
   Abos: 'Subscriptions',
   Abschied: 'Farewell',
   Abschiedsnachricht: 'Farewell message',
   'Account-Alter': 'Account age',
-  'Aggregierte Tagesstatistiken pro Server (Anzahl Nachrichten, Beitritte usw. – keine Nachrichteninhalte).':
-    'Aggregated daily statistics per server (number of messages, joins etc. – no message content).',
   Akteur: 'Actor',
   Aktion: 'Action',
   'Aktion entfernen': 'Remove action',
@@ -292,7 +287,6 @@ export const EN_DASHBOARD: Catalog = {
   'Alle XP zurücksetzen?': 'Reset all XP?',
   'Alles, was dein Server braucht': 'Everything your server needs',
   'Als Vorlage speichern': 'Save as template',
-  'Anbieter: {name}': 'Provider: {name}',
   'Änderung fehlgeschlagen': 'Change failed',
   'Anfrage fehlgeschlagen ({status})': 'Request failed ({status})',
   'Anhang-Spam': 'Attachment spam',
@@ -422,7 +416,6 @@ export const EN_DASHBOARD: Catalog = {
   'Datenexport (DSGVO Art. 15/20)': 'Data export (GDPR Art. 15/20)',
   Datenschutz: 'Privacy',
   Datenschutzerklärung: 'Privacy policy',
-  Datum: 'Date',
   'Dauer (Timeout/Tempbann)': 'Duration (timeout/tempban)',
   Deaktivieren: 'Disable',
   'Dein Abonnement wird in wenigen Sekunden aktiviert.':
@@ -431,8 +424,6 @@ export const EN_DASHBOARD: Catalog = {
   'Deine Abonnements': 'Your subscriptions',
   'Deine Rechte': 'Your rights',
   'Deine Server': 'Your servers',
-  'Der Dienst wird ohne Gewähr für ununterbrochene Verfügbarkeit bereitgestellt. Es gelten die gesetzlichen Bestimmungen.':
-    'The service is provided without any guarantee of uninterrupted availability. Statutory provisions apply.',
   'Der Geburtstag von {username} wird entfernt.': 'The birthday of {username} will be removed.',
   'Der Sprachkanal wird gelöscht und alle Mitglieder werden getrennt.':
     'The voice channel will be deleted and all members disconnected.',
@@ -457,8 +448,6 @@ export const EN_DASHBOARD: Catalog = {
   'Direktnachricht an Mitglied (optional)': 'Direct message to the member (optional)',
   'Direktnachricht beim Beitritt': 'Direct message on join',
   'Discord-Einladungen zu anderen Servern': 'Discord invites to other servers',
-  'Discord-Konto (ID, Benutzername, Anzeigename, Avatar) bei der Anmeldung am Dashboard über Discord OAuth2 (Scopes „identify“ und „guilds“).':
-    'Discord account (ID, username, display name, avatar) when logging in to the dashboard via Discord OAuth2 (scopes “identify” and “guilds”).',
   'Diskussions-Thread erstellen': 'Create a discussion thread',
   'DM senden': 'Send DM',
   'DM-Nachricht': 'DM message',
@@ -526,8 +515,6 @@ export const EN_DASHBOARD: Catalog = {
   'Erneut versuchen': 'Try again',
   'Erstellen fehlgeschlagen': 'Creating failed',
   Erweitert: 'Advanced',
-  'Es wird ausschließlich ein technisch notwendiges Sitzungs-Cookie (httpOnly) sowie während der Anmeldung ein kurzlebiges Status-Cookie gesetzt. Keine Tracking- oder Werbe-Cookies.':
-    'Only a technically necessary session cookie (httpOnly) and, during login, a short-lived state cookie are set. No tracking or advertising cookies.',
   'Eskalation bei Wiederholung': 'Escalation on repetition',
   Exakt: 'Exact',
   'Faire Preise': 'Fair prices',
@@ -601,8 +588,6 @@ export const EN_DASHBOARD: Catalog = {
   'Hallo {user(mention)}!': 'Hello {user(mention)}!',
   Herunterladen: 'Download',
   'Heute um 12:00': 'Today at 12:00',
-  'Hinweis für Betreiber: Ergänze Verantwortlichen, Kontaktdaten und Hosting-Anbieter (Umgebungsvariablen LEGAL_OPERATOR_NAME und LEGAL_CONTACT_EMAIL) und lasse die Texte rechtlich prüfen.':
-    'Note for operators: add the controller, contact details and hosting provider (environment variables LEGAL_OPERATOR_NAME and LEGAL_CONTACT_EMAIL) and have the texts reviewed legally.',
   'Hinweis im Kanal': 'Notice in the channel',
   Hinzufügen: 'Add',
   'Höher = früher geprüft': 'Higher = checked earlier',
@@ -610,8 +595,6 @@ export const EN_DASHBOARD: Catalog = {
   'Ignorierte Kanäle': 'Ignored channels',
   'Ignorierte Rollen': 'Ignored roles',
   'Im aktuellen Kanal': 'In the current channel',
-  'Im Dashboard unter „Konto → Sicherheit & Datenschutz“ kannst du alle Daten exportieren (Art. 15/20 DSGVO) und dein Konto löschen (Art. 17 DSGVO). Für weitere Anliegen wende dich an den Verantwortlichen.':
-    'In the dashboard under “Account → Security & privacy” you can export all data (Art. 15/20 GDPR) and delete your account (Art. 17 GDPR). For other requests, contact the controller.',
   'Im Modlog protokollieren': 'Log in the modlog',
   Importieren: 'Import',
   'In deiner lokalen Browser-Zeit': 'In your local browser time',
@@ -747,8 +730,6 @@ export const EN_DASHBOARD: Catalog = {
   'Mindeststimmen für Entscheidung': 'Minimum votes for a decision',
   'Minute Stunde Tag Monat Wochentag': 'minute hour day month weekday',
   Minuten: 'Minutes',
-  'Missbrauch (z. B. Spam über geplante Nachrichten, Umgehung von Limits) kann zur Sperrung führen.':
-    'Abuse (e.g. spam via scheduled messages, circumventing limits) may lead to suspension.',
   'Mit Discord anmelden': 'Log in with Discord',
   'Mit Enter hinzufügen; Groß-/Kleinschreibung egal': 'Add with Enter; case-insensitive',
   'Mit Premium sind mehr Log-Kanäle möglich.': 'Premium allows more log channels.',
@@ -784,8 +765,6 @@ export const EN_DASHBOARD: Catalog = {
   'Moderationsbefehle ohne Grund werden abgelehnt.': 'Moderation commands without a reason are rejected.',
   Moderationsfälle: 'Moderation cases',
   'Moderationsfälle gesamt': 'Total moderation cases',
-  'Moderationsfälle, Notizen, Level/XP, Erinnerungen, Vorschläge und Rollen-Snapshots – soweit die jeweiligen Module auf einem Server aktiv sind.':
-    'Moderation cases, notes, levels/XP, reminders, suggestions and role snapshots – insofar as the respective modules are active on a server.',
   'Moderationsfälle, Statistiken und Audit-Logs, die älter sind, werden täglich automatisch gelöscht.':
     'Moderation cases, statistics and audit logs older than this are deleted automatically every day.',
   Moderationsprofil: 'Moderation profile',
@@ -823,8 +802,6 @@ export const EN_DASHBOARD: Catalog = {
   'Nachrichten mit genügend Reaktionen werden in einem eigenen Kanal hervorgehoben.':
     'Messages with enough reactions are highlighted in a separate channel.',
   'Nachrichten-Ereignisse von Bots nicht protokollieren.': 'Do not log message events from bots.',
-  'Nachrichteninhalte werden nur flüchtig zur Automod-Prüfung und für Lösch-/Bearbeitungs-Logs verarbeitet, die Server-Administratoren aktiviert haben.':
-    'Message content is processed only transiently for automod checks and for delete/edit logs enabled by server administrators.',
   'Name (intern)': 'Name (internal)',
   'Name oder ID': 'Name or ID',
   'Name, Limit, Privatsphäre, Region, Vertraute und Blockierte werden pro Mitglied gespeichert und beim nächsten Kanal übernommen':
@@ -842,8 +819,6 @@ export const EN_DASHBOARD: Catalog = {
   'Neuer Trigger': 'New trigger',
   'Neues Flag': 'New flag',
   'Yukora – Discord-Bot für Moderation & Community': 'Yukora – Discord bot for moderation & community',
-  'Yukora ist ein Discord-Bot mit Web-Dashboard. Die Nutzung der Grundfunktionen ist kostenlos. Premium-Pakete erweitern Limits und Funktionen für zugewiesene Server.':
-    'Yukora is a Discord bot with a web dashboard. The basic features are free to use. Premium plans extend limits and features for assigned servers.',
   'nicht veröffentlicht': 'not published',
   'Nickname, Profilbild, Banner und Bio des Bots nur für diesen Server anpassen (Discord-Funktion für Server-Profile).':
     "Customize the bot's nickname, avatar, banner and bio for this server only (Discord feature for server profiles).",
@@ -886,8 +861,6 @@ export const EN_DASHBOARD: Catalog = {
   'Nur manuell': 'Manual only',
   'Nur PNG, JPEG, GIF oder WebP': 'PNG, JPEG, GIF or WebP only',
   Nutzungsbedingungen: 'Terms of service',
-  'OAuth-Tokens (verschlüsselt mit AES-256-GCM) zum Abruf deiner Serverliste.':
-    'OAuth tokens (encrypted with AES-256-GCM) for retrieving your server list.',
   'Offen – alle können sehen und beitreten': 'Open – everyone can see and join',
   'Offene Erinnerungen': 'Open reminders',
   Öffnen: 'Open',
@@ -980,13 +953,9 @@ export const EN_DASHBOARD: Catalog = {
   'Server suchen': 'Search servers',
   'Server wählen…': 'Choose server…',
   'Server zuweisen': 'Assign server',
-  'Server-Administratoren können eine Aufbewahrungsfrist für Moderationsdaten, Statistiken und Audit-Logs festlegen. Verlässt der Bot einen Server, werden dessen Daten nach 30 Tagen gelöscht. Sitzungen laufen spätestens nach 7 Tagen ab.':
-    'Server administrators can set a retention period for moderation data, statistics and audit logs. If the bot leaves a server, its data is deleted after 30 days. Sessions expire after 7 days at the latest.',
   'Server-Ereignisse in einen oder mehrere Kanäle protokollieren. Jeder Kanal kann eigene Ereignisse erhalten.':
     'Log server events to one or more channels. Each channel can receive its own events.',
   'Server-IDs': 'Server IDs',
-  'Server-Konfigurationen, die Administratoren im Dashboard festlegen.':
-    'Server configurations set by administrators in the dashboard.',
   'Server-Profil des Bots': "Bot's server profile",
   'Server-Slots: {usedSlots} / {guildSlots}': 'Server slots: {usedSlots} / {guildSlots}',
   'Server, auf denen du „Server verwalten“ besitzt.': 'Servers on which you have “Manage Server”.',
@@ -1079,7 +1048,6 @@ export const EN_DASHBOARD: Catalog = {
   'Variablen: {title}, {url}, {author}': 'Variables: {title}, {url}, {author}',
   'Variablen: {user(mention)}, {user(name)}, {server(name)}, {membercount}. Vollständige TagScript-Syntax unter Custom Commands.':
     'Variables: {user(mention)}, {user(name)}, {server(name)}, {membercount}. Full TagScript syntax under Custom Commands.',
-  'Verantwortlich: {name}': 'Responsible: {name}',
   Vergeben: 'Grant',
   Verhalten: 'Behavior',
   'Verify – nur hinzufügen, nie entfernen': 'Verify – only add, never remove',
@@ -1125,7 +1093,6 @@ export const EN_DASHBOARD: Catalog = {
   'Wartungsmodus aktiv': 'Maintenance mode active',
   Weiter: 'Next',
   'Weitere Trigger danach überspringen': 'Skip further triggers afterwards',
-  'Welche Daten verarbeitet werden': 'What data is processed',
   'Wer ihn betritt, bekommt einen eigenen Kanal': 'Whoever joins it gets their own channel',
   'Werden Bots beim Beitritt zugewiesen.': 'Assigned to bots on join.',
   widerrufen: 'revoked',
@@ -1153,8 +1120,6 @@ export const EN_DASHBOARD: Catalog = {
   'z. B. abc123': 'e.g. abc123',
   'Zahlung erfolgreich': 'Payment successful',
   'Zahlungen verwalten': 'Manage payments',
-  'Zahlungsdaten werden ausschließlich von Stripe verarbeitet; gespeichert werden nur Abonnementstatus und Rechnungsreferenzen.':
-    'Payment data is processed exclusively by Stripe; only subscription status and invoice references are stored.',
   'Zalgo-Text': 'Zalgo text',
   'Zeilen-Flood': 'Line flood',
   Zeit: 'Time',
@@ -1235,4 +1200,231 @@ export const EN_DASHBOARD: Catalog = {
   'Temp Voice und Geburtstage': 'Temp Voice and birthdays',
   'Sprachkanäle, die Mitglieder selbst steuern, und automatische Glückwünsche zum Geburtstag.':
     'Voice channels that members control themselves, and automatic birthday wishes.',
+  'Stand: {date}': 'Last updated: {date}',
+  'Angaben gemäß § 5 DDG': 'Information pursuant to Section 5 DDG (German Digital Services Act)',
+  Kontakt: 'Contact',
+  'E-Mail:': 'Email:',
+  'Kontaktadresse fehlt noch.': 'Contact address not provided yet.',
+  'Telefon: {phone}': 'Phone: {phone}',
+  'Umsatzsteuer-ID': 'VAT ID',
+  Verbraucherstreitbeilegung: 'Consumer dispute resolution',
+  'Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.':
+    'We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer arbitration board.',
+  'Hinweis zu Discord': 'Note on Discord',
+  'Yukora ist ein unabhängiges Angebot und steht in keiner Verbindung zu Discord Inc. „Discord“ ist eine Marke von Discord Inc.':
+    'Yukora is an independent service and is not affiliated with Discord Inc. “Discord” is a trademark of Discord Inc.',
+  Impressum: 'Legal notice',
+  '1. Verantwortlicher': '1. Controller',
+  '2. Welche Daten wir verarbeiten': '2. Which data we process',
+  'Welche Daten in einem Discord-Server anfallen, hängt davon ab, welche Module die Server-Administration eingeschaltet hat.':
+    'Which data is collected in a Discord server depends on which modules its administrators have enabled.',
+  'Anmeldung am Dashboard: Discord-ID, Benutzername, Anzeigename, Avatar, deine Serverliste und verschlüsselt gespeicherte Zugriffstokens (Scopes „identify“ und „guilds“). Deine E-Mail-Adresse und deine Nachrichten rufen wir dabei nicht ab.':
+    'Dashboard login: Discord ID, username, display name, avatar, your server list and access tokens stored in encrypted form (scopes “identify” and “guilds”). We do not retrieve your email address or messages in the process.',
+  'Sicherheit: IP-Adresse und Zeitpunkt jeder Anmeldung sowie Server-Protokolle mit IP-Adresse, aufgerufener Adresse und Browserkennung.':
+    'Security: IP address and time of each login, plus server logs with IP address, requested address and browser identifier.',
+  'Server-Einstellungen: Konfigurationen, Vorlagen, eigene Befehle und ein Audit-Log, das festhält, wer was geändert hat.':
+    'Server settings: configurations, templates, custom commands and an audit log recording who changed what.',
+  'Moderation: Fälle und Notizen mit Discord-ID, Name, Grund, Dauer und verantwortlicher Person.':
+    'Moderation: cases and notes with Discord ID, name, reason, duration and responsible person.',
+  'Community: Level und XP, Vorschläge und Stimmen, Erinnerungen, gemerkte Rollen, Starboard-Einträge und Einstellungen für eigene Sprachkanäle.':
+    'Community: levels and XP, suggestions and votes, reminders, remembered roles, starboard entries and settings for personal voice channels.',
+  'Geburtstage: Tag und Monat, freiwillig auch Jahr und Zeitzone, wenn du oder die Server-Administration sie einträgt.':
+    'Birthdays: day and month, optionally year and time zone, if you or the server administrators enter them.',
+  'Nachrichten: Automod, Trigger und eigene Befehle prüfen Inhalte im Moment des Eingangs. Dauerhaft speichern wir sie nicht. Hat ein Server Protokolle oder das Starboard eingeschaltet, veröffentlicht der Bot Inhalte in den dafür gewählten Discord-Kanälen.':
+    'Messages: automod, triggers and custom commands check content at the moment it arrives. We do not store it permanently. If a server has enabled logging or the starboard, the bot posts content in the Discord channels chosen for it.',
+  'Statistiken: Tageszahlen pro Server, etwa Nachrichten und Beitritte, ohne Inhalte und ohne Bezug zu einzelnen Personen.':
+    'Statistics: daily figures per server, such as messages and joins, without content and without reference to individuals.',
+  'Zahlungen: Stripe verarbeitet deine Zahlungsdaten. Wir speichern Kundennummer, Abo-Status, Beträge und Links zu Rechnungen, aber keine Karten- oder Kontodaten.':
+    'Payments: Stripe processes your payment data. We store the customer number, subscription status, amounts and links to invoices, but no card or bank details.',
+  '3. Zwecke und Rechtsgrundlagen': '3. Purposes and legal bases',
+  'Bereitstellung von Bot, Dashboard und Premium: Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).':
+    'Providing the bot, dashboard and Premium: performance of a contract (Art. 6(1)(b) GDPR).',
+  'Sicherheit, Missbrauchsschutz, Fehlersuche und Moderation von Servern: berechtigtes Interesse an einem sicheren und funktionierenden Dienst (Art. 6 Abs. 1 lit. f DSGVO).':
+    'Security, abuse prevention, troubleshooting and server moderation: legitimate interest in a secure and working service (Art. 6(1)(f) GDPR).',
+  'Freiwillige Angaben wie dein Geburtstag: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit durch Löschen des Eintrags widerrufen kannst.':
+    'Voluntary information such as your birthday: your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time by deleting the entry.',
+  'Abrechnung und Aufbewahrung von Belegen: gesetzliche Pflichten (Art. 6 Abs. 1 lit. c DSGVO).':
+    'Billing and retention of records: legal obligations (Art. 6(1)(c) GDPR).',
+  '4. Empfänger': '4. Recipients',
+  'Wir verkaufen keine Daten. Für den Betrieb sind diese Dienste beteiligt:':
+    'We do not sell data. These services are involved in operation:',
+  'Discord: Der Bot arbeitet über Discord, und Avatare sowie Server-Symbole lädt dein Browser direkt von Discord. Dabei erfährt Discord deine IP-Adresse.':
+    'Discord: the bot works through Discord, and your browser loads avatars and server icons directly from Discord. Discord learns your IP address in the process.',
+  'Stripe: Bezahlvorgang, Rechnungen und Kundenportal, nur wenn du Premium kaufst.':
+    'Stripe: checkout, invoices and customer portal, only if you buy Premium.',
+  'Cloudflare: Schutz vor Angriffen und Auslieferung der Website. Alle Aufrufe des Dashboards laufen darüber.':
+    'Cloudflare: protection against attacks and delivery of the website. All requests to the dashboard pass through it.',
+  'Hosting: der Anbieter, auf dessen Servern Yukora betrieben wird.':
+    'Hosting: the provider on whose servers Yukora is operated.',
+  'Was der Bot in Discord-Kanälen veröffentlicht, sehen die Mitglieder mit Zugriff auf diese Kanäle. Einstellungen, Fälle und Protokolle eines Servers sehen die Personen, die ihn im Dashboard verwalten dürfen.':
+    'What the bot posts in Discord channels is visible to members with access to those channels. Settings, cases and logs of a server are visible to the people allowed to manage it in the dashboard.',
+  '5. Speicherdauer': '5. Retention',
+  'Sitzungen: 7 Tage nach der letzten Nutzung oder bis zur Abmeldung.':
+    'Sessions: 7 days after last use or until you log out.',
+  'Anmeldeeinträge mit IP-Adresse: 30 Tage.': 'Login entries with IP address: 30 days.',
+  'Fehlerprotokolle und erledigte Erinnerungen: 30 Tage. Server-Protokolle werden laufend überschrieben, sobald sie eine feste Größe erreichen.':
+    'Error logs and completed reminders: 30 days. Server logs are continuously overwritten once they reach a fixed size.',
+  'Daten eines Servers: solange der Bot dort ist. Die Server-Administration kann für Moderationsdaten, Statistiken und Audit-Log eine kürzere Frist festlegen. Wird der Bot entfernt, löschen wir die Daten nach 30 Tagen.':
+    'Data of a server: as long as the bot is there. Server administrators can set a shorter period for moderation data, statistics and the audit log. If the bot is removed, we delete the data after 30 days.',
+  'Konto: bis du es löschst.': 'Account: until you delete it.',
+  'Rechnungen und Zahlungsbelege: solange es das Steuer- und Handelsrecht verlangt, auch nach dem Löschen des Kontos bei Stripe.':
+    'Invoices and payment records: as long as tax and commercial law requires, at Stripe also after the account has been deleted.',
+  '6. Deine Rechte': '6. Your rights',
+  'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 20 DSGVO). Einwilligungen kannst du jederzeit für die Zukunft widerrufen.':
+    'You have the right to access, rectification, erasure, restriction of processing and data portability (Art. 15 to 20 GDPR). You can withdraw consent at any time for the future.',
+  'Widerspruchsrecht: Verarbeiten wir Daten aufgrund eines berechtigten Interesses, kannst du dem aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO).':
+    'Right to object: where we process data on the basis of a legitimate interest, you can object at any time on grounds relating to your particular situation (Art. 21 GDPR).',
+  'Vieles geht direkt im Dashboard unter „Konto → Sicherheit & Datenschutz“: Dort kannst du deine Daten exportieren und dein Konto löschen. Beim Löschen bleiben Moderationsfälle anderer Server ohne Namen und Grund erhalten, ebenso einzelne Protokolleinträge mit deiner Discord-ID.':
+    'Much of this can be done directly in the dashboard under “Account → Security & privacy”: there you can export your data and delete your account. On deletion, moderation cases of other servers are kept without name and reason, as are individual log entries with your Discord ID.',
+  'Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel an deinem Wohnort.':
+    'You can also lodge a complaint with a data protection supervisory authority, for example at your place of residence.',
+  '7. Automatische Entscheidungen': '7. Automated decisions',
+  'Automod kann nach Regeln der Server-Administration Nachrichten löschen, verwarnen, stummschalten oder bannen. Das betrifft nur den jeweiligen Discord-Server. Bist du damit nicht einverstanden, wende dich an dessen Team. Profile für Werbung erstellen wir nicht.':
+    'Automod can delete messages, warn, time out or ban according to rules set by the server administrators. This only affects the respective Discord server. If you disagree, contact its team. We do not create profiles for advertising.',
+  '8. Cookies und lokaler Speicher': '8. Cookies and local storage',
+  'Wir verwenden nur, was für den Betrieb nötig ist, und keine Tracking- oder Werbe-Cookies:':
+    'We only use what is necessary for operation, and no tracking or advertising cookies:',
+  'Sitzungs-Cookie: hält dich angemeldet, 7 Tage.': 'Session cookie: keeps you logged in, 7 days.',
+  'Status-Cookie: schützt die Anmeldung bei Discord, 10 Minuten.':
+    'State cookie: protects the login with Discord, 10 minutes.',
+  'Sprach-Cookie: merkt sich Deutsch oder Englisch, wenn du die Sprache wechselst, 1 Jahr.':
+    'Language cookie: remembers German or English when you switch the language, 1 year.',
+  'Lokaler Speicher: merkt sich das helle oder dunkle Farbschema in deinem Browser.':
+    'Local storage: remembers the light or dark color scheme in your browser.',
+  '1. Anbieter und Geltung': '1. Provider and scope',
+  'Diese Bedingungen gelten für den Discord-Bot Yukora und das zugehörige Web-Dashboard. Verbraucher ist, wer Yukora überwiegend privat nutzt (§ 13 BGB).':
+    'These terms apply to the Discord bot Yukora and its web dashboard. A consumer is anyone who uses Yukora predominantly for private purposes (Section 13 of the German Civil Code, BGB).',
+  '2. Leistung': '2. Service',
+  'Yukora bietet Funktionen für Moderation, Rollen, Community, Sprachkanäle und Automatisierung in Discord-Servern. Die Grundfunktionen sind kostenlos. Welche Funktionen und Grenzen für die einzelnen Pakete gelten, steht auf der Startseite und im Dashboard.':
+    'Yukora offers features for moderation, roles, community, voice channels and automation in Discord servers. The basic features are free. The features and limits of each plan are listed on the home page and in the dashboard.',
+  'Yukora ist auf Discord angewiesen. Ändert Discord seine Schnittstellen oder Regeln, können einzelne Funktionen eingeschränkt sein oder entfallen.':
+    'Yukora depends on Discord. If Discord changes its interfaces or rules, individual features may be restricted or discontinued.',
+  '3. Voraussetzungen': '3. Requirements',
+  'Du brauchst ein Discord-Konto und musst das Mindestalter erfüllen, das Discord für dein Land vorgibt.':
+    'You need a Discord account and must meet the minimum age Discord sets for your country.',
+  'Premium kannst du nur kaufen, wenn du volljährig bist oder deine Erziehungsberechtigten zustimmen.':
+    'You can only buy Premium if you are of legal age or your legal guardians consent.',
+  'Du darfst Yukora nur auf Servern einrichten, für die du die nötigen Rechte hast.':
+    'You may only set up Yukora on servers for which you have the necessary permissions.',
+  '4. Deine Pflichten': '4. Your obligations',
+  'Halte dich an geltendes Recht sowie an die Nutzungsbedingungen und Community-Richtlinien von Discord.':
+    'Comply with applicable law and with the terms of service and community guidelines of Discord.',
+  'Nutze Yukora nicht für Spam, Belästigung oder rechtswidrige Inhalte und umgehe keine Grenzen oder Schutzmaßnahmen.':
+    'Do not use Yukora for spam, harassment or unlawful content, and do not circumvent limits or safeguards.',
+  'Für Einstellungen, Texte und Regeln, die du auf deinem Server einrichtest, bist du selbst verantwortlich.':
+    'You are responsible for the settings, texts and rules you set up on your server.',
+  'Bei erheblichen oder wiederholten Verstößen dürfen wir Konten oder Server sperren. Soweit zumutbar, weisen wir vorher darauf hin.':
+    'In the event of significant or repeated violations, we may block accounts or servers. Where reasonable, we will give notice beforehand.',
+  '5. Premium: Bestellung und Preise': '5. Premium: ordering and prices',
+  'Du wählst im Dashboard ein Paket und den Zeitraum und wirst zu Stripe weitergeleitet. Dort kannst du deine Angaben prüfen und ändern. Der Vertrag kommt zustande, wenn du die Bestellung bei Stripe abschließt.':
+    'You choose a plan and billing period in the dashboard and are redirected to Stripe. There you can review and change your details. The contract is concluded when you complete the order at Stripe.',
+  'Es gelten die bei der Bestellung angezeigten Endpreise in Euro. Der Betrag wird je nach Auswahl monatlich oder jährlich im Voraus fällig und über Stripe abgebucht.':
+    'The final prices in euros shown when ordering apply. Depending on your choice, the amount is due monthly or yearly in advance and is charged via Stripe.',
+  'Premium gilt für einen Server, Premium Plus für bis zu drei Server. Du weist sie im Dashboard selbst zu. Wechselst du in ein kleineres Paket, behalten die zuerst zugewiesenen Server Premium.':
+    'Premium applies to one server, Premium Plus to up to three servers. You assign them yourself in the dashboard. If you switch to a smaller plan, the servers assigned first keep Premium.',
+  '6. Laufzeit und Kündigung': '6. Term and cancellation',
+  'Monatsabo: Es läuft einen Monat und verlängert sich jeweils um einen Monat. Du kannst jederzeit zum Ende des laufenden Monats kündigen.':
+    'Monthly subscription: it runs for one month and renews for one month at a time. You can cancel at any time effective at the end of the current month.',
+  'Das Recht beider Seiten, aus wichtigem Grund fristlos zu kündigen, bleibt unberührt.':
+    'The right of both parties to terminate without notice for good cause remains unaffected.',
+  'Wird der Bot von einem Server entfernt, endet das Abo dadurch nicht.':
+    'Removing the bot from a server does not end the subscription.',
+  '7. Widerrufsbelehrung für Verbraucher': '7. Withdrawal instructions for consumers',
+  '8. Verfügbarkeit und Änderungen': '8. Availability and changes',
+  'Wir bemühen uns um einen durchgehenden Betrieb, können aber keine ununterbrochene Verfügbarkeit zusagen. Wartung, Störungen bei Discord oder anderen Diensten und höhere Gewalt können zu Ausfällen führen. Deine gesetzlichen Rechte bei Mängeln bleiben bestehen.':
+    'We strive for continuous operation but cannot promise uninterrupted availability. Maintenance, outages at Discord or other services and force majeure can cause downtime. Your statutory rights in the event of defects remain in place.',
+  'Kostenlose Funktionen können wir ändern oder einstellen. Bezahlte Leistungen ändern wir während der Laufzeit nur, soweit das Gesetz es erlaubt.':
+    'We may change or discontinue free features. We only change paid services during the term to the extent permitted by law.',
+  '9. Haftung': '9. Liability',
+  'Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, nach dem Produkthaftungsgesetz und soweit wir eine Garantie übernommen haben.':
+    'We are liable without limitation for intent and gross negligence, for injury to life, body or health, under the German Product Liability Act and to the extent we have given a guarantee.',
+  'Bei leichter Fahrlässigkeit haften wir nur, wenn wir eine wesentliche Vertragspflicht verletzen, also eine Pflicht, auf deren Erfüllung du regelmäßig vertrauen darfst. Die Haftung ist dann auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung bei leichter Fahrlässigkeit ausgeschlossen.':
+    'In cases of slight negligence, we are only liable if we breach an essential contractual obligation, i.e. one on whose fulfilment you may regularly rely. Liability is then limited to the foreseeable damage typical for this type of contract. Otherwise, liability for slight negligence is excluded.',
+  '10. Änderungen dieser Bedingungen': '10. Changes to these terms',
+  'Die jeweils aktuelle Fassung steht auf dieser Seite. Für ein laufendes Premium-Abo gelten geänderte Bedingungen nur, wenn du ihnen zustimmst.':
+    'The current version is available on this page. Amended terms only apply to an ongoing Premium subscription if you agree to them.',
+  '11. Schlussbestimmungen': '11. Final provisions',
+  'Es gilt deutsches Recht. Bist du Verbraucher, bleiben zwingende Schutzvorschriften des Landes bestehen, in dem du deinen gewöhnlichen Aufenthalt hast.':
+    'German law applies. If you are a consumer, mandatory protective provisions of the country in which you have your habitual residence remain in effect.',
+  'Maßgeblich ist die deutsche Fassung. Übersetzungen dienen nur dem besseren Verständnis.':
+    'The German version is authoritative. Translations are provided for convenience only.',
+  'Allgemeine Geschäftsbedingungen': 'Terms and conditions',
+  AGB: 'Terms',
+  Rechtliches: 'Legal',
+  'Hinweis für Betreiber: In der .env fehlen noch Angaben für die Rechtstexte: {missing}':
+    'Note for operators: details for the legal texts are still missing in the .env: {missing}',
+  'Verträge hier kündigen': 'Cancel contracts here',
+  'Vertrag widerrufen': 'Withdraw from contract',
+  'Widerruf bestätigen': 'Confirm withdrawal',
+  'jetzt kündigen': 'cancel now',
+  'Kündigung und Widerruf: Name, E-Mail-Adresse, Vertrag, Zeitpunkt und bei einer außerordentlichen Kündigung der Grund.':
+    'Cancellation and withdrawal: name, email address, contract, time and, for an extraordinary cancellation, the reason.',
+  'Resend: Versand von Vertrags-, Kündigungs- und Widerrufsbestätigungen per E-Mail.':
+    'Resend: sending contract, cancellation and withdrawal confirmations by email.',
+  'Kündigungen und Widerrufe: drei Jahre ab dem Ende des Jahres, auch nach dem Löschen des Kontos, damit beide Seiten sie nachweisen können (Art. 6 Abs. 1 lit. f DSGVO).':
+    'Cancellations and withdrawals: three years from the end of the year, even after the account is deleted, so that both sides can prove them (Art. 6(1)(f) GDPR).',
+  'Discord, Stripe, Cloudflare und Resend können Daten auch in den USA verarbeiten. Grundlage dafür sind ein Angemessenheitsbeschluss der EU-Kommission oder Standardvertragsklauseln.':
+    'Discord, Stripe, Cloudflare and Resend may also process data in the USA. The basis for this is an adequacy decision of the EU Commission or standard contractual clauses.',
+  'Jahresabo: Es läuft zunächst ein Jahr und kann zum Ende dieses Jahres gekündigt werden. Danach läuft es auf unbestimmte Zeit weiter. Als Verbraucher kannst du es dann jederzeit mit einer Frist von einem Monat kündigen und erhältst im Voraus gezahlte Beträge nach dem Vertragsende automatisch anteilig zurück.':
+    'Yearly subscription: it initially runs for one year and can be cancelled effective at the end of that year. After that it continues for an indefinite period. As a consumer you can then cancel at any time with one month’s notice, and after the contract ends you automatically receive a pro rata refund of amounts paid in advance.',
+  'So kündigst du: über „Verträge hier kündigen“ unten auf jeder Seite, auch ohne Anmeldung, oder per E-Mail an die oben genannte Adresse. Du erhältst sofort eine Bestätigung.':
+    'How to cancel: via “Cancel contracts here” at the bottom of the page, even without logging in, or by email to the address above. You will receive a confirmation immediately.',
+  'Bei einem fristgerechten Widerruf erstatten wir dir immer den vollen Betrag, auch wenn du Premium schon genutzt hast.':
+    'If you withdraw in time, we always refund the full amount, even if you have already used Premium.',
+  'gekündigt zum {date}': 'cancelled, ends {date}',
+  Kündigungen: 'Cancellations',
+  'wird ausgeführt': 'being processed',
+  'wartet auf Bestätigung': 'awaiting confirmation',
+  'zu prüfen': 'needs review',
+  vorgemerkt: 'scheduled',
+  erledigt: 'done',
+  'Beenden und voll erstatten': 'End and refund in full',
+  'Sofort beenden und Rest erstatten': 'End now and refund the remainder',
+  'Kündigung ausführen': 'Execute cancellation',
+  Widerruf: 'Withdrawal',
+  Kündigung: 'Cancellation',
+  außerordentlich: 'extraordinary',
+  'Ende: {date}': 'Ends: {date}',
+  'Erstattet: {amount}': 'Refunded: {amount}',
+  'Abo-ID aus Stripe': 'Subscription ID from Stripe',
+  'Ohne Aktion schließen': 'Close without action',
+  'Keine Kündigungen oder Widerrufe': 'No cancellations or withdrawals',
+  'Dein Vertrag ist beendet. Erstattet: {amount}.': 'Your contract has ended. Refunded: {amount}.',
+  'Danke! Wir bearbeiten deinen Widerruf und melden uns per E-Mail.':
+    'Thank you! We are processing your withdrawal and will contact you by email.',
+  'Mit dem Klick bestätigst du, dass der Widerruf von dir kommt. Dein Abo endet sofort und du erhältst dein Geld zurück.':
+    'By clicking you confirm that the withdrawal came from you. Your subscription ends immediately and you get your money back.',
+  'Deine Kündigung ist eingegangen': 'We have received your cancellation',
+  'Dein Widerruf ist eingegangen': 'We have received your withdrawal',
+  'Die Bestätigung schicken wir dir per E-Mail.': 'We will send you the confirmation by email.',
+  'Die E-Mail-Bestätigung verzögert sich. Speichere bitte diese Erklärung.':
+    'The email confirmation is delayed. Please save this declaration.',
+  'Erklärung speichern': 'Save declaration',
+  'Dein Vertrag endet am {date}.': 'Your contract ends on {date}.',
+  'Hier kannst du dein Premium-Abo kündigen. Du bekommst sofort eine Bestätigung per E-Mail.':
+    'Here you can cancel your Premium subscription. You will immediately receive a confirmation by email.',
+  'Hier kannst du deinen Premium-Kauf innerhalb von 14 Tagen widerrufen. Dein Abo endet dann sofort und du bekommst den vollen Betrag zurück.':
+    'Here you can withdraw from your Premium purchase within 14 days. Your subscription then ends immediately and you get the full amount back.',
+  'Angemeldet geht es am schnellsten, du kannst das Formular aber auch ohne Anmeldung nutzen.':
+    'It is fastest when logged in, but you can also use the form without logging in.',
+  Vertrag: 'Contract',
+  '{label} (seit {date})': '{label} (since {date})',
+  'Anderer Vertrag': 'Another contract',
+  'Bitte wählen…': 'Please choose…',
+  'Premium, Monatsabo': 'Premium, monthly',
+  'Premium, Jahresabo': 'Premium, yearly',
+  'Premium Plus, Monatsabo': 'Premium Plus, monthly',
+  'Premium Plus, Jahresabo': 'Premium Plus, yearly',
+  'Discord-Benutzername oder Discord-ID': 'Discord username or Discord ID',
+  'Dein Name': 'Your name',
+  'E-Mail für die Bestätigung (am besten die vom Kauf)':
+    'Email for the confirmation (ideally the one used for the purchase)',
+  'Art der Kündigung': 'Type of cancellation',
+  'Ordentliche Kündigung': 'Ordinary cancellation',
+  'Außerordentliche Kündigung aus wichtigem Grund': 'Extraordinary cancellation for good cause',
+  'Grund der Kündigung': 'Reason for the cancellation',
+  'Wann soll der Vertrag enden?': 'When should the contract end?',
+  'Zum frühestmöglichen Zeitpunkt': 'At the earliest possible date',
+  'Zu einem späteren Datum': 'At a later date',
+  'Gewünschtes Enddatum': 'Requested end date',
 };

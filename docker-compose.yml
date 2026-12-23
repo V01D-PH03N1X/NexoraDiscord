@@ -84,6 +84,10 @@ services:
       - caddydata:/data
       - caddyconfig:/config
     depends_on: [dashboard, api]
+    # Zugriffsprotokolle enthalten IP-Adressen: Größe begrenzen, ältere Einträge werden überschrieben
+    logging:
+      driver: json-file
+      options: { max-size: '20m', max-file: '5' }
 
   # Optional: Metriken sammeln (docker compose --profile monitoring up -d).
   # Prometheus ist nur auf dem Host unter 127.0.0.1:9090 erreichbar (z. B. per SSH-Tunnel).

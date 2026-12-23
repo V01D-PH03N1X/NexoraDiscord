@@ -224,4 +224,29 @@ export const EN_COMMON: Catalog = {
   'Zu viele Variablen': 'Too many variables',
   'Zufällige Auswahl': 'Random choice',
   'Zufallszahl im Bereich': 'Random number in a range',
+  'Sie können Ihr Widerrufsrecht auch online unter {url} ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.':
+    'You can also exercise your right of withdrawal online at {url}. If you use this online function, we will send you without undue delay an acknowledgement of receipt on a durable medium (e.g. by email) with information on the content of the withdrawal and the date and time of its receipt.',
+  Widerrufsrecht: 'Right of withdrawal',
+  'Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.':
+    'You have the right to withdraw from this contract within fourteen days without giving any reason. The withdrawal period is fourteen days from the day the contract is concluded.',
+  'Um Ihr Widerrufsrecht auszuüben, müssen Sie uns ({operator}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.':
+    'To exercise your right of withdrawal, you must inform us ({operator}) of your decision to withdraw from this contract by means of a clear statement (e.g. a letter sent by post or an email). You may use the attached model withdrawal form, but it is not mandatory.',
+  'Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.':
+    'To meet the withdrawal deadline, it is sufficient that you send your notice of withdrawal before the withdrawal period has expired.',
+  'Folgen des Widerrufs': 'Consequences of withdrawal',
+  'Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.':
+    'If you withdraw from this contract, we must refund all payments we have received from you, including delivery costs (except for additional costs arising from your choosing a type of delivery other than the cheapest standard delivery offered by us), without undue delay and at the latest within fourteen days from the day on which we received notice of your withdrawal from this contract. We will use the same means of payment for this refund that you used for the original transaction, unless expressly agreed otherwise with you; in no case will you be charged fees for this refund.',
+  'Muster-Widerrufsformular': 'Model withdrawal form',
+  '(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)':
+    '(If you want to withdraw from the contract, please fill in this form and send it back.)',
+  'An {operator}:': 'To {operator}:',
+  'Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung (*)':
+    'I/we (*) hereby withdraw from the contract concluded by me/us (*) for the provision of the following service (*)',
+  'Bestellt am (*)/erhalten am (*)': 'Ordered on (*)/received on (*)',
+  'Name des/der Verbraucher(s)': 'Name of the consumer(s)',
+  'Anschrift des/der Verbraucher(s)': 'Address of the consumer(s)',
+  'Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)':
+    'Signature of the consumer(s) (only if notified on paper)',
+  Datum: 'Date',
+  '(*) Unzutreffendes streichen.': '(*) Delete as applicable.',
 };

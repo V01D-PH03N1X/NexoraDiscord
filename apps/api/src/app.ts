@@ -13,6 +13,7 @@ import { assertCsrf, loadSession } from './lib/session.js';
 import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
 import { billingRoutes } from './routes/billing.js';
+import { contractRoutes } from './routes/contracts.js';
 import { guildRoutes } from './routes/guilds.js';
 import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
@@ -70,6 +71,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       !req.url.startsWith('/admin') &&
       !req.url.startsWith('/health') &&
       !req.url.startsWith('/auth') &&
+      // Kündigung und Widerruf müssen ständig erreichbar sein (§§ 312k, 356a BGB)
+      !req.url.startsWith('/contracts') &&
       req.url !== '/me'
     ) {
       const isAdmin = req.session && deps.env.PLATFORM_ADMIN_IDS.includes(req.session.userId);
@@ -82,6 +85,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await app.register(meRoutes);
   await app.register(guildRoutes, { prefix: '/guilds' });
   await app.register(billingRoutes, { prefix: '/billing' });
+  await app.register(contractRoutes, { prefix: '/contracts' });
   await app.register(adminRoutes, { prefix: '/admin' });
   await app.register(liveRoutes);
   return app;

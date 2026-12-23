@@ -13,3 +13,4 @@ export * from './flags.js';
 export * from './auto-purge.js';
 export * from './import/carl.js';
 export * from './i18n/index.js';
+export * from './legal.js';

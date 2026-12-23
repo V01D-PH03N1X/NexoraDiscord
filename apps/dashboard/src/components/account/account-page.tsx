@@ -14,10 +14,12 @@ import {
   NativeSelect,
   Skeleton,
   Tabs,
+  buttonVariants,
   useToast,
 } from '@nexora/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Crown, Download, ExternalLink, LogOut, ShieldAlert, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { TIER_LABEL } from '@/components/layout/nav';
@@ -37,6 +39,7 @@ interface BillingDTO {
     interval: string | null;
     currentPeriodEnd: string | null;
     cancelAtPeriodEnd: boolean;
+    cancelAt: string | null;
     guildSlots: number;
     usedSlots: number;
     guilds: { guildId: string; guild: { name: string } }[];
@@ -170,6 +173,16 @@ function Billing() {
           </Button>
         )}
       </div>
+      {b.subscriptions.some((s) => s.provider === 'stripe') && (
+        <div className="flex flex-wrap gap-2">
+          <Link href="/cancel" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            {t('Verträge hier kündigen')}
+          </Link>
+          <Link href="/withdraw" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            {t('Vertrag widerrufen')}
+          </Link>
+        </div>
+      )}
       {b.subscriptions.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('Keine Abonnements.')}</p>
       )}
@@ -187,7 +200,13 @@ function Billing() {
                   ? t('jährlich')
                   : t('monatlich')}
             </Badge>
-            {s.cancelAtPeriodEnd && <Badge variant="warning">{t('endet zum Periodenende')}</Badge>}
+            {s.cancelAt ? (
+              <Badge variant="warning">
+                {t('gekündigt zum {date}', { date: new Date(s.cancelAt).toLocaleDateString(intlLocale()) })}
+              </Badge>
+            ) : (
+              s.cancelAtPeriodEnd && <Badge variant="warning">{t('endet zum Periodenende')}</Badge>
+            )}
             <span className="ml-auto text-xs text-muted-foreground">
               {s.currentPeriodEnd
                 ? `bis ${new Date(s.currentPeriodEnd).toLocaleDateString(intlLocale())}`

@@ -6,7 +6,8 @@ export const EN_API: Catalog = {
   'Das ist kein gültiger Discord-Nachrichtenlink': 'This is not a valid Discord message link',
   'Der Link gehört zu einem anderen Server': 'The link belongs to a different server',
   'Diese Nachricht hat keine Reaktionen': 'This message has no reactions',
-  'Der Bot kann diesen Kanal nicht lesen': 'The bot cannot read this channel',
+  'Der Bot kann diesen Kanal nicht lesen. Gib ihm dort „Kanal ansehen“ und „Nachrichtenverlauf anzeigen“.':
+    'The bot cannot read this channel. Give it “View Channel” and “Read Message History” there.',
   'Ein Mitglied kommt mehrfach vor': 'A member appears more than once',
   'XP oder Level angeben': 'Enter either XP or level',
   'Diese Nachricht ist bereits mit Yukora verknüpft': 'This message is already linked to Yukora',
@@ -83,4 +84,64 @@ export const EN_API: Catalog = {
   'Zahlungen sind nicht aktiviert': 'Payments are not enabled',
   'Zu viele Anfragen. Bitte in {v}s erneut versuchen.': 'Too many requests. Please try again in {v}s.',
   Zuweisung: 'Assignment',
+  Jahresabo: 'yearly subscription',
+  Monatsabo: 'monthly subscription',
+  'Widerruf: Hiermit widerrufe ich den unten genannten Vertrag.':
+    'Withdrawal: I hereby withdraw from the contract named below.',
+  'Außerordentliche Kündigung: Hiermit kündige ich den unten genannten Vertrag aus wichtigem Grund.':
+    'Extraordinary cancellation: I hereby terminate the contract named below for good cause.',
+  'Ordentliche Kündigung: Hiermit kündige ich den unten genannten Vertrag.':
+    'Ordinary cancellation: I hereby cancel the contract named below.',
+  'Vertrag: {contract}': 'Contract: {contract}',
+  'Discord-Konto: {discord}': 'Discord account: {discord}',
+  'E-Mail für die Bestätigung: {email}': 'Email for the confirmation: {email}',
+  'Gewünschtes Ende: {end}': 'Requested end: {end}',
+  'zum frühestmöglichen Zeitpunkt': 'at the earliest possible date',
+  'Grund: {reason}': 'Reason: {reason}',
+  'Abgegeben über die Schaltfläche „Widerruf bestätigen“ und eingegangen am {date}.':
+    'Submitted via the “Confirm withdrawal” button and received on {date}.',
+  'Abgegeben über die Schaltfläche „jetzt kündigen“ und eingegangen am {date}.':
+    'Submitted via the “cancel now” button and received on {date}.',
+  'Vorgangsnummer: {id}': 'Reference number: {id}',
+  'Dein Widerruf ist fristwahrend eingegangen. Damit wir den Vertrag sofort beenden und dein Geld automatisch erstatten können, bestätige bitte über diesen Link, dass er von dir kommt:\n{url}\n\nWarst du das nicht, ignoriere diese E-Mail.':
+    'We have received your withdrawal, and the time of receipt counts for the deadline. So that we can end the contract immediately and refund your money automatically, please confirm via this link that it came from you:\n{url}\n\nIf this was not you, ignore this email.',
+  'Dein Abo ist beendet. Wir haben {amount} auf dein ursprüngliches Zahlungsmittel erstattet. Bis zur Gutschrift dauert es je nach Bank einige Tage.':
+    'Your subscription has ended. We have refunded {amount} to your original payment method. Depending on your bank, it takes a few days to arrive.',
+  'Wir bearbeiten deinen Widerruf und melden uns bei dir.':
+    'We are processing your withdrawal and will get back to you.',
+  'Die Kündigung wirkt zum frühestmöglichen oder zu deinem späteren Wunschtermin. Das genaue Enddatum teilen wir dir gesondert mit.':
+    'The cancellation takes effect at the earliest possible date or at the later date you requested. We will send you the exact end date separately.',
+  'Dein Vertrag endet am {date}.': 'Your contract ends on {date}.',
+  'Wir haben {amount} anteilig erstattet.': 'We have refunded {amount} pro rata.',
+  'Hast du über dieses Datum hinaus bezahlt, erstatten wir dir den Rest beim Vertragsende automatisch auf dein ursprüngliches Zahlungsmittel.':
+    'If you have paid beyond this date, we will automatically refund the remainder to your original payment method when the contract ends.',
+  'Das ist das Datum der ordentlichen Kündigung. Ob der Vertrag aus dem genannten Grund früher endet, prüfen wir und melden uns bei dir.':
+    'This is the date of the ordinary cancellation. We will check whether the contract ends earlier for the reason given and get back to you.',
+  'Eingangsbestätigung deines Widerrufs': 'We have received your withdrawal',
+  'Bestätigung deiner Kündigung': 'Confirmation of your cancellation',
+  'Hallo,': 'Hello,',
+  'wir haben folgende Erklärung von dir erhalten:': 'we have received the following declaration from you:',
+  'Vertragsbestätigung: {contract}': 'Contract confirmation: {contract}',
+  'danke für deinen Kauf! Hiermit bestätigen wir deinen Vertrag.':
+    'thank you for your purchase! We hereby confirm your contract.',
+  'Vertragsschluss: {date}': 'Contract concluded: {date}',
+  'Heute bezahlt: {amount}': 'Paid today: {amount}',
+  'Preis: {amount} pro Jahr, im Voraus': 'Price: {amount} per year, in advance',
+  'Preis: {amount} pro Monat, im Voraus': 'Price: {amount} per month, in advance',
+  'Anbieter: {operator}': 'Provider: {operator}',
+  'Der Vertrag läuft zunächst ein Jahr und kann zum Ende dieses Jahres gekündigt werden. Danach läuft er auf unbestimmte Zeit weiter und ist jederzeit mit einer Frist von einem Monat kündbar. Im Voraus gezahlte Beträge erstatten wir dann anteilig.':
+    'The contract initially runs for one year and can be cancelled effective at the end of that year. After that it continues indefinitely and can be cancelled at any time with one month’s notice. We then refund amounts paid in advance pro rata.',
+  'Der Vertrag läuft einen Monat und verlängert sich jeweils um einen Monat. Du kannst jederzeit zum Ende des laufenden Monats kündigen.':
+    'The contract runs for one month and renews for one month at a time. You can cancel at any time effective at the end of the current month.',
+  'Verträge hier kündigen: {url}': 'Cancel contracts here: {url}',
+  'AGB: {url}': 'Terms: {url}',
+  'Offene Erklärung': 'Open declaration',
+  'Bitte gib die Abo-ID aus Stripe an (sub_…)': 'Please enter the subscription ID from Stripe (sub_…)',
+  'Bitte nenne den Grund für die außerordentliche Kündigung':
+    'Please state the reason for the extraordinary cancellation',
+  'Bitte gib dein Discord-Konto und das Paket an': 'Please enter your Discord account and the plan',
+  'Für diese E-Mail-Adresse gab es heute schon mehrere Erklärungen. Bitte schreib uns direkt.':
+    'There have already been several declarations for this email address today. Please contact us directly.',
+  'Dieser Link ist ungültig': 'This link is invalid',
+  'Bitte gib hier keine Links ein': 'Please do not enter links here',
 };

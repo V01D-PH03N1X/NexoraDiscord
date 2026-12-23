@@ -58,6 +58,8 @@ model Subscription {
   stripeSubscriptionId String?            @unique
   currentPeriodEnd     DateTime?
   cancelAtPeriodEnd    Boolean            @default(false)
+  /// Vorgemerktes Ende nach einer Kündigung (auch nach der laufenden Periode)
+  cancelAt             DateTime?
   grantedById          String?
   note                 String?
   createdAt            DateTime           @default(now())
@@ -112,6 +114,56 @@ model Invoice {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+enum DeclarationKind {
+  CANCEL
+  WITHDRAW
+}
+
+enum DeclarationStatus {
+  /// Wird automatisch ausgeführt (bei Fehlern erneut)
+  PENDING
+  /// Widerruf ohne Anmeldung: wartet auf den Link aus der E-Mail
+  AWAITING
+  /// Muss die Administration entscheiden
+  REVIEW
+  /// Kündigung vorgemerkt, Erstattung folgt beim Ende des Abos
+  SCHEDULED
+  DONE
+}
+
+/// Kündigungen und Widerrufe (§§ 312k, 356a BGB). Bewusst ohne Relation zu User: Der Nachweis muss
+/// auch nach dem Löschen des Kontos bestehen bleiben.
+model ContractDeclaration {
+  id                   String            @id @default(cuid())
+  kind                 DeclarationKind
+  status               DeclarationStatus @default(PENDING)
+  extraordinary        Boolean           @default(false)
+  reason               String?
+  name                 String
+  email                String
+  contract             String
+  discord              String?
+  wishedEnd            DateTime?
+  locale               String            @default("de")
+  userId               String?
+  stripeSubscriptionId String?
+  /// Inhaber bestätigt (Anmeldung oder Link an die Rechnungsadresse)
+  verified             Boolean           @default(false)
+  /// Von der Administration freigegeben
+  approved             Boolean           @default(false)
+  endsAt               DateTime?
+  refundCents          Int?
+  lastError            String?
+  claimedAt            DateTime?
+  receiptSentAt        DateTime?
+  outcomeSentAt        DateTime?
+  createdAt            DateTime          @default(now())
+
+  @@index([status])
+  @@index([stripeSubscriptionId])
+  @@index([userId])
 }
 
 // ───────────────────────────── Server & Konfiguration ─────────────────────────────

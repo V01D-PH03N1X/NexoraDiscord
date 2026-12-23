@@ -58,6 +58,7 @@ export async function meRoutes(app: FastifyInstance) {
       audits,
       birthdays,
       tempVoice,
+      contractDeclarations,
     ] = await Promise.all([
       prisma.user.findUnique({
         where: { id: uid },
@@ -86,6 +87,7 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.auditLog.findMany({ where: { actorId: uid }, orderBy: { createdAt: 'desc' }, take: 5000 }),
       prisma.birthday.findMany({ where: { userId: uid } }),
       prisma.tempVoicePreference.findMany({ where: { userId: uid } }),
+      prisma.contractDeclaration.findMany({ where: { userId: uid } }),
     ]);
     await audit(app, { actorId: uid, action: 'gdpr.export' });
     reply.header('Content-Disposition', `attachment; filename="yukora-export-${uid}.json"`);
@@ -105,6 +107,7 @@ export async function meRoutes(app: FastifyInstance) {
       audits,
       birthdays,
       tempVoice,
+      contractDeclarations,
     };
   });
 

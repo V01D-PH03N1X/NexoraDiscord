@@ -19,7 +19,13 @@ async function ensureProduct(stripe: Stripe, tier: 'PREMIUM' | 'PREMIUM_PLUS'): 
   } catch (err) {
     if (!isMissing(err)) throw err;
   }
-  return (await stripe.products.create({ id, name: `Yukora ${PLAN_DISPLAY[tier].name}` })).id;
+  const product = await stripe.products.create({
+    id,
+    name: `Yukora ${PLAN_DISPLAY[tier].name}`,
+    // SaaS, privat genutzt. Ohne Steuercode lehnt Stripe den Checkout bei Managed Payments ab
+    tax_code: 'txcd_10103001',
+  });
+  return product.id;
 }
 
 /**

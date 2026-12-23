@@ -37,6 +37,7 @@ import {
   AlertTriangle,
   Ban,
   Crown,
+  FileSignature,
   Flag,
   Search,
   Server,
@@ -45,6 +46,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { DeclarationsTab } from '@/components/admin/declarations-tab';
 import { TopBar } from '@/components/layout/top-bar';
 import { TIER_LABEL } from '@/components/layout/nav';
 import { useMe } from '@/hooks/use-me';
@@ -985,7 +987,7 @@ function AuditTab() {
   );
 }
 
-type TabKey = 'status' | 'users' | 'guilds' | 'config' | 'errors' | 'audit';
+type TabKey = 'status' | 'users' | 'guilds' | 'config' | 'contracts' | 'errors' | 'audit';
 
 export function AdminPage() {
   const me = useMe();
@@ -1044,6 +1046,14 @@ export function AdminPage() {
               ),
             },
             {
+              value: 'contracts',
+              label: (
+                <span className="flex items-center gap-1.5">
+                  <FileSignature className="size-4" /> {t('Kündigungen')}
+                </span>
+              ),
+            },
+            {
               value: 'errors',
               label: (
                 <span className="flex items-center gap-1.5">
@@ -1065,6 +1075,7 @@ export function AdminPage() {
         {tab === 'users' && <UsersTab />}
         {tab === 'guilds' && <GuildsTab />}
         {tab === 'config' && <ConfigTab />}
+        {tab === 'contracts' && <DeclarationsTab />}
         {tab === 'errors' && <ErrorsTab />}
         {tab === 'audit' && <AuditTab />}
       </main>

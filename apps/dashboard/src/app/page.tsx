@@ -1,6 +1,7 @@
 import { PLAN_DISPLAY, intlLocale } from '@nexora/shared';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { LegalLinks } from '@/components/legal';
 import { Logo } from '@/components/logo';
 import { loginUrl } from '@/lib/api';
 import { getServerLocale, getServerT } from '@/lib/i18n-server';
@@ -180,14 +181,7 @@ export default async function Home() {
         </section>
       </main>
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
-        <div className="flex justify-center gap-4">
-          <Link href="/privacy" className="hover:text-foreground">
-            {t('Datenschutz')}
-          </Link>
-          <Link href="/terms" className="hover:text-foreground">
-            {t('Nutzungsbedingungen')}
-          </Link>
-        </div>
+        <LegalLinks />
         <p className="mt-2">
           {t('© {v} Yukora. Nicht mit Discord Inc. verbunden.', { v: new Date().getFullYear() })}
         </p>

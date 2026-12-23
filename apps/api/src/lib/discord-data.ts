@@ -94,6 +94,36 @@ export async function assertGuildChannels(
       throw new ApiError(400, 'INVALID_CHANNEL', t('Kanal {id} gehört nicht zu diesem Server', { id }));
 }
 
+/**
+ * Wie `assertGuildChannels`, erlaubt aber auch Threads und Forenbeiträge. Discord führt sie nicht in
+ * der Kanalliste, deshalb wird ein unbekannter Kanal einzeln abgefragt und seine Server-ID verglichen.
+ */
+export async function assertGuildChannelOrThread(
+  app: FastifyInstance,
+  guildId: string,
+  channelId: string,
+): Promise<void> {
+  if ((await getGuildChannels(app, guildId)).some((c) => c.id === channelId)) return;
+  const channel = await app.deps.discord.getChannel(channelId).catch((err: { status?: number }) => {
+    if (err.status === 403)
+      throw new ApiError(
+        400,
+        'CHANNEL_NOT_READABLE',
+        t(
+          'Der Bot kann diesen Kanal nicht lesen. Gib ihm dort „Kanal ansehen“ und „Nachrichtenverlauf anzeigen“.',
+        ),
+      );
+    if (err.status === 404) return null;
+    throw err;
+  });
+  if (!channel || !('guild_id' in channel) || channel.guild_id !== guildId)
+    throw new ApiError(
+      400,
+      'INVALID_CHANNEL',
+      t('Kanal {id} gehört nicht zu diesem Server', { id: channelId }),
+    );
+}
+
 /** Prüft Zugehörigkeit zum Server und Kanaltyp (Discord-Typnummern). */
 export async function assertChannelTypes(
   app: FastifyInstance,

@@ -164,6 +164,14 @@ export async function processRetention(ctx: WorkerContext): Promise<void> {
   await ctx.prisma.errorLog.deleteMany({
     where: { createdAt: { lt: new Date(Date.now() - 30 * 86_400_000) } },
   });
+  // Kündigungen und Widerrufe: Nachweis bis zum Ende der Verjährung (drei Jahre ab Jahresende)
+  await ctx.prisma.contractDeclaration.deleteMany({
+    where: { status: 'DONE', createdAt: { lt: new Date(Date.UTC(new Date().getUTCFullYear() - 3, 0, 1)) } },
+  });
+  // Anmeldungen enthalten die IP-Adresse und gehören zu keinem Server
+  await ctx.prisma.auditLog.deleteMany({
+    where: { action: 'auth.login', createdAt: { lt: new Date(Date.now() - 30 * 86_400_000) } },
+  });
   await ctx.prisma.reminder.deleteMany({
     where: { sentAt: { lt: new Date(Date.now() - 30 * 86_400_000) }, repeatSeconds: 0 },
   });

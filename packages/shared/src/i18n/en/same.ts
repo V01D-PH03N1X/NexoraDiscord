@@ -28,6 +28,8 @@ export const SAME_IN_EN: readonly string[] = [
   'Custom Commands',
   'Custom Commands & Tags',
   'Dashboard',
+  'Hosting: {provider}',
+  'Name: {name}',
   'Editor',
   'Embed',
   'Embed Builder',

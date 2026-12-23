@@ -12,6 +12,7 @@
    - `SESSION_SECRET` (`openssl rand -base64 48`), `TOKEN_ENCRYPTION_KEY` (`openssl rand -hex 32`)
    - Discord-Werte, `PLATFORM_ADMIN_IDS` (deine Discord-User-ID)
    - `POSTGRES_PASSWORD` und passend dazu `DATABASE_URL`
+   - `LEGAL_OPERATOR_NAME`, `LEGAL_OPERATOR_ADDRESS` (Zeilen durch Kommas getrennt) und `LEGAL_CONTACT_EMAIL` für Impressum, Datenschutz und AGB
 3. In der Discord-Anwendung Redirect `https://<domain>/api/auth/callback` eintragen.
 4. `docker compose up -d --build`
 5. Slash-Commands einmalig registrieren: `docker compose run --rm bot node apps/bot/dist/deploy-commands.js`
@@ -25,7 +26,10 @@
 
 1. `STRIPE_SECRET_KEY` in `.env` eintragen und Produkte samt Preisen anlegen lassen: `docker compose run --rm --no-deps api node apps/api/dist/stripe-setup.js` (mit Live-Schlüssel zusätzlich `--live`). Die ausgegebenen Preis-IDs in `STRIPE_PRICE_*` übernehmen. Mehrfaches Ausführen legt nichts doppelt an.
 2. Webhook-Endpunkt `https://<domain>/api/billing/webhook` mit den Events `checkout.session.completed`, `customer.subscription.created|updated|deleted`, `invoice.paid`, `invoice.payment_failed`, `invoice.finalized`; Signing-Secret in `STRIPE_WEBHOOK_SECRET`.
-3. Kundenportal in Stripe aktivieren (Kündigung, Zahlungsmethode, Tarifwechsel nur zwischen den Preisen aus Schritt 1; Mengenänderung aus). Bei einem Wechsel auf einen kleineren Tarif behalten die zuerst zugewiesenen Server Premium, überzählige werden freigegeben.
+3. Kundenportal in Stripe aktivieren (Zahlungsmethode, Rechnungen, Tarifwechsel nur zwischen den Preisen aus Schritt 1; Mengenänderung aus). Bei einem Wechsel auf einen kleineren Tarif behalten die zuerst zugewiesenen Server Premium, überzählige werden freigegeben. Die Kündigung im Portal ausschalten: Sie läuft über `/cancel`, sonst fehlen Bestätigung und anteilige Erstattung.
+4. E-Mail-Versand einrichten: Bei [Resend](https://resend.com/domains) die Domain verifizieren, einen API-Schlüssel nur mit Senderecht anlegen und `RESEND_API_KEY`, `MAIL_FROM` (z. B. `Yukora <vertrag@example.com>`) sowie `LEGAL_CONTACT_EMAIL` setzen. Yukora verschickt damit Vertragsbestätigung samt Widerrufsbelehrung, Kündigungs- und Widerrufsbestätigungen. Ohne Versand beginnt die Widerrufsfrist nicht zu laufen.
+
+Kündigungen (`/cancel`) und Widerrufe (`/withdraw`) laufen automatisch samt Erstattung über Stripe. Nur nicht zuordenbare, verspätete und außerordentliche Fälle landen unter `/admin` → „Kündigungen“ und als E-Mail bei `LEGAL_CONTACT_EMAIL`.
 
 Ohne Stripe-Variablen ist Online-Zahlung deaktiviert; Premium kann im Admin-Bereich manuell vergeben werden.
 

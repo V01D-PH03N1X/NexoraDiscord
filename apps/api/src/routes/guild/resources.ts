@@ -23,7 +23,11 @@ import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
 import { sendBotCommand } from '../../lib/bot-bridge.js';
 import { registerCrud, type CrudOptions } from '../../lib/crud.js';
-import { assertAssignableRoles, assertGuildChannels } from '../../lib/discord-data.js';
+import {
+  assertAssignableRoles,
+  assertGuildChannelOrThread,
+  assertGuildChannels,
+} from '../../lib/discord-data.js';
 import { ApiError, badRequest, notFound, parse } from '../../lib/errors.js';
 import { getEntitlements, publishConfigChange } from '../../lib/guild-cache.js';
 
@@ -114,7 +118,7 @@ export async function guildResourceRoutes(app: FastifyInstance) {
       assertWithinLimit(ent, 'reactionRoles.rolesPerMessage', 0, input.options.length);
       if (input.type === 'reaction' && input.options.length > 20)
         throw badRequest(t('Discord erlaubt maximal 20 Reaktionen pro Nachricht'));
-      await assertGuildChannels(app2, guildId, [input.channelId]);
+      await assertGuildChannelOrThread(app2, guildId, input.channelId);
       await assertAssignableRoles(
         app2,
         guildId,

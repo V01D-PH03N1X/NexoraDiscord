@@ -1,5 +1,5 @@
 import { Alert } from '@nexora/ui';
-import Link from 'next/link';
+import { LegalLinks } from '@/components/legal';
 import { Logo } from '@/components/logo';
 import { loginUrl } from '@/lib/api';
 import { getServerT } from '@/lib/i18n-server';
@@ -46,11 +46,11 @@ export default async function LoginPage({
         <p className="text-xs text-muted-foreground">
           {t(
             'Wir fragen nur die Berechtigungen „identify“ und „guilds“ an. Keine Nachrichten, keine E-Mail-Adresse.',
-          )}{' '}
-          <Link href="/privacy" className="underline">
-            {t('Datenschutz')}
-          </Link>
+          )}
         </p>
+        <div className="text-xs text-muted-foreground">
+          <LegalLinks />
+        </div>
       </div>
     </main>
   );

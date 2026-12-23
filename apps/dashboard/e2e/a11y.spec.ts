@@ -89,7 +89,16 @@ const describeViolations = (v: Violation[]) =>
     )
     .join('\n');
 
-for (const path of ['/', '/login', '/privacy', '/terms']) {
+for (const path of [
+  '/',
+  '/login',
+  '/privacy',
+  '/terms',
+  '/imprint',
+  '/cancel',
+  '/withdraw',
+  '/withdraw/confirm',
+]) {
   test(`axe: ${path} ohne schwerwiegende Verstöße`, async ({ page }) => {
     await page.route('**/api/**', (route) =>
       route.fulfill({ status: 401, json: { error: 'UNAUTHORIZED', message: 'Nicht angemeldet' } }),

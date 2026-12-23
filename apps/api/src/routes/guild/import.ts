@@ -16,7 +16,12 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
-import { assertGuildChannels, getGuildChannels, getGuildRoles } from '../../lib/discord-data.js';
+import {
+  assertGuildChannelOrThread,
+  assertGuildChannels,
+  getGuildChannels,
+  getGuildRoles,
+} from '../../lib/discord-data.js';
 import { badRequest, notFound, parse } from '../../lib/errors.js';
 import { getSettings, publishConfigChange } from '../../lib/guild-cache.js';
 
@@ -66,17 +71,28 @@ export async function guildImportRoutes(app: FastifyInstance) {
       );
     if (!m) throw badRequest(t('Das ist kein gültiger Discord-Nachrichtenlink'));
     if (m[1] !== guildId) throw badRequest(t('Der Link gehört zu einem anderen Server'));
-    await assertGuildChannels(app, guildId, [m[2]!]);
-    const message = await tryMessage(m[2]!, m[3]!);
+    await assertGuildChannelOrThread(app, guildId, m[2]!);
+    const message = await discord.getMessage(m[2]!, m[3]!).catch((err: { status?: number }) => {
+      if (err.status === 403)
+        throw badRequest(
+          t(
+            'Der Bot kann diesen Kanal nicht lesen. Gib ihm dort „Kanal ansehen“ und „Nachrichtenverlauf anzeigen“.',
+          ),
+        );
+      if (err.status === 404) return null;
+      throw err;
+    });
     if (!message) throw notFound(t('Nachricht'));
     return { channelId: m[2]!, message };
   }
 
   /** Die Übersicht nennt nur Nachrichten-IDs, deshalb wird der Kanal gesucht. */
-  async function locate(guildId: string, entries: CarlOverviewEntry[]) {
+  async function locate(guildId: string, entries: CarlOverviewEntry[], linkedChannelId: string) {
     const channels = (await getGuildChannels(app, guildId))
       .filter((c) => c.type === 0 || c.type === 5)
       .map((c) => c.id);
+    // Die Übersicht kann in einem Thread stehen, der in der Kanalliste fehlt
+    if (!channels.includes(linkedChannelId)) channels.unshift(linkedChannelId);
     const found = new Map<string, { channelId: string; message: DiscordMessage }>();
     const tried = new Set<string>();
     let lookups = 0;
@@ -120,7 +136,7 @@ export async function guildImportRoutes(app: FastifyInstance) {
       const hit = await messageFromLink(guildId, body.link);
       const overview = hit.message.author.bot ? parseReactionRoleOverview(messageText(hit.message)) : [];
       if (overview.length) {
-        const found = await locate(guildId, overview);
+        const found = await locate(guildId, overview, hit.channelId);
         hits = overview.flatMap((o) => {
           const f = found.get(o.messageId);
           return f ? [{ ...f, overview: o }] : [];
@@ -134,7 +150,11 @@ export async function guildImportRoutes(app: FastifyInstance) {
       const { channelId } = body;
       await assertGuildChannels(app, guildId, [channelId]);
       const all = await discord.getMessages(channelId).catch(() => {
-        throw badRequest(t('Der Bot kann diesen Kanal nicht lesen'));
+        throw badRequest(
+          t(
+            'Der Bot kann diesen Kanal nicht lesen. Gib ihm dort „Kanal ansehen“ und „Nachrichtenverlauf anzeigen“.',
+          ),
+        );
       });
       // Carl-bot kann als eigener Bot mit anderer ID laufen, daher zählt jeder fremde Bot
       hits = all

@@ -22,6 +22,7 @@ async function sync(cancel: { cancel_at: number | null; cancel_at_period_end: bo
       env: {},
       stripe: null,
       prisma: withTransaction({
+        user: { findUnique: async () => ({ id: '1' }) },
         subscription: {
           upsert: async (args: { create: object; update: object }) => {
             saved.push(args);
@@ -85,6 +86,7 @@ describe('Tarifwechsel', () => {
           publish: async (_channel: string, msg: string) => invalidated.push(JSON.parse(msg).guildId),
         },
         prisma: withTransaction({
+          user: { findUnique: async () => ({ id: '1' }) },
           subscription: { upsert: async () => ({ id: 'sub-row' }) },
           auditLog: { create: async (a: { data: { guildId: string } }) => audited.push(a.data.guildId) },
           guildPremium: {

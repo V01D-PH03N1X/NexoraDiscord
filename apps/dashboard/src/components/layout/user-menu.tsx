@@ -103,6 +103,27 @@ export function UserMenu() {
           >
             <LogOut className="size-4" /> {t('Abmelden')}
           </button>
+          <div
+            role="group"
+            aria-label={t('Rechtliches')}
+            className="mt-1 flex flex-wrap gap-x-3 gap-y-1 border-t border-border px-2 pb-1 pt-2 text-xs text-muted-foreground"
+          >
+            <Link href="/imprint" role="menuitem" className="hover:text-foreground">
+              {t('Impressum')}
+            </Link>
+            <Link href="/privacy" role="menuitem" className="hover:text-foreground">
+              {t('Datenschutz')}
+            </Link>
+            <Link href="/terms" role="menuitem" className="hover:text-foreground">
+              {t('AGB')}
+            </Link>
+            <Link href="/cancel" role="menuitem" className="hover:text-foreground">
+              {t('Verträge hier kündigen')}
+            </Link>
+            <Link href="/withdraw" role="menuitem" className="hover:text-foreground">
+              {t('Vertrag widerrufen')}
+            </Link>
+          </div>
         </div>
       )}
     </div>
