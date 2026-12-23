@@ -9,6 +9,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Checkbox,
   Dialog,
   Input,
   NativeSelect,
@@ -26,7 +27,7 @@ import { TIER_LABEL } from '@/components/layout/nav';
 import { TopBar } from '@/components/layout/top-bar';
 import { useMe } from '@/hooks/use-me';
 import { api, errorMessage } from '@/lib/api';
-import { t, intlLocale } from '@nexora/shared';
+import { t, intlLocale, startConsent } from '@nexora/shared';
 
 interface BillingDTO {
   stripeEnabled: boolean;
@@ -62,6 +63,8 @@ function Billing() {
   const qc = useQueryClient();
   const params = useSearchParams();
   const [interval, setInterval] = useState<'month' | 'year'>('month');
+  const [buying, setBuying] = useState<PlanTier | null>(null);
+  const [consent, setConsent] = useState(false);
   const [assignFor, setAssignFor] = useState<string | null>(null);
   const [guildId, setGuildId] = useState('');
   const billing = useQuery({ queryKey: ['billing'], queryFn: () => api<BillingDTO>('/billing') });
@@ -78,7 +81,7 @@ function Billing() {
   const redirect = (path: string, body: unknown) =>
     api<{ url: string }>(path, { method: 'POST', body }).then((r) => (location.href = r.url));
   const checkout = useMutation({
-    mutationFn: (tier: PlanTier) => redirect('/billing/checkout', { tier, interval }),
+    mutationFn: (tier: PlanTier) => redirect('/billing/checkout', { tier, interval, startConsent: consent }),
     onError: (e) => toast.error(t('Checkout nicht möglich'), errorMessage(e)),
   });
   const portal = useMutation({
@@ -108,6 +111,7 @@ function Billing() {
   if (billing.isPending) return <Skeleton className="h-64" />;
   if (billing.isError) return <Alert variant="error">{errorMessage(billing.error)}</Alert>;
   const b = billing.data;
+  const plan = b.plans.find((p) => p.tier === buying);
   return (
     <div className="space-y-6" id="billing">
       {!b.stripeEnabled && (
@@ -154,8 +158,10 @@ function Billing() {
                   className="w-full"
                   variant={p.tier === 'PREMIUM_PLUS' ? 'premium' : 'default'}
                   disabled={!b.stripeEnabled}
-                  loading={checkout.isPending && checkout.variables === p.tier}
-                  onClick={() => checkout.mutate(p.tier)}
+                  onClick={() => {
+                    setConsent(false);
+                    setBuying(p.tier);
+                  }}
                 >
                   {t('Abonnieren')}
                 </Button>
@@ -278,6 +284,58 @@ function Billing() {
           ))}
         </Card>
       )}
+
+      <Dialog
+        open={Boolean(plan)}
+        onOpenChange={(o) => !o && setBuying(null)}
+        title={plan ? t('{name} abonnieren', { name: plan.name }) : ''}
+        footer={
+          <Button
+            onClick={() => plan && checkout.mutate(plan.tier)}
+            disabled={!consent}
+            loading={checkout.isPending}
+          >
+            {t('Weiter zur Zahlung')}
+          </Button>
+        }
+      >
+        {plan && (
+          <div className="space-y-4 text-sm">
+            <p>
+              {interval === 'month'
+                ? t(
+                    '{price} pro Monat. Verlängert sich monatlich und ist jederzeit zum Ende des bezahlten Monats kündbar.',
+                    {
+                      price: eur(plan.monthlyEur),
+                    },
+                  )
+                : t(
+                    '{price} pro Jahr. Kündbar zum Ende des ersten Jahres, danach jederzeit mit einem Monat Frist.',
+                    { price: eur(plan.yearlyEur) },
+                  )}
+            </p>
+            <label className="flex items-start gap-3">
+              <Checkbox
+                className="mt-0.5 shrink-0"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+              />
+              <span>{startConsent(t)}</span>
+            </label>
+            <p className="flex flex-wrap gap-x-4 text-muted-foreground">
+              <a href="/terms" target="_blank" className="underline">
+                {t('AGB')}
+              </a>
+              <a href="/terms#widerruf" target="_blank" className="underline">
+                {t('Widerrufsbelehrung')}
+              </a>
+              <a href="/privacy" target="_blank" className="underline">
+                {t('Datenschutz')}
+              </a>
+            </p>
+          </div>
+        )}
+      </Dialog>
 
       <Dialog
         open={Boolean(assignFor)}

@@ -305,7 +305,7 @@ export async function adminRoutes(app: FastifyInstance) {
   });
 
   /**
-   * `approve` führt aus: Widerruf mit voller Erstattung, außerordentliche Kündigung sofort mit anteiliger
+   * `approve` führt aus: Widerruf mit Erstattung, außerordentliche Kündigung sofort mit anteiliger
    * Erstattung. `close` schließt ab; eine bereits vorgemerkte ordentliche Kündigung bleibt bestehen.
    */
   app.post('/declarations/:id/:action', async (req) => {

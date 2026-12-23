@@ -40,7 +40,7 @@ export function ConfirmWithdraw() {
     <>
       <p>
         {t(
-          'Mit dem Klick bestätigst du, dass der Widerruf von dir kommt. Dein Abo endet sofort und du erhältst dein Geld zurück.',
+          'Mit dem Klick bestätigst du, dass der Widerruf von dir kommt. Dein Abo endet sofort. Dein Geld erhältst du zurück, gegebenenfalls abzüglich der genutzten Zeit.',
         )}
       </p>
       {error && <Alert variant="error">{error}</Alert>}

@@ -105,8 +105,6 @@ export const EN_API: Catalog = {
   'Vorgangsnummer: {id}': 'Reference number: {id}',
   'Dein Widerruf ist fristwahrend eingegangen. Damit wir den Vertrag sofort beenden und dein Geld automatisch erstatten können, bestätige bitte über diesen Link, dass er von dir kommt:\n{url}\n\nWarst du das nicht, ignoriere diese E-Mail.':
     'We have received your withdrawal, and the time of receipt counts for the deadline. So that we can end the contract immediately and refund your money automatically, please confirm via this link that it came from you:\n{url}\n\nIf this was not you, ignore this email.',
-  'Dein Abo ist beendet. Wir haben {amount} auf dein ursprüngliches Zahlungsmittel erstattet. Bis zur Gutschrift dauert es je nach Bank einige Tage.':
-    'Your subscription has ended. We have refunded {amount} to your original payment method. Depending on your bank, it takes a few days to arrive.',
   'Wir bearbeiten deinen Widerruf und melden uns bei dir.':
     'We are processing your withdrawal and will get back to you.',
   'Die Kündigung wirkt zum frühestmöglichen oder zu deinem späteren Wunschtermin. Das genaue Enddatum teilen wir dir gesondert mit.':
@@ -142,6 +140,16 @@ export const EN_API: Catalog = {
   'Bitte gib dein Discord-Konto und das Paket an': 'Please enter your Discord account and the plan',
   'Für diese E-Mail-Adresse gab es heute schon mehrere Erklärungen. Bitte schreib uns direkt.':
     'There have already been several declarations for this email address today. Please contact us directly.',
+  'für deinen Vertrag ist über das Kundenportal eine Kündigung eingegangen.':
+    'we have received a cancellation for your contract via the customer portal.',
+  'Eingegangen am: {date}': 'Received on: {date}',
+  'Du kannst auch früher aussteigen: Kündigst du heute über {url}, endet der Vertrag schon am {date} und wir erstatten dir den Rest automatisch.':
+    'You can also leave earlier: if you cancel today via {url}, the contract already ends on {date} and we automatically refund the remainder.',
   'Dieser Link ist ungültig': 'This link is invalid',
   'Bitte gib hier keine Links ein': 'Please do not enter links here',
+  'Dein Abo ist beendet. Wir haben {amount} auf dein ursprüngliches Zahlungsmittel erstattet. Hast du beim Kauf den sofortigen Beginn verlangt, ist die genutzte Zeit bereits abgezogen. Bis zur Gutschrift dauert es je nach Bank einige Tage.':
+    'Your subscription has ended. We have refunded {amount} to your original payment method. If you requested an immediate start when buying, the time used has already been deducted. Depending on your bank, it takes a few days to arrive.',
+  'Deine Erklärung vom {date}: „{text}“': 'Your declaration of {date}: “{text}”',
+  'Bitte bestätige zuerst den sofortigen Beginn von Premium':
+    'Please confirm the immediate start of Premium first',
 };

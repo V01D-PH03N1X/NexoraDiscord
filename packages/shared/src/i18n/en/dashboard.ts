@@ -202,13 +202,11 @@ export const EN_DASHBOARD: Catalog = {
   '{v}:00 Uhr': '{v}:00',
   '@Benutzer': '@User',
   '@everyone / @here ohne Berechtigung': '@everyone / @here without permission',
-  '@Rolle': '@Role',
   '**{user(name)}** hat den Server verlassen.': '**{user(name)}** has left the server.',
   '**Autor:** @Alex\n**Kanal:** #allgemein\n\nHallo zusammen!':
     '**Author:** @Alex\n**Channel:** #general\n\nHello everyone!',
   '/Monat': '/month',
   '#{caseNumber} {type} {v} bis': '#{caseNumber} {type} {v} until',
-  '#kanal': '#channel',
   '© {v} Yukora. Nicht mit Discord Inc. verbunden.': '© {v} Yukora. Not affiliated with Discord Inc.',
   '⏳ Warteraum': '⏳ Waiting room',
   '🎉 heute': '🎉 today',
@@ -501,7 +499,6 @@ export const EN_DASHBOARD: Catalog = {
   'Enthält Wort': 'Contains word',
   'Entscheidung gespeichert': 'Decision saved',
   'Entscheidungs-Log': 'Decision log',
-  Entsperrt: 'Unlocked',
   Ereignis: 'Event',
   'Erforderliche Rollen': 'Required roles',
   'Erfordert Premium': 'Requires Premium',
@@ -559,7 +556,6 @@ export const EN_DASHBOARD: Catalog = {
   'Geschützte Rollen': 'Protected roles',
   Gespeichert: 'Saved',
   gesperrt: 'locked',
-  Gesperrt: 'Locked',
   'Gesperrt – sichtbar, nur Vertraute können beitreten': 'Locked – visible, only trusted members can join',
   'Gesperrt durch Administration': 'Suspended by the administration',
   'Gesperrte Kanäle': 'Blocked channels',
@@ -1013,7 +1009,6 @@ export const EN_DASHBOARD: Catalog = {
   'Temporäre Rolle': 'Temporary role',
   Testen: 'Test',
   'Thumbnail-URL': 'Thumbnail URL',
-  'Timeout aufgehoben': 'Timeout removed',
   Titel: 'Title',
   'Titel-Link': 'Title link',
   'Top-Einträge': 'Top entries',
@@ -1023,8 +1018,6 @@ export const EN_DASHBOARD: Catalog = {
   'Twitch-Streams, YouTube-Videos, RSS-Feeds und kostenlose Spiele-Aktionen.':
     'Twitch streams, YouTube videos, RSS feeds and free game promotions.',
   Typ: 'Type',
-  'Über 20 Server-Ereignisse, verteilt auf mehrere Log-Kanäle mit eigener Auswahl.':
-    'Over 20 server events, spread across several log channels, each with its own selection.',
   'über Bot-Rolle': 'above bot role',
   'Überall abmelden': 'Log out everywhere',
   'Übermäßig kombinierte Zeichen': 'Excessive combining characters',
@@ -1234,8 +1227,6 @@ export const EN_DASHBOARD: Catalog = {
     'Messages: automod, triggers and custom commands check content at the moment it arrives. We do not store it permanently. If a server has enabled logging or the starboard, the bot posts content in the Discord channels chosen for it.',
   'Statistiken: Tageszahlen pro Server, etwa Nachrichten und Beitritte, ohne Inhalte und ohne Bezug zu einzelnen Personen.':
     'Statistics: daily figures per server, such as messages and joins, without content and without reference to individuals.',
-  'Zahlungen: Stripe verarbeitet deine Zahlungsdaten. Wir speichern Kundennummer, Abo-Status, Beträge und Links zu Rechnungen, aber keine Karten- oder Kontodaten.':
-    'Payments: Stripe processes your payment data. We store the customer number, subscription status, amounts and links to invoices, but no card or bank details.',
   '3. Zwecke und Rechtsgrundlagen': '3. Purposes and legal bases',
   'Bereitstellung von Bot, Dashboard und Premium: Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).':
     'Providing the bot, dashboard and Premium: performance of a contract (Art. 6(1)(b) GDPR).',
@@ -1369,8 +1360,6 @@ export const EN_DASHBOARD: Catalog = {
     'Yearly subscription: it initially runs for one year and can be cancelled effective at the end of that year. After that it continues for an indefinite period. As a consumer you can then cancel at any time with one month’s notice, and after the contract ends you automatically receive a pro rata refund of amounts paid in advance.',
   'So kündigst du: über „Verträge hier kündigen“ unten auf jeder Seite, auch ohne Anmeldung, oder per E-Mail an die oben genannte Adresse. Du erhältst sofort eine Bestätigung.':
     'How to cancel: via “Cancel contracts here” at the bottom of the page, even without logging in, or by email to the address above. You will receive a confirmation immediately.',
-  'Bei einem fristgerechten Widerruf erstatten wir dir immer den vollen Betrag, auch wenn du Premium schon genutzt hast.':
-    'If you withdraw in time, we always refund the full amount, even if you have already used Premium.',
   'gekündigt zum {date}': 'cancelled, ends {date}',
   Kündigungen: 'Cancellations',
   'wird ausgeführt': 'being processed',
@@ -1378,7 +1367,6 @@ export const EN_DASHBOARD: Catalog = {
   'zu prüfen': 'needs review',
   vorgemerkt: 'scheduled',
   erledigt: 'done',
-  'Beenden und voll erstatten': 'End and refund in full',
   'Sofort beenden und Rest erstatten': 'End now and refund the remainder',
   'Kündigung ausführen': 'Execute cancellation',
   Widerruf: 'Withdrawal',
@@ -1392,8 +1380,6 @@ export const EN_DASHBOARD: Catalog = {
   'Dein Vertrag ist beendet. Erstattet: {amount}.': 'Your contract has ended. Refunded: {amount}.',
   'Danke! Wir bearbeiten deinen Widerruf und melden uns per E-Mail.':
     'Thank you! We are processing your withdrawal and will contact you by email.',
-  'Mit dem Klick bestätigst du, dass der Widerruf von dir kommt. Dein Abo endet sofort und du erhältst dein Geld zurück.':
-    'By clicking you confirm that the withdrawal came from you. Your subscription ends immediately and you get your money back.',
   'Deine Kündigung ist eingegangen': 'We have received your cancellation',
   'Dein Widerruf ist eingegangen': 'We have received your withdrawal',
   'Die Bestätigung schicken wir dir per E-Mail.': 'We will send you the confirmation by email.',
@@ -1403,8 +1389,6 @@ export const EN_DASHBOARD: Catalog = {
   'Dein Vertrag endet am {date}.': 'Your contract ends on {date}.',
   'Hier kannst du dein Premium-Abo kündigen. Du bekommst sofort eine Bestätigung per E-Mail.':
     'Here you can cancel your Premium subscription. You will immediately receive a confirmation by email.',
-  'Hier kannst du deinen Premium-Kauf innerhalb von 14 Tagen widerrufen. Dein Abo endet dann sofort und du bekommst den vollen Betrag zurück.':
-    'Here you can withdraw from your Premium purchase within 14 days. Your subscription then ends immediately and you get the full amount back.',
   'Angemeldet geht es am schnellsten, du kannst das Formular aber auch ohne Anmeldung nutzen.':
     'It is fastest when logged in, but you can also use the form without logging in.',
   Vertrag: 'Contract',
@@ -1427,4 +1411,27 @@ export const EN_DASHBOARD: Catalog = {
   'Zum frühestmöglichen Zeitpunkt': 'At the earliest possible date',
   'Zu einem späteren Datum': 'At a later date',
   'Gewünschtes Enddatum': 'Requested end date',
+  'Beispiel: Widerrufst du ein Monatsabo nach 10 von 30 Tagen, bezahlst du ein Drittel und bekommst zwei Drittel zurück. Die Erstattung läuft automatisch.':
+    'Example: if you withdraw from a monthly subscription after 10 of 30 days, you pay one third and get two thirds back. The refund is automatic.',
+  'Hier kannst du deinen Premium-Kauf innerhalb von 14 Tagen widerrufen. Dein Abo endet dann sofort und du bekommst dein Geld automatisch zurück. Hast du beim Kauf den sofortigen Beginn verlangt, ziehen wir die genutzte Zeit anteilig ab.':
+    'Here you can withdraw from your Premium purchase within 14 days. Your subscription then ends immediately and you automatically get your money back. If you requested an immediate start when buying, we deduct the time used pro rata.',
+  'Mit dem Klick bestätigst du, dass der Widerruf von dir kommt. Dein Abo endet sofort. Dein Geld erhältst du zurück, gegebenenfalls abzüglich der genutzten Zeit.':
+    'By clicking you confirm that the withdrawal came from you. Your subscription ends immediately. You get your money back, less the time used where applicable.',
+  'Beenden und erstatten': 'End and refund',
+  'Zahlungen: Stripe verarbeitet deine Zahlungsdaten. Wir speichern Kundennummer, Abo-Status, Beträge, Links zu Rechnungen und den Zeitpunkt deiner Zustimmung zum sofortigen Beginn, aber keine Karten- oder Kontodaten.':
+    'Payments: Stripe processes your payment data. We store the customer number, subscription status, amounts, links to invoices and the time you agreed to the immediate start, but no card or bank details.',
+  '{name} abonnieren': 'Subscribe to {name}',
+  'Weiter zur Zahlung': 'Continue to payment',
+  Widerrufsbelehrung: 'Withdrawal instructions',
+  '{price} pro Monat. Verlängert sich monatlich und ist jederzeit zum Ende des bezahlten Monats kündbar.':
+    '{price} per month. Renews monthly and can be cancelled at any time effective at the end of the paid month.',
+  '{price} pro Jahr. Kündbar zum Ende des ersten Jahres, danach jederzeit mit einem Monat Frist.':
+    '{price} per year. Can be cancelled effective at the end of the first year, after that at any time with one month’s notice.',
+  'Timeout aufgehoben': 'Timeout removed',
+  Gesperrt: 'Locked',
+  Entsperrt: 'Unlocked',
+  '@Rolle': '@Role',
+  '#kanal': '#channel',
+  'Über 20 Server-Ereignisse, verteilt auf mehrere Log-Kanäle mit eigener Auswahl.':
+    'Over 20 server events, spread across several log channels, each with its own selection.',
 };

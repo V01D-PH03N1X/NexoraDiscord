@@ -205,3 +205,42 @@ describe('Gleichzeitige Serverzuweisung', () => {
     expect(responses.filter((res) => res.json().error === 'NO_SLOTS')).toHaveLength(8 - slots);
   });
 });
+
+describe('Checkout', () => {
+  it('verlangt die Zustimmung zum sofortigen Beginn und speichert sie am Abo', async () => {
+    const created: Stripe.Checkout.SessionCreateParams[] = [];
+    const app = Fastify();
+    app.decorate('deps', {
+      env: { PUBLIC_DASHBOARD_URL: 'http://localhost:3000', STRIPE_PRICE_PREMIUM_MONTHLY: 'price_1' },
+      stripe: {
+        checkout: {
+          sessions: {
+            create: async (p: Stripe.Checkout.SessionCreateParams) => {
+              created.push(p);
+              return { url: 'https://checkout.stripe.com/x' };
+            },
+          },
+        },
+      },
+      prisma: { user: { findUniqueOrThrow: async () => ({ id: '1', stripeCustomerId: 'cus_1' }) } },
+    } as unknown as FastifyInstance['deps']);
+    app.decorateRequest('session', null);
+    app.addHook('onRequest', async (req) => {
+      req.session = { userId: '1', csrf: 'x', createdAt: 0 } as NonNullable<typeof req.session>;
+    });
+    app.setErrorHandler(errorHandler);
+    await app.register(billingRoutes);
+    const buy = (extra: object) =>
+      app.inject({
+        method: 'POST',
+        url: '/checkout',
+        payload: { tier: 'PREMIUM', interval: 'month', ...extra },
+      });
+    for (const extra of [{}, { startConsent: false }])
+      expect((await buy(extra)).json().error).toBe('CONSENT_REQUIRED');
+    expect(created).toHaveLength(0);
+    expect((await buy({ startConsent: true })).statusCode).toBe(200);
+    expect(Date.parse(String(created[0]!.subscription_data!.metadata!.startConsentAt))).toBeGreaterThan(0);
+    await app.close();
+  });
+});

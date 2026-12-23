@@ -96,3 +96,27 @@ test('Schreibende Requests senden das CSRF-Token', async ({ page }) => {
     .poll(() => calls.find((c) => c.path === '/me/sessions/revoke-all')?.headers['x-csrf-token'])
     .toBe('csrf-test');
 });
+
+test('Kauf ist erst nach Zustimmung zum sofortigen Beginn möglich', async ({ page }) => {
+  const calls = await mockApi(page, {
+    'GET /billing': () => ({
+      json: {
+        stripeEnabled: true,
+        plans: [{ tier: 'PREMIUM', name: 'Premium', monthlyEur: 4.99, yearlyEur: 49.99, guildSlots: 1 }],
+        subscriptions: [],
+        invoices: [],
+      },
+    }),
+    'POST /billing/checkout': () => ({ json: { url: '/terms' } }),
+  });
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Abonnieren' }).click();
+  const pay = page.getByRole('button', { name: 'Weiter zur Zahlung' });
+  await expect(page.getByRole('dialog')).toContainText('4,99');
+  await expect(pay).toBeDisabled();
+  await page.screenshot({});
+  await page.getByRole('checkbox', { name: /Ich verlange ausdrücklich/ }).check();
+  await pay.click();
+  await page.waitForURL('**/terms');
+  expect(calls.find((c) => c.path === '/billing/checkout')).toBeTruthy();
+});

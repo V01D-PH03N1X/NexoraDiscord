@@ -147,7 +147,7 @@ export function ContractForm({ kind }: { kind: 'cancel' | 'withdraw' }) {
         {cancel
           ? t('Hier kannst du dein Premium-Abo kündigen. Du bekommst sofort eine Bestätigung per E-Mail.')
           : t(
-              'Hier kannst du deinen Premium-Kauf innerhalb von 14 Tagen widerrufen. Dein Abo endet dann sofort und du bekommst den vollen Betrag zurück.',
+              'Hier kannst du deinen Premium-Kauf innerhalb von 14 Tagen widerrufen. Dein Abo endet dann sofort und du bekommst dein Geld automatisch zurück. Hast du beim Kauf den sofortigen Beginn verlangt, ziehen wir die genutzte Zeit anteilig ab.',
             )}
       </p>
       {!loggedIn && (

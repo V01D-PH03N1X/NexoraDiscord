@@ -3,7 +3,12 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import RedisMock from 'ioredis-mock';
 import type Stripe from 'stripe';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sendContractConfirmation, settleSubscription, sweepDeclarations } from '../lib/contracts.js';
+import {
+  handlePortalChange,
+  sendContractConfirmation,
+  settleSubscription,
+  sweepDeclarations,
+} from '../lib/contracts.js';
 import { errorHandler } from '../lib/errors.js';
 import { MailError, createMailer, type Mail } from '../lib/mailer.js';
 import { addMonths, ordinaryEnd } from '../lib/refunds.js';
@@ -31,6 +36,8 @@ function fakeStripe(opts: {
   const periodEnd = addMonths(opts.periodStart, opts.interval === 'year' ? 12 : 1);
   const sub = {
     id: 'sub_1',
+    customer: 'cus_1',
+    metadata: { tier: 'PREMIUM' } as Record<string, string>,
     status: 'active',
     start_date: opts.start,
     billing_cycle_anchor: opts.start,
@@ -57,7 +64,7 @@ function fakeStripe(opts: {
   const refundedOf = (pi: string) =>
     refunds.filter((r) => r.payment_intent === pi).reduce((s, r) => s + r.amount, 0);
   const calls: string[] = [];
-  const state = { fail: false, calls, refunds, sub, invoices, periodEnd };
+  const state = { updateKey: '', fail: false, calls, refunds, sub, invoices, periodEnd };
   const guard = (name: string) => {
     calls.push(name);
     if (state.fail) throw new Error('Stripe nicht erreichbar');
@@ -74,8 +81,13 @@ function fakeStripe(opts: {
         guard('subscriptions.retrieve');
         return structuredClone(sub);
       },
-      update: async (_id: string, data: { cancel_at?: number; cancel_at_period_end?: boolean }) => {
+      update: async (
+        _id: string,
+        data: { cancel_at?: number; cancel_at_period_end?: boolean },
+        o: { idempotencyKey: string },
+      ) => {
         guard('subscriptions.update');
+        state.updateKey = o.idempotencyKey;
         Object.assign(sub, data);
       },
       cancel: async () => {
@@ -346,6 +358,77 @@ describe('Kündigung', () => {
   });
 });
 
+describe('Kundenportal', () => {
+  type Ctx = Awaited<ReturnType<typeof setup>>;
+  /** Änderung bei Stripe samt Webhook; `key` ist der Idempotenz-Schlüssel des Auslösers. */
+  const portal = async (c: Ctx, change: object, key: string | null = null) => {
+    const before = {
+      cancel_at: c.state.sub.cancel_at,
+      cancel_at_period_end: c.state.sub.cancel_at_period_end,
+    };
+    Object.assign(c.state.sub, change);
+    await webhook(c, before, key);
+  };
+  const webhook = (c: Ctx, previous_attributes: object, key: string | null) =>
+    handlePortalChange(
+      c.app,
+      {
+        id: 'evt_1',
+        created: now(),
+        request: { id: null, idempotency_key: key },
+        data: { previous_attributes },
+      } as unknown as Stripe.CustomerSubscriptionUpdatedEvent,
+      structuredClone(c.state.sub) as unknown as Stripe.Subscription,
+    );
+  const cancelInPortal = { cancel_at_period_end: true };
+  const resume = { cancel_at: null, cancel_at_period_end: false };
+
+  it('bestätigt die Kündigung; ab dem zweiten Jahr mit Hinweis auf das frühere Ende', async () => {
+    const first = await setup(firstYear());
+    await portal(first, cancelInPortal);
+    expect(first.mails).toHaveLength(1);
+    expect(first.mails[0]).toMatchObject({ to: 'Kunde@example.com' });
+    expect(first.mails[0]!.text).toContain('Dein Vertrag endet am');
+    expect(first.mails[0]!.text).not.toContain('/cancel');
+
+    const second = await setup(secondYear());
+    await portal(second, cancelInPortal);
+    expect(second.mails[0]!.text).toContain('https://yukora.example/cancel');
+    // Der Hinweis stimmt: Die Kündigung über Yukora zieht das Ende vor
+    await second.own('cancel');
+    expect(second.state.sub.cancel_at).toBeLessThan(second.state.periodEnd);
+  });
+
+  it('schickt für Kündigungen über Yukora und andere Änderungen keine zweite E-Mail', async () => {
+    const c = await setup(firstYear());
+    await c.own('cancel');
+    await webhook(c, { cancel_at_period_end: false }, c.state.updateKey);
+    await webhook(c, { items: {} }, null);
+    expect(c.mails).toHaveLength(1);
+  });
+
+  it('gibt vorübergehende Mailfehler an Stripe weiter, damit der Webhook wiederholt wird', async () => {
+    const c = await setup(firstYear());
+    c.mail.error = new MailError('Resend: 500', true);
+    await expect(portal(c, cancelInPortal)).rejects.toThrow('Resend');
+  });
+
+  it.each([
+    ['mit Webhook der Fortsetzung', true],
+    ['auch bei verpasstem Webhook', false],
+  ])('erstattet nach Fortsetzen und erneutem Kündigen keine genutzte Zeit, %s', async (_name, delivered) => {
+    const c = await setup(secondYear());
+    await c.own('cancel');
+    if (delivered) await portal(c, resume);
+    else Object.assign(c.state.sub, resume);
+    await portal(c, cancelInPortal);
+    c.end(c.state.periodEnd);
+    await settleSubscription(c.app, 'sub_1');
+    expect(c.state.refunds).toHaveLength(0);
+    expect(c.rows[0]).toMatchObject({ status: 'DONE', refundCents: 0 });
+  });
+});
+
 describe('Widerruf', () => {
   it('beendet sofort und erstattet alle Zahlungen vollständig', async () => {
     const start = now() - 5 * DAY;
@@ -358,6 +441,22 @@ describe('Widerruf', () => {
     // Wiederholung erstattet nichts zusätzlich
     await c.own('withdraw');
     expect(c.state.refunds.reduce((s, r) => s + r.amount, 0)).toBe(9999);
+  });
+
+  it('zieht die genutzte Zeit nur ab, wenn der sofortige Beginn verlangt wurde', async () => {
+    const start = now() - 10 * DAY;
+    const c = await setup({ interval: 'month', start, periodStart: start, amounts: [499] });
+    c.state.sub.metadata.startConsentAt = new Date(start * 1000).toISOString();
+    const expected = Math.round(499 * (1 - (10 * DAY) / (c.state.periodEnd - start)));
+    expect((await c.own('withdraw')).json()).toMatchObject({ status: 'DONE', refundCents: expected });
+    expect(c.mails[0]!.text).toContain('genutzte Zeit bereits abgezogen');
+    // Ein zweiter Widerruf erstattet nichts zusätzlich
+    await c.own('withdraw');
+    expect(c.state.refunds.map((r) => r.amount)).toEqual([expected]);
+    expect(expected).toBeLessThan(499);
+
+    const without = await setup({ interval: 'month', start, periodStart: start, amounts: [499] });
+    expect((await without.own('withdraw')).json().refundCents).toBe(499);
   });
 
   it('lässt verspätete Widerrufe prüfen, statt sie auszuführen oder abzulehnen', async () => {
@@ -450,12 +549,14 @@ describe('Schutz und Ausfälle', () => {
       } as unknown as Stripe.Checkout.Session,
       {
         ...c.state.sub,
+        metadata: { startConsentAt: '2026-12-23T10:00:00Z' },
         items: { data: [{ price: { unit_amount: 499, recurring: { interval: 'month' } } }] },
       } as never,
       'PREMIUM',
     );
     expect(c.mails[0]!.text).toContain('https://yukora.example/withdraw');
     expect(c.mails[0]!.text).toContain('MODEL WITHDRAWAL FORM');
+    expect(c.mails[0]!.text).toContain('I expressly request that Premium starts immediately');
     expect(c.mails[0]!.text).not.toMatch(/[äöüß]/);
   });
 

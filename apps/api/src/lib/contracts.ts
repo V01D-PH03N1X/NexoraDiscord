@@ -1,8 +1,17 @@
 import { withLocale } from '@nexora/config';
 import type { ContractDeclaration } from '@nexora/database';
-import { PLAN_DISPLAY, intlLocale, isLocale, t, withdrawalNotice, type PlanTier } from '@nexora/shared';
+import {
+  PLAN_DISPLAY,
+  intlLocale,
+  isLocale,
+  startConsent,
+  t,
+  withdrawalNotice,
+  type PlanTier,
+} from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
 import type Stripe from 'stripe';
+import { subscriptionTier } from './plans.js';
 import { hmac, safeEqual } from './crypto.js';
 import { MailError } from './mailer.js';
 import { endSubscriptionNow, ordinaryEnd, refundSubscription } from './refunds.js';
@@ -13,6 +22,8 @@ const DAY_MS = 86_400_000;
  * an Wochenenden und Feiertagen (§ 193 BGB). Spätere Widerrufe prüft die Administration.
  */
 const WITHDRAW_DAYS = 14 + 5;
+const RESUMED = 'Abo wurde fortgesetzt';
+const OWN_CANCEL = 'yukora-cancel/';
 const CLAIM_MS = 5 * 60_000;
 const unix = (d: Date) => Math.floor(d.getTime() / 1000);
 const fromUnix = (n: number) => new Date(n * 1000);
@@ -85,7 +96,7 @@ function outcomeText(app: FastifyInstance, d: ContractDeclaration): string {
   if (d.kind === 'WITHDRAW')
     return d.status === 'DONE'
       ? t(
-          'Dein Abo ist beendet. Wir haben {amount} auf dein ursprüngliches Zahlungsmittel erstattet. Bis zur Gutschrift dauert es je nach Bank einige Tage.',
+          'Dein Abo ist beendet. Wir haben {amount} auf dein ursprüngliches Zahlungsmittel erstattet. Hast du beim Kauf den sofortigen Beginn verlangt, ist die genutzte Zeit bereits abgezogen. Bis zur Gutschrift dauert es je nach Bank einige Tage.',
           { amount: money(d.refundCents ?? 0) },
         )
       : t('Wir bearbeiten deinen Widerruf und melden uns bei dir.');
@@ -225,7 +236,11 @@ async function execute(app: FastifyInstance, d: ContractDeclaration): Promise<Ou
     if (!d.approved && unix(d.createdAt) > sub.start_date + WITHDRAW_DAYS * 86_400)
       return { ...link, status: 'REVIEW', notify: 'Der Widerruf kam nach Ablauf der 14 Tage.' };
     await endSubscriptionNow(stripe, sub);
-    const { refunded, missing } = await refundSubscription(stripe, subId, null);
+    // Genutzte Zeit nur anrechnen, wenn beim Kauf der sofortige Beginn verlangt wurde (§ 357a Abs. 2 BGB)
+    const usedUntil = sub.metadata.startConsentAt
+      ? Math.min(unix(d.createdAt), sub.ended_at ?? Infinity)
+      : null;
+    const { refunded, missing } = await refundSubscription(stripe, subId, usedUntil);
     return {
       ...link,
       status: 'DONE',
@@ -257,6 +272,8 @@ async function execute(app: FastifyInstance, d: ContractDeclaration): Promise<Ou
       subId,
       // Ohne Stripe-Gutschrift: Der Rest wird beim Ende auf das Zahlungsmittel erstattet
       end === periodEnd ? { cancel_at_period_end: true } : { cancel_at: end, proration_behavior: 'none' },
+      // Kennzeichnet unsere Änderung im Webhook. Jeder Versuch neu, denn Stripe merkt sich auch Fehler
+      { idempotencyKey: `${OWN_CANCEL}${d.id}/${Date.now()}` },
     );
   return {
     ...link,
@@ -276,10 +293,13 @@ async function settle(app: FastifyInstance, d: ContractDeclaration): Promise<Out
   if (sub.status !== 'canceled') {
     // Kündigung wurde zurückgenommen: nichts zu erstatten
     if (sub.cancel_at === null && !sub.cancel_at_period_end)
-      return { status: 'DONE', refundCents: 0, lastError: 'Abo wurde fortgesetzt' };
+      return { status: 'DONE', refundCents: 0, lastError: RESUMED };
     return {};
   }
-  const end = Math.min(sub.ended_at ?? unix(d.endsAt), unix(d.endsAt));
+  const planned = unix(d.endsAt);
+  const ended = sub.ended_at ?? planned;
+  // Stripe beendet mit etwas Verzug. Lief das Abo deutlich länger, wurde es fortgesetzt und genutzt
+  const end = ended > planned + 2 * 86_400 ? ended : Math.min(ended, planned);
   const { refunded, missing } = await refundSubscription(stripe, sub.id, end);
   return {
     status: 'DONE',
@@ -358,6 +378,87 @@ export async function settleSubscription(app: FastifyInstance, stripeSubscriptio
   for (const { id } of rows) await processDeclaration(app, id);
 }
 
+/**
+ * Kündigung oder Fortsetzung außerhalb von Yukora, also im Kundenportal von Stripe. `sub` ist der aktuelle
+ * Stand, das Ereignis zeigt, was sich geändert hat.
+ */
+export async function handlePortalChange(
+  app: FastifyInstance,
+  event: Stripe.CustomerSubscriptionUpdatedEvent,
+  sub: Stripe.Subscription,
+): Promise<void> {
+  const { prisma, stripe, mailer } = app.deps;
+  const before = event.data.previous_attributes ?? {};
+  if (!('cancel_at' in before || 'cancel_at_period_end' in before) || sub.status === 'canceled') return;
+  const planned =
+    sub.cancel_at ?? (sub.cancel_at_period_end ? (sub.items.data[0]?.current_period_end ?? null) : null);
+
+  if (planned === null) {
+    // Fortgesetzt: Die alte Kündigung darf später keine Erstattung mehr auslösen
+    await prisma.contractDeclaration.updateMany({
+      where: { stripeSubscriptionId: sub.id, kind: 'CANCEL', status: 'SCHEDULED' },
+      data: { status: 'DONE', refundCents: 0, lastError: RESUMED },
+    });
+    await prisma.contractDeclaration.updateMany({
+      where: { stripeSubscriptionId: sub.id, kind: 'CANCEL', status: 'REVIEW' },
+      data: { endsAt: null },
+    });
+    return;
+  }
+  const isNew = before.cancel_at === null || before.cancel_at_period_end === false;
+  if (!isNew || !stripe || event.request?.idempotency_key?.startsWith(OWN_CANCEL)) return;
+
+  const customer = await stripe.customers.retrieve(
+    typeof sub.customer === 'string' ? sub.customer : sub.customer.id,
+  );
+  const to = customer.deleted ? null : customer.email;
+  if (!to || !mailer) {
+    app.log.warn(
+      { subscription: sub.id },
+      'Kündigung im Portal nicht bestätigt: E-Mail-Versand oder Adresse fehlt',
+    );
+    return;
+  }
+  const locale = sub.metadata.locale;
+  await withLocale(isLocale(locale) ? locale : 'de', async () => {
+    const earliest = ordinaryEnd(sub, event.created, null);
+    try {
+      await mailer.send({
+        to,
+        subject: t('Bestätigung deiner Kündigung'),
+        text: [
+          t('Hallo,'),
+          t('für deinen Vertrag ist über das Kundenportal eine Kündigung eingegangen.'),
+          [
+            t('Vertrag: {contract}', {
+              contract: contractName(
+                subscriptionTier(app, sub),
+                sub.items.data[0]?.price.recurring?.interval ?? null,
+              ),
+            }),
+            t('Eingegangen am: {date}', { date: dateTime(fromUnix(event.created)) }),
+            t('Dein Vertrag endet am {date}.', { date: dateTime(fromUnix(planned)) }),
+          ].join('\n'),
+          ...(earliest < planned
+            ? [
+                t(
+                  'Du kannst auch früher aussteigen: Kündigst du heute über {url}, endet der Vertrag schon am {date} und wir erstatten dir den Rest automatisch.',
+                  { url: `${dashboard(app)}/cancel`, date: date(fromUnix(earliest)) },
+                ),
+              ]
+            : []),
+          operatorText(app),
+        ].join('\n\n'),
+        idempotencyKey: `contract-portal/${event.id}`,
+      });
+    } catch (err) {
+      // Vorübergehende Fehler weitergeben: Stripe stellt das Ereignis dann erneut zu
+      if (!(err instanceof MailError) || err.retryable) throw err;
+      app.log.error({ err }, 'Kündigungsbestätigung dauerhaft abgelehnt');
+    }
+  });
+}
+
 /** Link aus der E-Mail: gibt den wartenden Widerruf frei. */
 export async function confirmByToken(
   app: FastifyInstance,
@@ -433,6 +534,14 @@ export async function sendContractConfirmation(
             : t(
                 'Der Vertrag läuft einen Monat und verlängert sich jeweils um einen Monat. Du kannst jederzeit zum Ende des laufenden Monats kündigen.',
               ),
+          ...(sub.metadata.startConsentAt
+            ? [
+                t('Deine Erklärung vom {date}: „{text}“', {
+                  date: dateTime(new Date(sub.metadata.startConsentAt)),
+                  text: startConsent(t),
+                }),
+              ]
+            : []),
           t('Verträge hier kündigen: {url}', { url: `${url}/cancel` }),
           t('AGB: {url}', { url: `${url}/terms` }),
           notice,

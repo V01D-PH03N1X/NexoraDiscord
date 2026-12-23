@@ -127,7 +127,7 @@ export default async function Terms() {
       )}
       <p className="font-medium">
         {t(
-          'Bei einem fristgerechten Widerruf erstatten wir dir immer den vollen Betrag, auch wenn du Premium schon genutzt hast.',
+          'Beispiel: Widerrufst du ein Monatsabo nach 10 von 30 Tagen, bezahlst du ein Drittel und bekommst zwei Drittel zurück. Die Erstattung läuft automatisch.',
         )}{' '}
         <Link href="/withdraw" className="text-primary underline">
           {t('Vertrag widerrufen')}

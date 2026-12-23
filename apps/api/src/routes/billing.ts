@@ -4,8 +4,9 @@ import type { FastifyInstance } from 'fastify';
 import type Stripe from 'stripe';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
-import { sendContractConfirmation, settleSubscription } from '../lib/contracts.js';
+import { handlePortalChange, sendContractConfirmation, settleSubscription } from '../lib/contracts.js';
 import { ApiError, notFound, parse } from '../lib/errors.js';
+import { subscriptionTier } from '../lib/plans.js';
 import { invalidateEntitlements } from '../lib/guild-cache.js';
 import { requireSession } from '../lib/session.js';
 import { assertGuildAccess } from '../lib/users.js';
@@ -19,14 +20,6 @@ function priceFor(app: FastifyInstance, tier: PlanTier, interval: 'month' | 'yea
   if (tier === 'PREMIUM_PLUS')
     return interval === 'month' ? e.STRIPE_PRICE_PLUS_MONTHLY : e.STRIPE_PRICE_PLUS_YEARLY;
   return undefined;
-}
-
-function tierForPrice(app: FastifyInstance, priceId: string | undefined): PlanTier | null {
-  const e = app.deps.env;
-  if (!priceId) return null;
-  if ([e.STRIPE_PRICE_PREMIUM_MONTHLY, e.STRIPE_PRICE_PREMIUM_YEARLY].includes(priceId)) return 'PREMIUM';
-  if ([e.STRIPE_PRICE_PLUS_MONTHLY, e.STRIPE_PRICE_PLUS_YEARLY].includes(priceId)) return 'PREMIUM_PLUS';
-  return null;
 }
 
 function mapStatus(s: Stripe.Subscription.Status) {
@@ -81,9 +74,19 @@ export async function billingRoutes(app: FastifyInstance) {
     if (!stripe)
       throw new ApiError(501, 'BILLING_DISABLED', t('Zahlungen sind auf dieser Instanz nicht aktiviert'));
     const body = parse(
-      z.object({ tier: z.enum(['PREMIUM', 'PREMIUM_PLUS']), interval: z.enum(['month', 'year']) }),
+      z.object({
+        tier: z.enum(['PREMIUM', 'PREMIUM_PLUS']),
+        interval: z.enum(['month', 'year']),
+        startConsent: z.boolean().default(false),
+      }),
       req.body,
     );
+    if (!body.startConsent)
+      throw new ApiError(
+        400,
+        'CONSENT_REQUIRED',
+        t('Bitte bestätige zuerst den sofortigen Beginn von Premium'),
+      );
     const price = priceFor(app, body.tier, body.interval);
     if (!price)
       throw new ApiError(501, 'BILLING_DISABLED', t('Für diesen Tarif ist kein Preis konfiguriert'));
@@ -105,7 +108,15 @@ export async function billingRoutes(app: FastifyInstance) {
       success_url: `${dashboard}/account/billing?success=1`,
       cancel_url: `${dashboard}/account/billing?canceled=1`,
       metadata: { locale: currentLocale() },
-      subscription_data: { metadata: { userId: user.id, tier: body.tier } },
+      subscription_data: {
+        metadata: {
+          userId: user.id,
+          tier: body.tier,
+          locale: currentLocale(),
+          // Nachweis am Vertrag selbst: Ohne ihn wird bei einem Widerruf alles erstattet
+          startConsentAt: new Date().toISOString(),
+        },
+      },
       allow_promotion_codes: true,
     });
     return { url: session.url };
@@ -220,9 +231,6 @@ function endsWithPeriod(sub: Stripe.Subscription): boolean {
   return sub.cancel_at !== null && periodEnd !== undefined && sub.cancel_at <= periodEnd;
 }
 
-const subscriptionTier = (app: FastifyInstance, sub: Stripe.Subscription): PlanTier =>
-  tierForPrice(app, sub.items.data[0]?.price.id) ?? (sub.metadata.tier as PlanTier | undefined) ?? 'PREMIUM';
-
 async function syncSubscription(app: FastifyInstance, sub: Stripe.Subscription): Promise<void> {
   const { prisma } = app.deps;
   const userId = sub.metadata.userId;
@@ -309,6 +317,7 @@ export async function handleStripeEvent(app: FastifyInstance, event: Stripe.Even
       // keinen alten (größeren) Tarif wiederherstellt.
       const sub = stripe ? await stripe.subscriptions.retrieve(event.data.object.id) : event.data.object;
       await syncSubscription(app, sub);
+      if (event.type === 'customer.subscription.updated') await handlePortalChange(app, event, sub);
       if (sub.status === 'canceled') await settleSubscription(app, sub.id);
       break;
     }

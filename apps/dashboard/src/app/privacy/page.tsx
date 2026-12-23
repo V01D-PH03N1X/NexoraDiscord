@@ -62,7 +62,7 @@ export default async function Privacy() {
         </li>
         <li>
           {t(
-            'Zahlungen: Stripe verarbeitet deine Zahlungsdaten. Wir speichern Kundennummer, Abo-Status, Beträge und Links zu Rechnungen, aber keine Karten- oder Kontodaten.',
+            'Zahlungen: Stripe verarbeitet deine Zahlungsdaten. Wir speichern Kundennummer, Abo-Status, Beträge, Links zu Rechnungen und den Zeitpunkt deiner Zustimmung zum sofortigen Beginn, aber keine Karten- oder Kontodaten.',
           )}
         </li>
         <li>

@@ -50,7 +50,7 @@ function Item({ d }: { d: Declaration }) {
   });
   const approve =
     d.kind === 'WITHDRAW'
-      ? t('Beenden und voll erstatten')
+      ? t('Beenden und erstatten')
       : d.extraordinary
         ? t('Sofort beenden und Rest erstatten')
         : t('Kündigung ausführen');
