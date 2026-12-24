@@ -128,3 +128,50 @@ test('CamOnly: Einstellungen lassen sich ändern und speichern', async ({ page }
     body: { config: { channelIds: [VOICE], graceSeconds: 300, warn: false } },
   });
 });
+
+test('Ausgeschaltetes Modul: Hinweis, Befehlsliste und Einschalten', async ({ page }) => {
+  await mock(page, 0);
+  const enabled: Record<string, boolean> = { fun: false, moderation: true };
+  const patched: unknown[] = [];
+  await page.route(`**/api/guilds/${GUILD}/modules`, (r) =>
+    r.fulfill({
+      json: { guildId: GUILD, enabled, platformDisabled: [], configs: { fun: { disabledCommands: [] } } },
+    }),
+  );
+  await page.route(`**/api/guilds/${GUILD}/modules/fun/enabled`, (r) => {
+    patched.push(r.request().postDataJSON());
+    enabled.fun = true;
+    return r.fulfill({ json: { module: 'fun', enabled: true } });
+  });
+  await page.route(`**/api/guilds/${GUILD}/modules/fun`, (r) => r.fulfill({ json: {} }));
+  await page.route(`**/api/guilds/${GUILD}/command-permissions`, (r) =>
+    r.fulfill({
+      json: ['ban', 'poll'].map((command) => ({
+        command,
+        enabled: true,
+        allowedRoleIds: [],
+        deniedRoleIds: [],
+        allowedChannelIds: [],
+        deniedChannelIds: [],
+      })),
+    }),
+  );
+  await page.goto(`/servers/${GUILD}/commands`);
+  await expect(page.getByRole('row', { name: /\/ban/ })).not.toContainText('ist aus');
+  await expectAccessible(page);
+  await page
+    .getByRole('row', { name: /\/poll/ })
+    .getByRole('link', { name: 'Modul „Fun“ ist aus' })
+    .click();
+  const main = page.getByRole('main');
+  await expect(main.getByText(/Diese Befehle antworten erst.*\/poll/)).toBeVisible();
+  await expectAccessible(page);
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  // Speichern allein schaltet nichts ein und behauptet das auch nicht
+  await main.getByRole('switch').nth(1).click();
+  await page.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Das Modul ist noch ausgeschaltet.', { exact: false })).toBeVisible();
+  await main.getByRole('button', { name: 'Jetzt einschalten' }).click();
+  await expect(main.getByText('Dieses Modul ist ausgeschaltet')).toHaveCount(0);
+  expect(patched).toEqual([{ enabled: true }]);
+});

@@ -10,6 +10,7 @@ import { getEntitlements, publishConfigChange } from '../../lib/guild-cache.js';
 /** Eingebaute Slash-Commands, deren Rechte pro Server angepasst werden können. */
 export const BUILTIN_COMMANDS = [
   'ban',
+  'tempban',
   'unban',
   'softban',
   'kick',

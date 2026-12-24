@@ -2,6 +2,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   t,
+  MODULE_COMMANDS,
   MODULE_CONFIG_SCHEMAS,
   MODULES,
   type ConfigurableModule,
@@ -44,6 +45,7 @@ export function PageHeader({
   const settings = useSettings();
   const toggle = useToggleModule();
   const enabled = module ? settings.data?.enabled[module] : undefined;
+  const commands = (module && MODULE_COMMANDS[module]) ?? [];
   const platformOff = module ? (settings.data?.platformDisabled ?? []).includes(module) : false;
   return (
     <>
@@ -72,6 +74,26 @@ export function PageHeader({
           )}
         </div>
       </div>
+      {module && module !== 'general' && enabled === false && !platformOff && (
+        <Alert variant="warning" title={t('Dieses Modul ist ausgeschaltet')} className="mb-6">
+          <p>
+            {commands.length > 0
+              ? t('Diese Befehle antworten erst, wenn du es einschaltest: {v}', {
+                  v: commands.map((c) => `/${c}`).join(', '),
+                })
+              : t('Deine Einstellungen wirken erst, wenn du es einschaltest.')}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            className="mt-3"
+            loading={toggle.isPending}
+            onClick={() => toggle.mutate({ module, enabled: true })}
+          >
+            {t('Jetzt einschalten')}
+          </Button>
+        </Alert>
+      )}
       {platformOff && (
         <Alert variant="warning" title={t('Vorübergehend deaktiviert')} className="mb-6">
           {t(

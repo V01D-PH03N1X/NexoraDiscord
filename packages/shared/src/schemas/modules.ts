@@ -393,6 +393,43 @@ export const FUN_COMMANDS = [
   'reverse',
 ] as const;
 
+/** Slash Commands, die nur bei eingeschaltetem Modul antworten (ein Test gleicht sie mit dem Bot ab). */
+export const MODULE_COMMANDS: Partial<Record<ModuleKey, readonly string[]>> = {
+  moderation: [
+    'ban',
+    'tempban',
+    'softban',
+    'kick',
+    'timeout',
+    'untimeout',
+    'warn',
+    'unban',
+    'unwarn',
+    'clearwarnings',
+    'warnings',
+    'case',
+    'reason',
+    'note',
+    'purge',
+    'slowmode',
+    'lock',
+    'unlock',
+    'nick',
+  ],
+  reactionRoles: ['reactionrole'],
+  suggestions: ['suggest', 'suggestion'],
+  levels: ['rank', 'leaderboard'],
+  tempChannels: ['voice'],
+  birthdays: ['birthday'],
+  customCommands: ['tag'],
+  reminders: ['remind'],
+  fun: FUN_COMMANDS,
+};
+
+/** Modul, zu dem ein Slash Command gehört; `undefined` bei Befehlen, die immer antworten. */
+export const moduleOfCommand = (command: string): ModuleKey | undefined =>
+  (Object.keys(MODULE_COMMANDS) as ModuleKey[]).find((m) => MODULE_COMMANDS[m]!.includes(command));
+
 export const funConfigSchema = z.object({
   disabledCommands: z.array(z.string().max(32)).max(50).default([]),
 });

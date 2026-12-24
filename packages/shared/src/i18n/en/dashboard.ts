@@ -426,6 +426,15 @@ export const EN_DASHBOARD: Catalog = {
   'Der Sprachkanal wird gelöscht und alle Mitglieder werden getrennt.':
     'The voice channel will be deleted and all members disconnected.',
   'Die Änderungen sind sofort für den Bot aktiv.': 'The changes take effect for the bot immediately.',
+  'Das Modul ist noch ausgeschaltet. Die Änderungen wirken, sobald du es einschaltest.':
+    'The module is still switched off. The changes take effect once you switch it on.',
+  'Dieses Modul ist ausgeschaltet': 'This module is switched off',
+  'Diese Befehle antworten erst, wenn du es einschaltest: {v}':
+    'These commands only respond once you switch it on: {v}',
+  'Deine Einstellungen wirken erst, wenn du es einschaltest.':
+    'Your settings only take effect once you switch it on.',
+  'Jetzt einschalten': 'Switch on now',
+  'Modul „{name}“ ist aus': 'Module “{name}” is off',
   'Die Anmeldung wurde abgebrochen.': 'The login was cancelled.',
   'Die Liste wird plattformweit von Administratoren gepflegt.':
     'The list is maintained platform-wide by administrators.',

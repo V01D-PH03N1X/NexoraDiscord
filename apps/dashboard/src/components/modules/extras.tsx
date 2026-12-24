@@ -5,8 +5,10 @@ import {
   FEATURES,
   PLAN_DISPLAY,
   TIER_RANK,
+  moduleOfCommand,
   type FeatureDefinition,
   type FeatureKey,
+  type ModuleKey,
   type PlanTier,
 } from '@nexora/shared';
 import {
@@ -32,11 +34,11 @@ import { Bell, Check, Crown, Hash, ImagePlus, Pencil, Trash2 } from 'lucide-reac
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { ChannelMultiSelect, Field, RoleMultiSelect } from '@/components/forms/fields';
-import { TIER_LABEL } from '@/components/layout/nav';
-import { useGuild } from '@/hooks/use-guild';
+import { NAV, TIER_LABEL } from '@/components/layout/nav';
+import { useGuild, useSettings } from '@/hooks/use-guild';
 import { api, errorMessage } from '@/lib/api';
 import { liveStore } from '@/lib/live-store';
-import { PageHeader, PremiumGate, Section } from './page';
+import { moduleName, PageHeader, PremiumGate, Section } from './page';
 
 /* ------------------------------------------------------------------ Befehlsrechte */
 interface CommandPerm {
@@ -48,11 +50,20 @@ interface CommandPerm {
   deniedChannelIds: string[];
 }
 
+const pageOf = (module: ModuleKey) =>
+  NAV.flatMap((s) => s.items).find((i) => i.module === module)?.slug ?? module;
+
 export function CommandsPage() {
   const { guildId } = useGuild();
   const qc = useQueryClient();
   const toast = useToast();
   const [edit, setEdit] = useState<CommandPerm | null>(null);
+  const settings = useSettings();
+  /** Ausgeschaltetes Modul des Befehls: Dann antwortet er trotz eingeschaltetem Schalter nicht. */
+  const moduleOff = (command: string) => {
+    const module = moduleOfCommand(command);
+    return module && settings.data?.enabled[module] === false ? module : undefined;
+  };
   const q = useQuery({
     queryKey: ['guild', guildId, 'command-permissions'],
     queryFn: () => api<CommandPerm[]>(`/guilds/${guildId}/command-permissions`),
@@ -101,30 +112,48 @@ export function CommandsPage() {
             </Tr>
           </THead>
           <TBody>
-            {q.data?.map((p) => (
-              <Tr key={p.command}>
-                <Td className="font-mono">/{p.command}</Td>
-                <Td>
-                  <Switch
-                    checked={p.enabled}
-                    aria-label={`/${p.command} aktiv`}
-                    onCheckedChange={(v) => save.mutate({ ...p, enabled: v })}
-                  />
-                </Td>
-                <Td>
-                  {restricted(p) ? (
-                    <Badge variant="warning">{t('eingeschränkt')}</Badge>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">{t('keine')}</span>
-                  )}
-                </Td>
-                <Td className="text-right">
-                  <Button size="icon" variant="ghost" aria-label={t('Bearbeiten')} onClick={() => setEdit(p)}>
-                    <Pencil />
-                  </Button>
-                </Td>
-              </Tr>
-            ))}
+            {q.data?.map((p) => {
+              const off = moduleOff(p.command);
+              return (
+                <Tr key={p.command}>
+                  <Td className="font-mono">/{p.command}</Td>
+                  <Td>
+                    <Switch
+                      checked={p.enabled}
+                      aria-label={`/${p.command} aktiv`}
+                      onCheckedChange={(v) => save.mutate({ ...p, enabled: v })}
+                    />
+                    {off && (
+                      <Link
+                        href={`/servers/${guildId}/${pageOf(off)}`}
+                        className="ml-2 inline-block hover:underline"
+                      >
+                        <Badge variant="warning">
+                          {t('Modul „{name}“ ist aus', { name: moduleName(off) })}
+                        </Badge>
+                      </Link>
+                    )}
+                  </Td>
+                  <Td>
+                    {restricted(p) ? (
+                      <Badge variant="warning">{t('eingeschränkt')}</Badge>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">{t('keine')}</span>
+                    )}
+                  </Td>
+                  <Td className="text-right">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={t('Bearbeiten')}
+                      onClick={() => setEdit(p)}
+                    >
+                      <Pencil />
+                    </Button>
+                  </Td>
+                </Tr>
+              );
+            })}
           </TBody>
         </Table>
       </Card>

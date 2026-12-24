@@ -46,7 +46,13 @@ export function useSaveModule<M extends ConfigurableModule>(module: M) {
       api(`/guilds/${guildId}/modules/${module}`, { method: 'PUT', body: { config } }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['guild', guildId, 'modules'] });
-      toast.success(t('Gespeichert'), t('Die Änderungen sind sofort für den Bot aktiv.'));
+      const on = qc.getQueryData<GuildSettingsDTO>(['guild', guildId, 'modules'])?.enabled[module];
+      toast.success(
+        t('Gespeichert'),
+        on === false
+          ? t('Das Modul ist noch ausgeschaltet. Die Änderungen wirken, sobald du es einschaltest.')
+          : t('Die Änderungen sind sofort für den Bot aktiv.'),
+      );
     },
     onError: (e) => toast.error(t('Speichern fehlgeschlagen'), errorMessage(e)),
   });

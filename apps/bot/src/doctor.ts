@@ -1,7 +1,7 @@
 /* eslint-disable no-console -- CLI-Werkzeug: Ausgabe auf stdout ist gewollt */
 import { botEnvSchema, loadEnv } from '@nexora/config';
 import { disconnectPrisma, getPrisma, loadGuildSettings } from '@nexora/database';
-import { cacheKeys } from '@nexora/shared';
+import { cacheKeys, MODULE_COMMANDS, type ModuleKey } from '@nexora/shared';
 import {
   REST,
   Routes,
@@ -213,6 +213,13 @@ if (botId) {
           );
         if (s.enabled.tempChannels && s.configs.tempChannels.generators.length === 0)
           warn(`${g.name}: Temp Voice ist aktiv, aber ohne Generator`);
+        const off = (Object.keys(MODULE_COMMANDS) as ModuleKey[]).filter((m) => !s.enabled[m]);
+        if (off.length)
+          warn(
+            `${g.name}: ausgeschaltete Module und ihre Befehle: ${off
+              .map((m) => `${m} (${MODULE_COMMANDS[m]!.map((c) => `/${c}`).join(' ')})`)
+              .join(', ')}`,
+          );
         if (s.platformDisabled.length)
           warn(`${g.name}: per Notschalter abgeschaltet: ${s.platformDisabled.join(', ')}`);
       }

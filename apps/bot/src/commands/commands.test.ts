@@ -1,4 +1,4 @@
-import { FEATURES, FUN_COMMANDS, MODULES } from '@nexora/shared';
+import { FEATURES, FUN_COMMANDS, MODULES, moduleOfCommand } from '@nexora/shared';
 import { EN_BOT } from '@nexora/shared/i18n/en/bot';
 import { EN_COMMON } from '@nexora/shared/i18n/en/common';
 import { SAME_IN_EN } from '@nexora/shared/i18n/en/same';
@@ -24,6 +24,11 @@ describe('Slash Commands', () => {
   it('des Fun-Moduls stimmen mit der gemeinsamen Liste überein', () => {
     const fun = COMMANDS.filter((c) => c.module === 'fun').map((c) => c.data.name);
     expect(fun.sort()).toEqual([...FUN_COMMANDS].sort());
+  });
+
+  it('sind im Dashboard dem richtigen Modul zugeordnet', () => {
+    for (const c of COMMANDS)
+      expect([c.data.name, moduleOfCommand(c.data.name)]).toEqual([c.data.name, c.module]);
   });
 
   it('haben gültige englische Namen ohne Dopplungen', () => {

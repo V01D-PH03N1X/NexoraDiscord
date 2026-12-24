@@ -672,6 +672,12 @@ export const EN_BOT: Catalog = {
     'Server managers can switch it on [in the dashboard]({url}) with “Module active” at the top right.',
   'Wer den Server verwaltet, schaltet es im Dashboard oben rechts mit „Modul aktiv“ ein.':
     'Server managers can switch it on in the dashboard with “Module active” at the top right.',
+  'Modul einschalten': 'Switch on module',
+  'Dafür brauchst du das Recht „Server verwalten“.': 'You need the “Manage Server” permission for this.',
+  'Das Modul „{name}“ ist jetzt eingeschaltet. Führe den Befehl einfach noch einmal aus.':
+    'The “{name}” module is now switched on. Just run the command again.',
+  'Kanäle und weitere Einstellungen findest du [im Dashboard]({url}).':
+    'You can find channels and other settings [in the dashboard]({url}).',
   '🎂 Geburtstage': '🎂 Birthdays',
   'Noch keine Geburtstage eingetragen.': 'No birthdays added yet.',
   '{count} eingetragen': '{count} added',

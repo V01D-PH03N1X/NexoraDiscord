@@ -1,6 +1,6 @@
 import { MessageFlags, type Message } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { moduleOffMessage } from '../events/interactions.js';
+import { moduleOffMessage } from './module-switch.js';
 import type { BotContext } from '../lib/context.js';
 import { SettingsCache } from '../lib/settings-cache.js';
 import {
