@@ -25,7 +25,8 @@ import { useChannelOptions, useRoleOptions } from '@/components/forms/fields';
 import { useGuild } from '@/hooks/use-guild';
 import { api } from '@/lib/api';
 import { code, insert, link, prefixLines, wrap, type TextEdit } from './format';
-import { emojiUrl, memberKey } from './markdown';
+import { emojiName, isSingleEmoji, STANDARD_EMOJIS } from './emojis';
+import { emojiUrl, memberKey, renderInline } from './markdown';
 import { variablesOf, type VariableGroup } from './variables';
 
 type PickerKind = 'variable' | 'channel' | 'role' | 'member' | 'emoji';
@@ -36,6 +37,10 @@ interface Entry {
   hint?: string;
   prefix?: ReactNode;
   insert: string;
+  /** Weitere Suchbegriffe, die nicht angezeigt werden. */
+  search?: string;
+  /** Eigenes Emoji des Servers (steht in der Auswahl vor den Standard-Emojis). */
+  custom?: boolean;
 }
 
 /** Mitgliedersuche beim Server, kurz verzögert, damit nicht jeder Tastendruck eine Anfrage auslöst. */
@@ -72,13 +77,15 @@ function useMemberEntries(query: string, enabled: boolean) {
   return { entries, loading: typing || res.isFetching, failed: res.isError, empty: !query.trim() };
 }
 
-function Picker({
+export function Picker({
   kind,
+  className,
   variables,
   onPick,
   onClose,
 }: {
   kind: PickerKind;
+  className?: string;
   variables: readonly VariableGroup[];
   onPick: (text: string) => void;
   onClose: () => void;
@@ -108,25 +115,46 @@ function Picker({
         : kind === 'role'
           ? roles.map((r) => ({ key: r.value, label: r.label, prefix: r.prefix, insert: `<@&${r.value}>` }))
           : kind === 'emoji'
-            ? meta.emojis
-                .filter((e) => e.id)
-                .map((e) => ({
-                  key: e.id,
-                  label: e.name,
-                  prefix: (
-                    <img
-                      src={emojiUrl(e.id, e.animated)}
-                      alt=""
-                      loading="lazy"
-                      className="size-7 object-contain"
-                    />
-                  ),
-                  insert: `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`,
-                }))
+            ? [
+                ...meta.emojis
+                  .filter((e) => e.id)
+                  .map((e) => ({
+                    key: e.id,
+                    label: e.name,
+                    prefix: (
+                      <img
+                        src={emojiUrl(e.id, e.animated)}
+                        alt=""
+                        loading="lazy"
+                        className="size-7 object-contain"
+                      />
+                    ),
+                    insert: `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`,
+                    custom: true,
+                  })),
+                ...STANDARD_EMOJIS.map((e) => ({
+                  key: e.char,
+                  label: emojiName(e),
+                  prefix: <span className="text-2xl leading-none">{e.char}</span>,
+                  insert: e.char,
+                  search: `${e.de} ${e.en} ${e.char}`,
+                })),
+              ]
             : members.entries;
   const q = query.trim().toLowerCase();
   const entries =
-    kind === 'member' ? all : all.filter((e) => `${e.label} ${e.hint ?? ''}`.toLowerCase().includes(q));
+    kind === 'member'
+      ? all
+      : all.filter((e) => `${e.label} ${e.hint ?? ''} ${e.search ?? ''}`.toLowerCase().includes(q));
+  // Jedes andere Emoji: ins Suchfeld eingefügt, wird es selbst zur Auswahl
+  const typed = query.trim();
+  if (kind === 'emoji' && !entries.length && isSingleEmoji(typed))
+    entries.push({
+      key: typed,
+      label: typed,
+      prefix: <span className="text-2xl leading-none">{renderInline(typed)}</span>,
+      insert: typed,
+    });
   const empty =
     kind === 'member'
       ? members.empty
@@ -136,14 +164,17 @@ function Picker({
           : members.loading
             ? t('Suche läuft…')
             : t('Kein Mitglied gefunden.')
-      : kind === 'emoji' && !all.length
-        ? t('Dieser Server hat noch keine eigenen Emojis.')
+      : kind === 'emoji'
+        ? t('Nicht gefunden. Du kannst jedes Emoji auch hier in die Suche einfügen.')
         : t('Keine Einträge');
 
   return (
     <div
       ref={ref}
-      className="absolute right-0 top-full z-40 mt-1 w-72 max-w-full overflow-hidden rounded-lg border border-border bg-popover shadow-xl"
+      className={cn(
+        'absolute right-0 top-full z-40 mt-1 w-72 max-w-full overflow-hidden rounded-lg border border-border bg-popover shadow-xl',
+        className,
+      )}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return;
         // Nur die Auswahl schließen, nicht den Dialog dahinter
@@ -173,35 +204,43 @@ function Picker({
             {empty}
           </p>
         )}
-        {kind === 'emoji' ? (
-          <div className="grid grid-cols-7 gap-0.5">
-            {entries.map((e) => (
+        {kind === 'emoji'
+          ? [entries.filter((e) => e.custom), entries.filter((e) => !e.custom)].map(
+              (group, n) =>
+                group.length > 0 && (
+                  <div key={n}>
+                    <p className="px-2 pb-1 pt-1.5 text-xs font-medium text-muted-foreground">
+                      {n === 0 ? t('Emojis dieses Servers') : t('Standard-Emojis')}
+                    </p>
+                    <div className="grid grid-cols-7 gap-0.5">
+                      {group.map((e) => (
+                        <button
+                          key={e.key}
+                          type="button"
+                          title={`:${e.label}:`}
+                          aria-label={e.label}
+                          onClick={() => onPick(e.insert)}
+                          className="flex aspect-square items-center justify-center rounded-md hover:bg-muted focus-visible:bg-muted"
+                        >
+                          {e.prefix}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ),
+            )
+          : entries.map((e) => (
               <button
                 key={e.key}
                 type="button"
-                title={`:${e.label}:`}
-                aria-label={e.label}
                 onClick={() => onPick(e.insert)}
-                className="flex aspect-square items-center justify-center rounded-md hover:bg-muted focus-visible:bg-muted"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted"
               >
                 {e.prefix}
+                <span className="min-w-0 flex-1 truncate">{e.label}</span>
+                {e.hint && <span className="max-w-32 truncate text-xs text-muted-foreground">{e.hint}</span>}
               </button>
             ))}
-          </div>
-        ) : (
-          entries.map((e) => (
-            <button
-              key={e.key}
-              type="button"
-              onClick={() => onPick(e.insert)}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted"
-            >
-              {e.prefix}
-              <span className="min-w-0 flex-1 truncate">{e.label}</span>
-              {e.hint && <span className="max-w-32 truncate text-xs text-muted-foreground">{e.hint}</span>}
-            </button>
-          ))
-        )}
       </div>
       {kind === 'role' && (
         <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
@@ -323,7 +362,7 @@ export function FormatField({
       { icon: AtSign, name: t('Rolle einfügen'), picker: 'role' },
       { icon: UserRound, name: t('Mitglied einfügen'), picker: 'member' },
     );
-  if (mode !== 'plain') actions.push({ icon: Smile, name: t('Server-Emoji einfügen'), picker: 'emoji' });
+  if (mode !== 'plain') actions.push({ icon: Smile, name: t('Emoji einfügen'), picker: 'emoji' });
 
   const onToolbarKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;

@@ -259,6 +259,7 @@ export function MessageEditor({
   hint,
   variables = DEFAULT_VARIABLES,
   channelId,
+  initialTab = 'text',
 }: {
   value: Partial<MessageTemplate> | undefined;
   onChange: (m: MessageTemplate) => void;
@@ -268,8 +269,10 @@ export function MessageEditor({
   variables?: readonly VariableGroup[];
   /** Zielkanal, damit die Vorschau `{channel(mention)}` richtig zeigt. */
   channelId?: string | null;
+  /** Reiter, der zuerst offen ist. */
+  initialTab?: 'text' | 'embed';
 }) {
-  const [tab, setTab] = useState<'text' | 'embed' | 'json'>('text');
+  const [tab, setTab] = useState<'text' | 'embed' | 'json'>(initialTab);
   const [json, setJson] = useState('');
   const [jsonError, setJsonError] = useState<string | null>(null);
   const msg: MessageTemplate = { content: value?.content ?? '', embed: value?.embed };

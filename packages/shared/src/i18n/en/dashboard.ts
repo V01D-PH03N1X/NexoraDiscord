@@ -1037,7 +1037,6 @@ export const EN_DASHBOARD: Catalog = {
   'Ungespeicherte Änderungen': 'Unsaved changes',
   'Ungültige ID': 'Invalid ID',
   'Ungültige Vorlage': 'Invalid template',
-  'Unicode oder <:name:id>': 'Unicode or <:name:id>',
   'Unique – nur eine Rolle dieser Nachricht': 'Unique – only one role of this message',
   'Unter Schwelle wieder entfernen': 'Remove again below the threshold',
   'Unterhaltungsbefehle. Einzelne Befehle können deaktiviert werden; das gesamte Modul über den Schalter oben.':
@@ -1440,7 +1439,11 @@ export const EN_DASHBOARD: Catalog = {
   'Für Timeouts, Kicks, Pins, Emojis, Sticker, Webhooks und neue Bots braucht Yukora die Berechtigung „Audit-Log anzeigen“.':
     'For timeouts, kicks, pins, emojis, stickers, webhooks and new bots, Yukora needs the “View Audit Log” permission.',
   'Die Suche ist gerade nicht möglich.': 'Search is not available right now.',
-  'Dieser Server hat noch keine eigenen Emojis.': 'This server has no custom emojis yet.',
+  'Nicht gefunden. Du kannst jedes Emoji auch hier in die Suche einfügen.':
+    'Not found. You can also paste any emoji into the search here.',
+  'Emojis dieses Servers': 'This server’s emojis',
+  'Standard-Emojis': 'Standard emojis',
+  'Emoji entfernen': 'Remove emoji',
   Durchgestrichen: 'Strikethrough',
   Fett: 'Bold',
   Formatierung: 'Formatting',
@@ -1454,7 +1457,7 @@ export const EN_DASHBOARD: Catalog = {
   'Mitglied einfügen': 'Insert member',
   'Rolle einfügen': 'Insert role',
   'Rollen werden hervorgehoben, aber nicht angepingt.': 'Roles are highlighted but not pinged.',
-  'Server-Emoji einfügen': 'Insert server emoji',
+  'Emoji einfügen': 'Insert emoji',
   'Suche läuft…': 'Searching…',
   'Tippe den Anfang eines Namens.': 'Type the beginning of a name.',
   Unterstrichen: 'Underline',
@@ -1709,7 +1712,7 @@ export const EN_DASHBOARD: Catalog = {
   'Die Nachricht': 'The message',
   'Yukora schickt diese Nachricht in den Kanal. Darunter erscheinen gleich deine Rollen.':
     'Yukora sends this message to the channel. Your roles will appear below it.',
-  'Gib einen Titel oder einen Text ein.': 'Enter a title or a text.',
+  'Gib einen Text oder einen Titel ein.': 'Enter a title or a text.',
   'Die Rollen': 'The roles',
   'Füge jede Rolle hinzu, die man sich aussuchen darf. Nimm keine Rollen mit Rechten für dein Team.':
     'Add every role people may choose. Do not use roles with permissions for your team.',

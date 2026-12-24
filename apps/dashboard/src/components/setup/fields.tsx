@@ -1,10 +1,11 @@
 'use client';
-import { t } from '@nexora/shared';
+import { isEmbedEmpty, t } from '@nexora/shared';
 import { Alert, Button, cn, Input, Switch, useToast } from '@nexora/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { HelpCircle, RefreshCw } from 'lucide-react';
 import { useId } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
+import { EmojiSelect } from '@/components/discord/emoji-select';
 import { MessageEditor } from '@/components/discord/message-editor';
 import type { VariableGroup } from '@/components/discord/variables';
 import {
@@ -208,9 +209,26 @@ export function MessageField({
           onChange={field.onChange}
           variables={variables}
           channelId={channelId}
+          // Vorbelegte Embeds gleich zeigen, der Text-Reiter wäre leer
+          initialTab={!field.value?.content && !isEmbedEmpty(field.value?.embed) ? 'embed' : 'text'}
         />
       )}
     />
+  );
+}
+
+export function EmojiField({ name, label, description, optional }: Base & { optional?: boolean }) {
+  const { control } = useSetupForm();
+  return (
+    <Field label={label} description={description}>
+      <Controller
+        control={control}
+        name={path(name)}
+        render={({ field }) => (
+          <EmojiSelect value={field.value} onChange={field.onChange} nullable={optional} />
+        )}
+      />
+    </Field>
   );
 }
 

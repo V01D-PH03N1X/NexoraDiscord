@@ -3,6 +3,7 @@ import {
   customCommandInputSchema,
   feedInputSchema,
   FUN_COMMANDS,
+  isEmbedEmpty,
   LOCALE_NAMES,
   LOCALES,
   LOG_EVENTS,
@@ -18,6 +19,8 @@ import {
   type FeedInput,
   type GuildRoleDTO,
   type LogEvent,
+  type MessageTemplate,
+  type ReactionRoleInput,
   type ModuleConfigs,
   type ModuleKey,
 } from '@nexora/shared';
@@ -28,9 +31,11 @@ import { Controller, useFieldArray } from 'react-hook-form';
 import type { ZodType } from 'zod';
 import { FormatField } from '@/components/discord/format-field';
 import { cleanMessage } from '@/components/discord/message-editor';
+import { MessagePreview } from '@/components/discord/message-preview';
 import { Field, NumberInput, RoleMultiSelect, RoleSelect, ToggleRow } from '@/components/forms/fields';
 import { FEED_LABEL } from '@/components/modules/automation';
 import { newRule, RULE_META } from '@/components/modules/automod';
+import { ComponentsPreview } from '@/components/modules/reaction-roles';
 import { TIMEZONES } from '@/components/modules/general';
 import { LOG_EVENT_GROUPS } from '@/components/modules/logging';
 import { useGuild } from '@/hooks/use-guild';
@@ -40,6 +45,7 @@ import {
   ChoiceCards,
   ChoiceField,
   DurationField,
+  EmojiField,
   MessageField,
   NumberField,
   RoleField,
@@ -106,6 +112,10 @@ export interface SetupModule {
   };
 }
 
+const isMessageEmpty = (m: MessageTemplate) => {
+  const { content, embed } = cleanMessage(m);
+  return !content.trim() && isEmbedEmpty(embed);
+};
 const wants = (v: SetupValues) => v.extra.create === 'yes';
 const shortId = () => crypto.randomUUID().slice(0, 12);
 const channelMissing = () => t('Wähle einen Kanal aus. Ohne Kanal kann das Modul nichts tun.');
@@ -358,9 +368,11 @@ function RoleButtons() {
               />
             </Field>
           )}
-          <Field label={type === 'button' ? t('Emoji (optional)') : t('Emoji')}>
-            <Input {...register(`extra.options.${i}.emoji`)} maxLength={64} className="w-24" />
-          </Field>
+          <EmojiField
+            name={`extra.options.${i}.emoji`}
+            label={type === 'button' ? t('Emoji (optional)') : t('Emoji')}
+            optional={type === 'button'}
+          />
           {list.fields.length > 1 && (
             <Button variant="ghost" size="icon" aria-label={t('Entfernen')} onClick={() => list.remove(i)}>
               <Trash2 />
@@ -376,6 +388,30 @@ function RoleButtons() {
       >
         <Plus /> {t('Weitere Rolle')}
       </Button>
+    </div>
+  );
+}
+
+/** So sieht die Nachricht samt Buttons oder Reaktionen in Discord aus. */
+function RolesPreview() {
+  const { watch } = useSetupForm();
+  const x = watch('extra') as {
+    message: MessageTemplate;
+    channelId: string;
+    type: ReactionRoleInput['type'];
+    options: { roleId: string; label: string; emoji: string }[];
+  };
+  return (
+    <div>
+      <p className="mb-2 text-sm font-medium">{t('Vorschau mit Komponenten')}</p>
+      <MessagePreview message={x.message} channelId={x.channelId}>
+        <ComponentsPreview
+          rr={{
+            type: x.type,
+            options: x.options.map((o) => ({ ...o, style: 'secondary' as const })),
+          }}
+        />
+      </MessagePreview>
     </div>
   );
 }
@@ -670,7 +706,7 @@ function TriggerReaction() {
         ]}
       />
       {watch('extra.reaction') === 'react' ? (
-        <TextField name="extra.emoji" label={t('Emoji')} max={64} />
+        <EmojiField name="extra.emoji" label={t('Emoji')} />
       ) : (
         <TemplateField name="extra.response" label={t('Antwort')} />
       )}
@@ -1252,8 +1288,16 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
     prepare: () => ({
       extra: {
         channelId: '',
-        title: t('Wähle deine Rollen'),
-        description: t('Such dir unten aus, welche Rollen du haben möchtest.'),
+        message: {
+          content: '',
+          embed: {
+            title: t('Wähle deine Rollen'),
+            description: t('Such dir unten aus, welche Rollen du haben möchtest.'),
+            color: '#6366f1',
+            fields: [],
+            timestamp: false,
+          },
+        },
         type: 'button',
         mode: 'normal',
         options: [{ roleId: '', label: '', emoji: '' }],
@@ -1272,19 +1316,11 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
         {
           key: 'first',
           body: {
-            name: x.title.trim().slice(0, 64) || t('Rollenauswahl'),
+            name: x.message.embed?.title?.trim().slice(0, 64) || t('Rollenauswahl'),
             channelId: x.channelId,
             type: x.type,
             mode: x.mode,
-            message: cleanMessage({
-              embed: {
-                title: x.title,
-                description: x.description,
-                color: '#6366f1',
-                fields: [],
-                timestamp: false,
-              },
-            }),
+            message: cleanMessage(x.message),
             options: x.options.map((o: { roleId: string; label: string; emoji: string }) => ({
               roleId: o.roleId,
               // Ein Button ohne Text und Emoji wäre leer, deshalb steht dann der Rollenname darauf
@@ -1308,14 +1344,17 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
         check: (v) =>
           !v.extra.channelId
             ? channelMissing()
-            : !v.extra.title.trim() && !v.extra.description.trim()
-              ? t('Gib einen Titel oder einen Text ein.')
+            : isMessageEmpty(v.extra.message)
+              ? t('Gib einen Text oder einen Titel ein.')
               : null,
         render: () => (
           <>
             <ChannelField name="extra.channelId" label={t('Kanal')} required />
-            <TextField name="extra.title" label={t('Titel')} max={256} />
-            <TextField name="extra.description" label={t('Text')} max={1000} />
+            <MessageField
+              name="extra.message"
+              variables={['user', 'server', 'channel']}
+              channel="extra.channelId"
+            />
           </>
         ),
       },
@@ -1354,6 +1393,7 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
               ]}
             />
             <RoleButtons />
+            <RolesPreview />
             <RoleHint />
           </>
         ),
@@ -1568,7 +1608,7 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
         render: () => (
           <div className="grid gap-4 sm:grid-cols-2">
             <NumberField name="config.threshold" label={t('Nötige Reaktionen')} min={1} max={100} />
-            <TextField name="config.emoji" label={t('Emoji')} max={64} />
+            <EmojiField name="config.emoji" label={t('Emoji')} />
           </div>
         ),
       },

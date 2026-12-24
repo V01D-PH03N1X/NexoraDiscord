@@ -6,7 +6,6 @@ import {
   Button,
   Dialog,
   EmptyState,
-  Input,
   NativeSelect,
   Switch,
   Textarea,
@@ -16,6 +15,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, MessageSquareQuote, Pencil, Pin, Plus, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
+import { EmojiSelect } from '@/components/discord/emoji-select';
 import { cleanMessage, MessageEditor } from '@/components/discord/message-editor';
 import {
   ChannelMultiSelect,
@@ -271,8 +271,12 @@ export function StarboardPage() {
                     render={({ field }) => <ChannelSelect value={field.value} onChange={field.onChange} />}
                   />
                 </Field>
-                <Field label={t('Emoji')} description={t('Unicode oder <:name:id>')}>
-                  <Input {...f.register('emoji')} maxLength={64} className="w-40" />
+                <Field label={t('Emoji')}>
+                  <Controller
+                    control={f.control}
+                    name="emoji"
+                    render={({ field }) => <EmojiSelect value={field.value} onChange={field.onChange} />}
+                  />
                 </Field>
                 <Field label={t('Schwelle')}>
                   <Controller

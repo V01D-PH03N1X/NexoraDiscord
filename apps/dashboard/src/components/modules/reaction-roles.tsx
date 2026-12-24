@@ -4,6 +4,7 @@ import { Alert, Badge, Button, Dialog, EmptyState, Input, NativeSelect, useToast
 import { useMutation } from '@tanstack/react-query';
 import { ChevronDown, Pencil, Plus, Send, Smile, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { EmojiSelect } from '@/components/discord/emoji-select';
 import { renderInline } from '@/components/discord/markdown';
 import { cleanMessage, MessageEditor } from '@/components/discord/message-editor';
 import { MessagePreview } from '@/components/discord/message-preview';
@@ -61,7 +62,7 @@ function emptyRR(): ReactionRoleInput {
   };
 }
 
-function ComponentsPreview({ rr }: { rr: ReactionRoleInput }) {
+export function ComponentsPreview({ rr }: { rr: Pick<ReactionRoleInput, 'type' | 'options'> }) {
   const { meta } = useGuild();
   const roleName = (id: string) => meta.roles.find((r) => r.id === id)?.name ?? t('Rolle');
   if (rr.type === 'reaction') {
@@ -230,11 +231,11 @@ function RREditor({
                   nullable={false}
                 />
               </Field>
-              <Field label={t('Emoji')} description={t('Unicode oder <:name:id>')}>
-                <Input
-                  value={o.emoji ?? ''}
-                  onChange={(e) => setOpt(i, { emoji: e.target.value })}
-                  list="guild-emojis"
+              <Field label={t('Emoji')}>
+                <EmojiSelect
+                  value={o.emoji}
+                  onChange={(emoji) => setOpt(i, { emoji })}
+                  nullable={v.type !== 'reaction'}
                 />
               </Field>
               {v.type !== 'reaction' ? (
@@ -286,13 +287,6 @@ function RREditor({
               </Button>
             </div>
           ))}
-          <datalist id="guild-emojis">
-            {meta.emojis.map((e) => (
-              <option key={e.id} value={`<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`}>
-                {e.name}
-              </option>
-            ))}
-          </datalist>
         </Section>
         <Section title={t('Nachricht')}>
           <MessageEditor value={v.message} onChange={(m) => set('message', m)} channelId={v.channelId} />

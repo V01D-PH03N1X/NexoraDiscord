@@ -23,6 +23,7 @@ import {
 } from '@nexora/ui';
 import { FlaskConical, Pencil, Plus, Tags, Trash2, Zap } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { EmojiSelect } from '@/components/discord/emoji-select';
 import { FormatField } from '@/components/discord/format-field';
 import { cleanEmbed, EmbedEditor } from '@/components/discord/message-editor';
 import { MessagePreview } from '@/components/discord/message-preview';
@@ -636,10 +637,10 @@ function TriggerDialog({
                 />
               )}
               {a.type === 'react' && (
-                <Input
+                <EmojiSelect
+                  aria-label={t('Emoji')}
                   value={a.emoji}
-                  onChange={(e) => setAction(i, { ...a, emoji: e.target.value })}
-                  className="w-40"
+                  onChange={(emoji) => setAction(i, { ...a, emoji })}
                 />
               )}
               {(a.type === 'addRole' || a.type === 'removeRole') && (

@@ -98,13 +98,13 @@ test('Auswahl fügt Kanal, Rolle, Mitglied, Emojis und Variablen ein; die Vorsch
   const pick = async (button: string, query: string, entry: string) => {
     await bar.getByRole('button', { name: button }).click();
     await page.getByRole('textbox', { name: 'Suchen…' }).fill(query);
-    await page.getByRole('button', { name: entry }).click();
+    await page.getByRole('button', { name: new RegExp(`^${entry}`) }).click();
   };
   await pick('Kanal einfügen', 'plau', 'plauderecke');
   await pick('Rolle einfügen', 'gam', 'Gamer');
   await pick('Mitglied einfügen', 'ki', 'Kim');
-  await pick('Server-Emoji einfügen', 'fuchs', 'fuchs');
-  await pick('Server-Emoji einfügen', 'party', 'party_fox');
+  await pick('Emoji einfügen', 'fuchs', 'fuchs');
+  await pick('Emoji einfügen', 'party', 'party_fox');
   await pick('Variable einfügen', 'server', 'Servername');
   await expect(field).toHaveValue(
     `<#${TEXT}><@&${ROLE}><@${MEMBER}><:fuchs:${STATIC}><a:party_fox:${ANIMATED}>{server(name)}`,
@@ -136,7 +136,7 @@ test('Embed: Titel und Autor bieten nur an, was Discord dort darstellt', async (
   await page.getByRole('button', { name: 'Feld', exact: true }).click();
   await page
     .getByRole('toolbar', { name: 'Formatierung: Wert von Feld 1' })
-    .getByRole('button', { name: 'Server-Emoji einfügen' })
+    .getByRole('button', { name: 'Emoji einfügen' })
     .click();
   await expect(page.getByRole('button', { name: 'party_fox' })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();

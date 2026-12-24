@@ -52,7 +52,7 @@ async function mock(page: Page, o: Options = {}) {
       { id: '400000000000000002', name: 'Admin', color: 0, position: 9, managed: false, assignable: false },
       { id: ROLE, name: 'Gamer', color: 0, position: 1, managed: false, assignable: true },
     ],
-    emojis: [],
+    emojis: [{ id: '500000000000000001', name: 'fuchs', animated: true }],
     entitlements: {
       tier: 'FREE',
       limits: {
@@ -422,6 +422,66 @@ test('Leere Pflichtfelder: verständliche Meldung statt technischem Englisch', a
   await click(page, 'Weiter');
   await expect(main(page).getByRole('alert')).toContainText('Ein Textfeld ist noch leer');
   await expect(heading(page, 'Farbe und Präfix')).toBeVisible();
+});
+
+test('Emoji-Auswahl: Server-Emoji, Suche, eingefügtes Emoji und Entfernen', async ({ page }) => {
+  const calls = await mock(page);
+  await open(page, 'reactionRoles');
+  await click(page, 'Ja, nutzen');
+  await click(page, 'Weiter');
+  await choose(page, 'Kanal', 'chat');
+  // Formatierhilfen wie auf der Modulseite
+  await main(page).getByRole('textbox', { name: 'Beschreibung' }).fill('Los');
+  await main(page)
+    .getByRole('toolbar', { name: 'Formatierung: Beschreibung' })
+    .getByRole('button', { name: 'Emoji einfügen' })
+    .click();
+  await page.getByRole('button', { name: 'Rakete', exact: true }).click();
+  await click(page, 'Weiter');
+  await choose(page, 'Rolle', 'Gamer');
+  const emoji = main(page).getByLabel('Emoji (optional)', { exact: true });
+  await emoji.click();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'fuchs', exact: true }).click();
+  await expect(emoji).toBeFocused();
+  await expect(main(page).getByAltText(':fuchs:').first()).toBeVisible();
+  await click(page, 'Emoji entfernen');
+  await emoji.click();
+  await page.getByRole('textbox', { name: 'Suchen…' }).fill('🦥');
+  await page.keyboard.press('Enter');
+  await emoji.click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('textbox', { name: 'Suchen…' })).toHaveCount(0);
+  await click(page, 'Emoji entfernen');
+  await emoji.click();
+  await page.getByRole('textbox', { name: 'Suchen…' }).fill('fuchs');
+  await page.keyboard.press('Enter');
+  await click(page, 'Weiter');
+  await click(page, 'Speichern und aktivieren');
+  await expect(heading(page, 'Welcome & Farewell')).toBeVisible();
+  expect(calls[0]!.body).toMatchObject({
+    message: { embed: { description: 'Los🚀' } },
+    options: [{ roleId: ROLE, emoji: '<a:fuchs:500000000000000001>' }],
+  });
+});
+
+test('Starboard: Emoji per Suche wählen, auch auf dem Handy im Bild', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const calls = await mock(page);
+  await open(page, 'starboard');
+  await click(page, 'Ja, nutzen');
+  await choose(page, 'Starboard-Kanal', 'team');
+  await click(page, 'Weiter');
+  await main(page).getByLabel('Emoji', { exact: true }).click();
+  await page.getByRole('textbox', { name: 'Suchen…' }).fill('🦥');
+  const box = (await page.getByRole('button', { name: '🦥', exact: true }).boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.keyboard.press('Enter');
+  await click(page, 'Weiter');
+  await click(page, 'Speichern und aktivieren');
+  await expect(heading(page, 'Sticky Messages')).toBeVisible();
+  expect(calls[0]!.body).toMatchObject({ config: { emoji: '🦥' } });
 });
 
 test('Geplante Nachricht: aus Wochentag und Uhrzeit wird der Zeitplan', async ({ page }) => {
