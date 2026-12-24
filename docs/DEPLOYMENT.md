@@ -40,6 +40,13 @@ git pull
 docker compose up -d --build     # migrate läuft automatisch vor api/bot/worker
 ```
 
+Der erste Build dauert am längsten. Danach baut Docker nur, was sich geändert hat: Abhängigkeiten, Prisma-Client, Node-Dienste und Dashboard liegen in getrennten Schritten, und der Next-Cache bleibt auf dem Server erhalten.
+
+- `docker compose build --no-cache` und `docker builder prune` löschen diese Vorteile – nur bei Problemen verwenden.
+- Alte, ungenutzte Images räumt `docker image prune` auf, ohne den Build-Cache zu löschen.
+- Nur ein Dienst geändert? `docker compose up -d --build dashboard` baut nur diesen (bei neuen Migrationen immer alles bauen).
+- Zeigt `docker compose build --progress=plain`, dass vor allem `next build` lange braucht, fehlt dem Server meist Arbeitsspeicher (`free -h`): 4 GB oder etwas Swap helfen.
+
 Der Bot beendet Shards bei `SIGTERM` sauber (`stop_grace_period: 30s`), der Worker schließt laufende Jobs ab.
 
 ## Skalierung

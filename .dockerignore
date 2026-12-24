@@ -10,3 +10,10 @@
 coverage
 playwright-report
 test-results
+# Fließt nicht in die Images ein – Änderungen daran sollen keinen Neubau auslösen
+**/*.md
+**/*.test.ts
+**/*.tsbuildinfo
+**/src/generated
+apps/dashboard/e2e
+docs
