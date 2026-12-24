@@ -1,9 +1,13 @@
 import {
+  Archive,
   Bell,
+  Brain,
   Cake,
   Camera,
+  ChartNoAxesColumn,
   Eraser,
   Gavel,
+  Gift,
   Import,
   Languages,
   LifeBuoy,
@@ -80,6 +84,24 @@ export const LANDING_FEATURES: { title: string; items: LandingFeature[] }[] = [
         badge: 'Neu',
       },
       {
+        icon: Gift,
+        title: 'Gewinnspiele',
+        text: 'Teilnahme per Knopf, Bedingungen wie Rolle oder Mindestlevel, automatische Auslosung und Neuauslosung.',
+        badge: 'Neu',
+      },
+      {
+        icon: Brain,
+        title: 'Zählkanal & Quiz',
+        text: 'Gemeinsam hochzählen und Fragerunden mit Punkten, Bestenliste und eigenen Fragen.',
+        badge: 'Neu',
+      },
+      {
+        icon: ChartNoAxesColumn,
+        title: 'Statistik-Kanäle',
+        text: 'Mitgliederzahl, Boosts und mehr als Kanalname, der sich von selbst aktualisiert.',
+        badge: 'Neu',
+      },
+      {
         icon: TrendingUp,
         title: 'Levels & Community',
         text: 'XP, Rollenbelohnungen, Suggestions, Starboard und Sticky Messages.',
@@ -121,6 +143,12 @@ export const LANDING_FEATURES: { title: string; items: LandingFeature[] }[] = [
         text: 'Automatische Antworten, Reaktionen und Cron-basierte Ankündigungen.',
       },
       {
+        icon: Archive,
+        title: 'Server-Backup',
+        text: 'Rollen, Kanäle und Einstellungen sichern und Fehlendes wieder anlegen, ohne Vorhandenes anzutasten.',
+        badge: 'Neu',
+      },
+      {
         icon: Import,
         title: 'Umzugsassistent',
         text: 'Hilft beim Wechsel von einem anderen Bot: Reaction Roles, Tags, Level und Logging übernehmen.',
@@ -141,6 +169,18 @@ export interface LandingUpdate {
 
 /** Neueste zuerst. Für ein neues Update hier einen Eintrag ergänzen und die Texte übersetzen. */
 export const LANDING_UPDATES: LandingUpdate[] = [
+  {
+    date: '2026-12-24',
+    icon: Gift,
+    title: 'Gewinnspiele, Quiz und Server-Backup',
+    text: 'Vier neue Bereiche für deine Community und ein Sicherheitsnetz für deinen Server.',
+    points: [
+      'Gewinnspiele mit automatischer Auslosung und Neuauslosung',
+      'Zählkanal mit Rekord und Quiz mit eigenen Fragen',
+      'Statistik-Kanäle zeigen deine Mitgliederzahl in der Kanalliste',
+      'Backups von Rollen, Kanälen und Einstellungen wiederherstellen',
+    ],
+  },
   {
     date: '2026-12-24',
     icon: LifeBuoy,

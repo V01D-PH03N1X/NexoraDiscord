@@ -155,4 +155,5 @@ export const EN_API: Catalog = {
   Mitglied: 'Member',
   'Wähle einen Kanal für die Geburtstagsliste': 'Choose a channel for the birthday list',
   'Lege mindestens eine Ticket-Art an': 'Create at least one ticket type',
+  Gewinnspiel: 'Giveaway',
 };

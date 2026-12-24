@@ -39,6 +39,7 @@ import { newRule, RULE_META } from '@/components/modules/automod';
 import { ComponentsPreview } from '@/components/modules/reaction-roles';
 import { TIMEZONES } from '@/components/modules/general';
 import { LOG_EVENT_GROUPS } from '@/components/modules/logging';
+import { newStatCounter, StatCounters } from '@/components/modules/stat-channels';
 import { newTicketCategory, TicketCategories, TicketPanelPreview } from '@/components/modules/tickets';
 import { useGuild } from '@/hooks/use-guild';
 import {
@@ -2135,6 +2136,157 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
       },
     ],
   },
+  giveaways: {
+    config: 'giveaways',
+    about: () =>
+      t(
+        'Verlose etwas auf deinem Server: Mitglieder nehmen per Knopf teil, Yukora lost fair und zufällig aus.',
+      ),
+    example: () => t('Du verlost ein Spiel. Nach drei Tagen zieht Yukora von selbst zwei Gewinner.'),
+    steps: [
+      {
+        title: () => t('Wer darf Gewinnspiele starten?'),
+        text: () =>
+          t(
+            'Wer den Server verwalten darf, kann es immer. Danach startest du dein erstes Gewinnspiel in Discord mit /giveaway start oder auf der Gewinnspiel-Seite.',
+          ),
+        fields: ['managerRoleIds'],
+        render: () => (
+          <>
+            <RolesField name="config.managerRoleIds" label={t('Weitere Rollen (optional)')} />
+            <SwitchRow
+              name="config.dmWinners"
+              label={t('Gewinner per DM benachrichtigen')}
+              description={t('Zusätzlich zur Erwähnung im Kanal.')}
+            />
+          </>
+        ),
+      },
+    ],
+  },
+  counting: {
+    config: 'counting',
+    about: () =>
+      t('Ein Kanal, in dem alle gemeinsam hochzählen. Yukora prüft jede Zahl und merkt sich den Rekord.'),
+    example: () => t('Alex schreibt 41, Kim schreibt 42. Schreibt jemand 44, geht es wieder bei 1 los.'),
+    needs: () => t('Ein eigener Textkanal, zum Beispiel „zählen“.'),
+    steps: [
+      {
+        title: () => t('Wo wird gezählt?'),
+        text: () => t('Nimm einen eigenen Kanal, denn normale Gespräche stören das Zählen.'),
+        fields: ['channelId'],
+        check: (v) => (v.config.channelId ? null : channelMissing()),
+        render: () => <ChannelField name="config.channelId" label={t('Kanal zum Zählen')} />,
+      },
+      {
+        title: () => t('Welche Regeln gelten?'),
+        text: () => t('Die Vorgaben passen für die meisten Server.'),
+        render: () => (
+          <>
+            <SwitchRow
+              name="config.resetOnMistake"
+              label={t('Bei einem Fehler von vorn')}
+              description={t('Nach einer falschen Zahl geht es wieder bei 1 los.')}
+            />
+            <SwitchRow
+              name="config.allowSameUser"
+              label={t('Mehrmals hintereinander erlauben')}
+              description={t('Sonst muss nach jeder Zahl erst jemand anderes weiterzählen.')}
+            />
+            <SwitchRow
+              name="config.numbersOnly"
+              label={t('Nur Zahlen erlauben')}
+              description={t('Löscht alle anderen Nachrichten in diesem Kanal.')}
+            />
+          </>
+        ),
+      },
+    ],
+  },
+  quiz: {
+    config: 'quiz',
+    about: () => t('Fragerunden mit Antwortknöpfen, Punkten und Bestenliste. 60 Fragen sind schon dabei.'),
+    example: () => t('Du schreibst /quiz start und alle im Kanal raten mit, bis die Zeit um ist.'),
+    steps: [
+      {
+        title: () => t('Wie läuft das Quiz?'),
+        text: () => t('Eigene Fragen fügst du später auf der Quiz-Seite hinzu.'),
+        fields: ['answerSeconds', 'channelIds'],
+        check: (v) =>
+          v.config.useBuiltin || v.config.questions.length
+            ? null
+            : t('Ohne mitgelieferte Fragen brauchst du mindestens eine eigene.'),
+        render: () => (
+          <>
+            <NumberField
+              name="config.answerSeconds"
+              label={t('Zeit zum Antworten (Sekunden)')}
+              min={10}
+              max={60}
+            />
+            <ChannelsField
+              name="config.channelIds"
+              label={t('Erlaubte Kanäle')}
+              description={t('Leer = überall.')}
+              kind="messages"
+            />
+            <SwitchRow name="config.useBuiltin" label={t('Mitgelieferte Fragen verwenden')} />
+          </>
+        ),
+      },
+    ],
+  },
+  statChannels: {
+    config: 'statChannels',
+    about: () => t('Zeigt Zahlen wie deine Mitgliederzahl als Kanalname ganz oben in der Kanalliste.'),
+    example: () =>
+      t('Alle sehen auf einen Blick „Mitglieder: 1.234“, und die Zahl erneuert sich von selbst.'),
+    needs: () => t('Yukora braucht das Recht „Kanäle verwalten“. Die Kanäle legt es selbst an.'),
+    prepare: ({ configs }) => ({
+      config: configs.statChannels.counters.length
+        ? configs.statChannels
+        : { ...configs.statChannels, counters: [newStatCounter()] },
+    }),
+    steps: [
+      {
+        title: () => t('Was soll gezählt werden?'),
+        text: () => t('{count} wird durch die Zahl ersetzt. Aktualisiert wird etwa alle 10 Minuten.'),
+        fields: ['counters'],
+        check: (v) => {
+          const list = v.config.counters as { type: string; roleId: string | null; name: string }[];
+          if (list.length === 0) return t('Füge mindestens einen Zähler hinzu.');
+          if (list.some((c) => !c.name.includes('{count}'))) return t('Der Name muss {count} enthalten');
+          return list.some((c) => c.type === 'role' && !c.roleId) ? t('Wähle eine Rolle zum Zählen') : null;
+        },
+        render: () => <SetupStatCounters />,
+      },
+      {
+        title: () => t('Wo sollen die Kanäle stehen?'),
+        text: () => t('Ohne Kategorie erscheinen sie ganz oben. Du kannst sie in Discord frei verschieben.'),
+        fields: ['parentId'],
+        render: () => (
+          <ChannelField name="config.parentId" label={t('Discord-Kategorie (optional)')} kind="category" />
+        ),
+      },
+    ],
+  },
+  backups: {
+    config: 'backups',
+    about: () =>
+      t(
+        'Sichert Rollen, Kanäle, ihre Rechte und die Einstellungen von Yukora. Nachrichten sind nicht enthalten.',
+      ),
+    example: () =>
+      t('Jemand löscht versehentlich eine ganze Kategorie. Mit dem Backup legt Yukora die Kanäle neu an.'),
+    steps: [
+      {
+        title: () => t('Automatisch sichern?'),
+        text: () => t('Von Hand erstellst du Backups jederzeit auf der Seite „Server-Backup“.'),
+        fields: ['interval'],
+        render: () => <BackupInterval />,
+      },
+    ],
+  },
   customCommands: {
     about: () =>
       t('Erstelle eigene Befehle mit festen Antworten. Praktisch für alles, was ständig gefragt wird.'),
@@ -2409,6 +2561,32 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
     ],
   },
 };
+
+function SetupStatCounters() {
+  const { control } = useSetupForm();
+  return <StatCounters control={control} name="config.counters" />;
+}
+
+function BackupInterval() {
+  const { meta } = useGuild();
+  if (!meta.entitlements.features['backups.auto'])
+    return (
+      <Alert variant="info" title={t('Automatische Backups gibt es ab Premium')}>
+        {t('Erstelle dein erstes Backup nach der Einrichtung einfach von Hand.')}
+      </Alert>
+    );
+  return (
+    <ChoiceField
+      name="config.interval"
+      legend={t('Wie oft?')}
+      choices={[
+        { value: 'off', label: t('Nur von Hand') },
+        { value: 'daily', label: t('Täglich') },
+        { value: 'weekly', label: t('Wöchentlich') },
+      ]}
+    />
+  );
+}
 
 function RaidFields() {
   const { watch } = useSetupForm();

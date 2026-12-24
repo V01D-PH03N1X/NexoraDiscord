@@ -5,10 +5,13 @@ import { handleFunButton } from '../commands/fun.js';
 import { handleTagModal } from '../commands/community.js';
 import type { BotContext } from '../lib/context.js';
 import { errEmbed } from '../lib/embeds.js';
+import { UserError } from '../lib/errors.js';
 import { incShardMetric } from '../lib/metrics.js';
 import { ModerationError } from '../lib/moderation.js';
 import { LIST_PREFIX, handleBirthdayListButton } from '../modules/birthday-list.js';
+import { GIVEAWAY_PREFIX, handleGiveawayButton } from '../modules/giveaways.js';
 import { MODULE_ON_PREFIX, handleModuleOnButton, moduleOffReply } from '../modules/module-switch.js';
+import { QUIZ_PREFIX, handleQuizButton } from '../modules/quiz.js';
 import { handleRoleButton, handleRoleSelect } from '../modules/reaction-roles.js';
 import { handleVote } from '../modules/suggestions.js';
 import { TICKET_PREFIX, handleTicketInteraction } from '../modules/tickets.js';
@@ -47,7 +50,7 @@ async function permissionDenied(
 }
 
 function userMessage(err: unknown): string | null {
-  if (err instanceof ModerationError) return err.message;
+  if (err instanceof ModerationError || err instanceof UserError) return err.message;
   if (err instanceof EntitlementError)
     return t('{message} Upgrade im Dashboard unter „Premium“.', { message: err.message });
   const code = (err as { code?: number }).code;
@@ -99,6 +102,8 @@ export async function handleInteraction(ctx: BotContext, i: Interaction): Promis
     if (i.isButton()) {
       if (i.customId.startsWith('rr:')) return await handleRoleButton(ctx, i);
       if (i.customId.startsWith(MODULE_ON_PREFIX)) return await handleModuleOnButton(ctx, i);
+      if (i.customId.startsWith(GIVEAWAY_PREFIX)) return await handleGiveawayButton(ctx, i);
+      if (i.customId.startsWith(QUIZ_PREFIX)) return await handleQuizButton(ctx, i);
       if (i.customId.startsWith('sug:')) return await handleVote(ctx, i);
       if (i.customId.startsWith('fun:')) {
         const rt = await ctx.settings.get(i.guildId);

@@ -433,6 +433,97 @@ model TicketPanel {
   updatedAt DateTime @updatedAt
 }
 
+/// Vom Bot angelegter Sprachkanal, dessen Name eine Zahl anzeigt.
+model StatChannel {
+  guildId   String
+  counterId String
+  channelId String   @unique
+  /// Letzte Umbenennung: Discord erlaubt nur zwei in zehn Minuten
+  renamedAt DateTime @default(now())
+
+  @@id([guildId, counterId])
+}
+
+model CountingState {
+  guildId       String   @id
+  channelId     String
+  current       Int      @default(0)
+  record        Int      @default(0)
+  lastUserId    String?
+  lastMessageId String?
+  countedAt     DateTime @default(now())
+}
+
+model QuizScore {
+  guildId String
+  userId  String
+  points  Int    @default(0)
+  correct Int    @default(0)
+
+  @@id([guildId, userId])
+  @@index([guildId, points])
+  @@index([userId])
+}
+
+enum GiveawayStatus {
+  RUNNING
+  ENDED
+  CANCELLED
+}
+
+model Giveaway {
+  id             String          @id @default(cuid())
+  guildId        String
+  channelId      String
+  messageId      String?
+  hostId         String
+  prize          String
+  description    String?
+  winnerCount    Int
+  requiredRoleId String?
+  minLevel       Int             @default(0)
+  status         GiveawayStatus  @default(RUNNING)
+  winnerIds      String[]
+  createdAt      DateTime        @default(now())
+  endsAt         DateTime
+  endedAt        DateTime?
+  /// Ergebnis in Discord bekannt gegeben (null nach einem Absturz dazwischen: wird nachgeholt)
+  announcedAt    DateTime?
+  entries        GiveawayEntry[]
+
+  @@index([guildId, status])
+  @@index([status, endsAt])
+}
+
+model GiveawayEntry {
+  giveawayId String
+  userId     String
+  createdAt  DateTime @default(now())
+  giveaway   Giveaway @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+
+  @@id([giveawayId, userId])
+  @@index([userId])
+}
+
+/// Aufbau eines Servers (Rollen, Kanäle, Yukora-Einstellungen). Keine Nachrichten, keine Mitglieder.
+model GuildBackup {
+  id           String   @id @default(cuid())
+  guildId      String
+  name         String
+  createdBy    String
+  automatic    Boolean  @default(false)
+  data         Json
+  roleCount    Int
+  channelCount Int
+  /// Alte → neue IDs bereits wiederhergestellter Rollen und Kanäle
+  idMap        Json     @default("{}")
+  /// Fortschritt und Ergebnis der letzten Wiederherstellung
+  restore      Json?
+  createdAt    DateTime @default(now())
+
+  @@index([guildId, createdAt])
+}
+
 model StarboardEntry {
   guildId            String
   sourceMessageId    String

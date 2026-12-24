@@ -752,4 +752,144 @@ export const EN_BOT: Catalog = {
   'Öffne hier ein Ticket.': 'Open a ticket here.',
   'Das Ticket ist geschlossen, aber ich konnte den Kanal nicht löschen. Bitte lösche ihn von Hand.':
     "The ticket is closed, but I couldn't delete the channel. Please delete it manually.",
+  'Gewinnspiele starten und auslosen': 'Start giveaways and draw winners',
+  'Neues Gewinnspiel starten': 'Start a new giveaway',
+  'z. B. 30m, 12h, 7d': 'e.g. 30m, 12h, 7d',
+  'Wie viele Personen gewinnen? (Standard: 1)': 'How many people win? (default: 1)',
+  'Nur Mitglieder mit dieser Rolle dürfen mitmachen': 'Only members with this role can enter',
+  'Mindestlevel zum Mitmachen': 'Minimum level to enter',
+  'Kanal (Standard: dieser)': 'Channel (default: this one)',
+  'Weitere Angaben': 'More details',
+  'Gewinnspiel sofort beenden und auslosen': 'End a giveaway now and draw winners',
+  'Welches Gewinnspiel?': 'Which giveaway?',
+  'Eine weitere Person auslosen': 'Draw one more winner',
+  'Gewinnspiel ohne Auslosung abbrechen': 'Cancel a giveaway without drawing winners',
+  'Aktuelle Zahl und Rekord anzeigen': 'Show the current number and the record',
+  'Stand ändern (Server verwalten)': 'Change the count (Manage Server)',
+  'Zuletzt gezählte Zahl': 'Last number counted',
+  'Quizfragen für alle im Kanal': 'Quiz questions for everyone in the channel',
+  'Quiz starten': 'Start a quiz',
+  'Anzahl der Fragen (Standard: 1)': 'Number of questions (default: 1)',
+  'Laufendes Quiz beenden': 'Stop the running quiz',
+  'Bestenliste anzeigen': 'Show the leaderboard',
+  'Der Zählkanal ist noch nicht eingerichtet.': "The counting channel isn't set up yet.",
+  'Weiter geht es in {channel} mit **{n}**.': 'Counting continues in {channel} with **{n}**.',
+  'Nächste Zahl in {channel}: **{n}** · Rekord: **{record}**':
+    'Next number in {channel}: **{n}** · Record: **{record}**',
+  'Dafür brauchst du das Recht „Server verwalten“ oder eine im Dashboard festgelegte Rolle.':
+    'You need the “Manage Server” permission or a role chosen in the dashboard.',
+  'Die Dauer muss zwischen 1 Minute und 60 Tagen liegen, z. B. 12h oder 7d.':
+    'The duration must be between 1 minute and 60 days, e.g. 12h or 7d.',
+  'Das [Gewinnspiel]({url}) läuft.': 'The [giveaway]({url}) is running.',
+  'Das Gewinnspiel ist beendet.': 'The giveaway has ended.',
+  'Neu ausgelost: {user}': 'New winner: {user}',
+  'Das Gewinnspiel ist abgebrochen.': 'The giveaway has been cancelled.',
+  '🧠 Quiz-Bestenliste': '🧠 Quiz leaderboard',
+  '**{rank}.** <@{user}> · {points} Punkte · {correct} richtig':
+    '**{rank}.** <@{user}> · {points} points · {correct} correct',
+  'Diesen Kanal kann ich nicht sehen.': "I can't see this channel.",
+  'Das Quiz endet nach dieser Frage.': 'The quiz ends after this question.',
+  'Los geht es!': 'Here we go!',
+  'Eigene Befehle': 'Custom commands',
+  'Das Modul „Server-Backup“ ist ausgeschaltet.': 'The “Server backup” module is turned off.',
+  'Kein Platz für ein automatisches Backup.': 'No room for an automatic backup.',
+  'Das dürfen nur Mitglieder mit dem Recht „Administrator“.':
+    'Only members with the “Administrator” permission can do this.',
+  'Dieses Backup gibt es nicht mehr.': 'This backup no longer exists.',
+  'Mir fehlen die Rechte „Rollen verwalten“ und „Kanäle verwalten“.':
+    "I'm missing the “Manage Roles” and “Manage Channels” permissions.",
+  'Auf diesem Server läuft schon eine Wiederherstellung.': 'A restore is already running on this server.',
+  'Discord bremst gerade. Starte die Wiederherstellung später noch einmal, sie macht dort weiter.':
+    'Discord is slowing things down right now. Start the restore again later and it will pick up where it stopped.',
+  'Der Server hat die Höchstzahl an Rollen oder Kanälen erreicht.':
+    'The server has reached the maximum number of roles or channels.',
+  '„{name}“ konnte nicht angelegt werden: {error}': '“{name}” could not be created: {error}',
+  'Backup wiederhergestellt': 'Backup restored',
+  'Ohne ihre höheren Rechte zurück, weil ich sie selbst nicht habe: {list}':
+    "Restored without some permissions, because I don't have them myself: {list}",
+  'Neue Rollen stehen ganz unten in der Rollenliste und sind noch niemandem zugewiesen.':
+    'New roles are at the bottom of the role list and not assigned to anyone yet.',
+  '„{name}“ wurde ausgelassen, weil ich den Zugriff nicht einschränken könnte.':
+    "“{name}” was skipped because I couldn't restrict access to it.",
+  '„{name}“ ist jetzt ein anderer Kanaltyp, weil der Server keine Community ist.':
+    "“{name}” is now a different channel type because the server isn't a community.",
+  'Prüfe hier die Kanalrechte, einige ließen sich nicht übernehmen: {list}':
+    'Check the channel permissions here, some could not be restored: {list}',
+  'Unerwarteter Fehler. Starte die Wiederherstellung noch einmal.':
+    'Unexpected error. Please start the restore again.',
+  '{label}: {n} nicht übernommen, weil das Limit deines Tarifs erreicht ist.':
+    "{label}: {n} not restored because your plan's limit has been reached.",
+  'Reaction Roles sind wieder angelegt. Veröffentliche sie im Dashboard neu.':
+    'Reaction roles have been recreated. Publish them again in the dashboard.',
+  'Automatisches Backup': 'Automatic backup',
+  'Der Bot wurde neu gestartet. Starte die Wiederherstellung noch einmal, sie macht dort weiter.':
+    'The bot was restarted. Start the restore again and it will pick up where it stopped.',
+  'Lass erst jemand anderen weiterzählen. Es bleibt bei **{n}**.':
+    "Let someone else count first. We're still at **{n}**.",
+  'Verzählt! Ihr wart bei **{n}**. Weiter geht es mit **1**.':
+    'Wrong number! You had reached **{n}**. Start again with **1**.',
+  'Das war nicht richtig. Als Nächstes kommt **{n}**.': "That wasn't right. The next number is **{n}**.",
+  'Zur Erinnerung: Die letzte Zahl war **{n}**.': 'Just a reminder: the last number was **{n}**.',
+  'Rolle {role}': 'role {role}',
+  'mindestens Level {n}': 'at least level {n}',
+  'Endet {relative} ({date})': 'Ends {relative} ({date})',
+  'Dieses Gewinnspiel wurde abgebrochen.': 'This giveaway was cancelled.',
+  'Beendet {date}': 'Ended {date}',
+  'Plätze: **{n}**': 'Winners: **{n}**',
+  'Bedingung: {list}': 'Requirement: {list}',
+  'Veranstaltet von {host}': 'Hosted by {host}',
+  'Gewonnen: {list}': 'Winners: {list}',
+  'Teilnehmen ({n})': 'Enter ({n})',
+  'Das Modul „Gewinnspiele“ ist ausgeschaltet.': 'The “Giveaways” module is turned off.',
+  'Diesen Kanal gibt es nicht mehr oder ich kann ihn nicht sehen.':
+    "This channel no longer exists or I can't see it.",
+  'Die gewählte Rolle gibt es nicht mehr.': 'The selected role no longer exists.',
+  'Mir fehlen in diesem Kanal Rechte: Kanal ansehen, Nachrichten senden und Links einbetten.':
+    "I'm missing permissions in this channel: View Channel, Send Messages and Embed Links.",
+  '🎉 Neu ausgelost: {list}! Gewonnen: **{prize}**': '🎉 New winner: {list}! You won **{prize}**',
+  '🎉 Herzlichen Glückwunsch {list}! Gewonnen: **{prize}**': '🎉 Congratulations {list}! You won **{prize}**',
+  'Das Gewinnspiel **{prize}** ist vorbei, aber niemand konnte ausgelost werden.':
+    'The giveaway **{prize}** is over, but no winner could be drawn.',
+  '🎉 Du hast auf **{server}** gewonnen: **{prize}**\n{url}':
+    '🎉 You won on **{server}**: **{prize}**\n{url}',
+  'Dieses Gewinnspiel gibt es nicht mehr.': 'This giveaway no longer exists.',
+  'Dieses Gewinnspiel ist schon beendet.': 'This giveaway has already ended.',
+  'Neu auslosen geht erst nach dem Ende.': 'You can only reroll after the giveaway has ended.',
+  'Es ist niemand mehr übrig, der die Bedingungen erfüllt und noch nicht gewonnen hat.':
+    "There is no one left who meets the requirements and hasn't already won.",
+  'Neu ausgelost wurde {user}, aber ich kann im Kanal nicht schreiben. Sag bitte selbst Bescheid.':
+    "{user} was drawn, but I can't write in the channel. Please let them know yourself.",
+  'Dieses Gewinnspiel läuft nicht mehr.': 'This giveaway is no longer running.',
+  'Du nimmst nicht mehr teil.': 'You are no longer entered.',
+  'Du nimmst schon teil. Viel Glück!': 'You are already entered. Good luck!',
+  'Nicht mehr teilnehmen': 'Leave giveaway',
+  'Für dieses Gewinnspiel brauchst du die Rolle {role}.': 'You need the {role} role for this giveaway.',
+  'Du brauchst mindestens Level {n}. Du hast gerade Level {level}.':
+    'You need at least level {n}. You are currently level {level}.',
+  'Du bist dabei. Viel Glück!': "You're in. Good luck!",
+  'Das Quiz läuft nur hier: {list}': 'The quiz only runs here: {list}',
+  'Es sind noch keine Quizfragen angelegt.': 'There are no quiz questions yet.',
+  'In diesem Kanal läuft schon ein Quiz.': 'A quiz is already running in this channel.',
+  'In diesem Kanal läuft kein Quiz.': 'There is no quiz running in this channel.',
+  'Das Quiz kann nur beenden, wer es gestartet hat, oder das Team.':
+    'Only the person who started the quiz or the team can stop it.',
+  'Frage {n} von {total}': 'Question {n} of {total}',
+  Quizfrage: 'Quiz question',
+  'Antworten bis {time}': 'Answer {time}',
+  'Richtig ist **{letter}**: {answer}': 'The correct answer is **{letter}**: {answer}',
+  '{n} von {total} lagen richtig. Am schnellsten: <@{user}> (2 Punkte)':
+    '{n} of {total} got it right. Fastest: <@{user}> (2 points)',
+  'Diesmal lag niemand richtig.': 'Nobody got it right this time.',
+  'Niemand hat geantwortet.': 'Nobody answered.',
+  'Diese Frage ist schon vorbei.': 'This question is already over.',
+  'Du hast schon geantwortet.': 'You have already answered.',
+  'Deine Antwort: **{letter}**': 'Your answer: **{letter}**',
+  'Zähler entfernt': 'Counter removed',
+  'Statistik-Kanal': 'Stats channel',
+  'Mir fehlt das Recht „Kanäle verwalten“, auch in der gewählten Kategorie, oder „Verbinden“.':
+    "I'm missing the “Manage Channels” permission, including in the selected category, or “Connect”.",
+  'Discord hat den Kanal abgelehnt. Vielleicht ist der Server oder die Kategorie voll.':
+    'Discord rejected the channel. The server or the category may be full.',
+  '{module}: Einstellungen nicht übernommen, weil sie über dem Limit deines Tarifs liegen.':
+    "{module}: settings not restored because they exceed your plan's limit.",
 };

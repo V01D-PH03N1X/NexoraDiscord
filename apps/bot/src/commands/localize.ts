@@ -50,6 +50,12 @@ export const COMMAND_NAMES_EN: Record<string, string> = {
   person2: 'person2',
   was: 'what',
   art: 'type',
+  stand: 'count',
+  preis: 'prize',
+  gewinner: 'winners',
+  gewinnspiel: 'giveaway',
+  rolle: 'role',
+  beschreibung: 'description',
 };
 
 type Node = {

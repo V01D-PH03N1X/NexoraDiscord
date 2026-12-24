@@ -1,3 +1,5 @@
+import type { GiveawayInput } from './schemas/modules.js';
+
 /**
  * Redis-Pub/Sub-Kanäle und Nachrichtentypen für die Synchronisation zwischen API, Bot und Worker.
  */
@@ -42,6 +44,32 @@ export type BotCommandMessage =
       reason: string | null;
       requestId: string;
     }
+  | { type: 'statChannels.sync'; guildId: string; requestId: string }
+  | { type: 'giveaway.start'; guildId: string; hostId: string; input: GiveawayInput; requestId: string }
+  | {
+      type: 'giveaway.end' | 'giveaway.reroll' | 'giveaway.cancel';
+      guildId: string;
+      giveawayId: string;
+      requestId: string;
+    }
+  | { type: 'backup.create'; guildId: string; actorId: string; name: string; requestId: string }
+  | {
+      /** `authorize` prüft nur, ob die Person auf dem Server Administrator ist. */
+      type: 'backup.preview' | 'backup.authorize';
+      guildId: string;
+      actorId: string;
+      backupId: string;
+      requestId: string;
+    }
+  | {
+      type: 'backup.restore';
+      guildId: string;
+      actorId: string;
+      backupId: string;
+      /** Auch die Moduleinstellungen auf den Stand des Backups setzen. */
+      settings: boolean;
+      requestId: string;
+    }
   | { type: 'tempVoice.sendInterface'; guildId: string; channelId: string; requestId: string }
   | { type: 'tempVoice.delete'; guildId: string; channelId: string; requestId: string };
 
@@ -59,6 +87,8 @@ export type DashboardEvent =
   | { type: 'config.updated'; guildId: string; module: string; by: string }
   | { type: 'stats.tick'; guildId: string }
   | { type: 'suggestion.updated'; guildId: string; suggestionId: string }
+  | { type: 'giveaway.updated'; guildId: string; giveawayId: string }
+  | { type: 'backup.updated'; guildId: string; backupId: string }
   | { type: 'ticket.updated'; guildId: string; ticketId: string };
 
 export const QUEUES = {

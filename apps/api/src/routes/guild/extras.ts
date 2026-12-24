@@ -44,6 +44,9 @@ export const BUILTIN_COMMANDS = [
   'embed',
   'voice',
   'birthday',
+  'giveaway',
+  'counting',
+  'quiz',
 ] as const;
 
 const dataUrl = z

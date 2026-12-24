@@ -12,9 +12,12 @@ import type { Redis } from 'ioredis';
 import type { BotContext } from '../lib/context.js';
 import { buildMessage } from '../lib/send.js';
 import { buildTagContext } from '../lib/tag-context.js';
+import { assertAdministrator, createBackup, previewRestore, startRestore } from './backup.js';
 import { refreshAllBirthdayLists, refreshBirthdayList } from './birthday-list.js';
 import { reconcileCamOnly } from './cam-only.js';
+import { cancelGiveaway, endGiveaway, rerollGiveaway, startGiveaway } from './giveaways.js';
 import { deleteReactionRoleMessage, publishReactionRole } from './reaction-roles.js';
+import { refreshStatChannels, syncStatChannels } from './stat-channels.js';
 import { repostSticky } from './sticky.js';
 import { decideSuggestion } from './suggestions.js';
 import { deleteTempChannel, sendInterface } from './temp-voice.js';
@@ -33,6 +36,7 @@ export function startBridge(ctx: BotContext, sub: Redis): void {
       ctx.settings.invalidate(guildId);
       // Mitglieder können schon in einem neu eingetragenen CamOnly-Kanal sitzen
       if (scope === 'camOnly' || guildId === '*') void reconcileCamOnly(ctx, guildId);
+      if (scope === 'statChannels') void refreshStatChannels(ctx, guildId, true);
       if (scope === 'tickets' || scope === 'general') void refreshTicketPanel(ctx, guildId);
       // Eintrag, Schalter, Kanal, Farbe oder Sprache geändert
       if (guildId === '*')
@@ -123,6 +127,43 @@ async function handle(ctx: BotContext, cmd: BotCommandMessage, guild: Guild): Pr
         };
       case 'ticket.close':
         await closeFromDashboard(ctx, guild, cmd.ticketId, cmd.moderatorId, cmd.reason);
+        return { requestId: cmd.requestId, ok: true };
+      case 'statChannels.sync':
+        ctx.settings.invalidate(guild.id);
+        await syncStatChannels(ctx, guild, true);
+        return { requestId: cmd.requestId, ok: true };
+      case 'giveaway.start':
+        return {
+          requestId: cmd.requestId,
+          ok: true,
+          data: await startGiveaway(ctx, guild, cmd.hostId, cmd.input),
+        };
+      case 'giveaway.end':
+        await endGiveaway(ctx, guild, cmd.giveawayId);
+        return { requestId: cmd.requestId, ok: true };
+      case 'giveaway.reroll':
+        await rerollGiveaway(ctx, guild, cmd.giveawayId);
+        return { requestId: cmd.requestId, ok: true };
+      case 'giveaway.cancel':
+        await cancelGiveaway(ctx, guild, cmd.giveawayId);
+        return { requestId: cmd.requestId, ok: true };
+      case 'backup.create':
+        return {
+          requestId: cmd.requestId,
+          ok: true,
+          data: { id: await createBackup(ctx, guild, { actorId: cmd.actorId, name: cmd.name }) },
+        };
+      case 'backup.authorize':
+        await assertAdministrator(guild, cmd.actorId);
+        return { requestId: cmd.requestId, ok: true };
+      case 'backup.preview':
+        return {
+          requestId: cmd.requestId,
+          ok: true,
+          data: await previewRestore(ctx, guild, cmd.actorId, cmd.backupId),
+        };
+      case 'backup.restore':
+        await startRestore(ctx, guild, cmd.actorId, cmd.backupId, cmd.settings);
         return { requestId: cmd.requestId, ok: true };
       case 'tempVoice.sendInterface':
         return { requestId: cmd.requestId, ok: true, data: await sendInterface(guild, cmd.channelId) };

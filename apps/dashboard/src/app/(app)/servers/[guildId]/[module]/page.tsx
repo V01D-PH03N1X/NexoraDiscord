@@ -8,8 +8,10 @@ import { AutoPurgePage } from '@/components/modules/auto-purge';
 import { AutorolesPage } from '@/components/modules/autoroles';
 import { EmbedsPage, FeedsPage, RemindersPage, ScheduledPage } from '@/components/modules/automation';
 import { CustomCommandsPage, TriggersPage } from '@/components/modules/commands';
+import { BackupsPage } from '@/components/modules/backups';
 import { BirthdaysPage } from '@/components/modules/birthdays';
 import { CamOnlyPage } from '@/components/modules/cam-only';
+import { CountingPage, QuizPage } from '@/components/modules/counting-quiz';
 import { FunPage, StarboardPage, StickyPage, SuggestionsPage } from '@/components/modules/community';
 import {
   AuditPage,
@@ -19,11 +21,13 @@ import {
   PremiumPage,
 } from '@/components/modules/extras';
 import { GeneralSettings } from '@/components/modules/general';
+import { GiveawaysPage } from '@/components/modules/giveaways';
 import { ImportPage } from '@/components/modules/import-carl';
 import { LevelsPage } from '@/components/modules/levels';
 import { LoggingPage } from '@/components/modules/logging';
 import { CasesPage, ModerationSettings } from '@/components/modules/moderation';
 import { ReactionRolesPage } from '@/components/modules/reaction-roles';
+import { StatChannelsPage } from '@/components/modules/stat-channels';
 import { TempVoicePage } from '@/components/modules/temp-voice';
 import { TicketsPage } from '@/components/modules/tickets';
 import { WelcomePage } from '@/components/modules/welcome';
@@ -52,6 +56,11 @@ const PAGES: Record<string, ComponentType> = {
   'temp-channels': TempVoicePage,
   'cam-only': CamOnlyPage,
   birthdays: BirthdaysPage,
+  giveaways: GiveawaysPage,
+  counting: CountingPage,
+  quiz: QuizPage,
+  'stat-channels': StatChannelsPage,
+  backups: BackupsPage,
   fun: FunPage,
   'custom-commands': CustomCommandsPage,
   triggers: TriggersPage,

@@ -2,18 +2,20 @@ import { cacheKeys } from '@nexora/shared';
 import type { Message } from 'discord.js';
 import type { BotContext } from '../lib/context.js';
 import { handleAutomod } from '../modules/automod.js';
+import { handleCounting } from '../modules/counting.js';
 import { runCustomCommand } from '../modules/custom-commands.js';
 import { handleXp } from '../modules/levels.js';
 import { handleStickyMessage } from '../modules/sticky.js';
 import { runTriggers } from '../modules/triggers.js';
 
-/** Zentrale Nachrichtenverarbeitung. Reihenfolge: Automod → Custom Commands → Trigger → XP → Sticky. */
+/** Zentrale Nachrichtenverarbeitung. Reihenfolge: Automod → Zählkanal → Custom Commands → Trigger → XP → Sticky. */
 export async function handleMessage(ctx: BotContext, message: Message): Promise<void> {
   if (!message.inGuild() || message.author.bot || message.system || message.webhookId) return;
   ctx.stats.inc(message.guildId, 'messages');
   const rt = await ctx.settings.get(message.guildId);
 
   if (await handleAutomod(ctx, rt, message)) return;
+  if (await handleCounting(ctx, rt, message)) return;
 
   const member = message.member ?? (await message.guild.members.fetch(message.author.id).catch(() => null));
   if (!member) return;

@@ -5,6 +5,9 @@ import type { BotContext } from '../lib/context.js';
 import { handleJoinProtection } from '../modules/automod.js';
 import { registerBirthdayList } from '../modules/birthday-list.js';
 import { handleCamOnlyVoiceState, startCamOnly } from '../modules/cam-only.js';
+import { startBackups } from '../modules/backup.js';
+import { handleCountingChanged } from '../modules/counting.js';
+import { startGiveaways } from '../modules/giveaways.js';
 import { registerAuditLogging } from '../modules/logging-audit.js';
 import { registerLogging } from '../modules/logging.js';
 import {
@@ -15,6 +18,7 @@ import {
   snapshotRoles,
 } from '../modules/members.js';
 import { handleReaction } from '../modules/reaction-roles.js';
+import { handleStatChannelDeleted, startStatChannels } from '../modules/stat-channels.js';
 import { handleStarboard } from '../modules/starboard.js';
 import {
   cleanupTempChannels,
@@ -179,7 +183,17 @@ export function registerEvents(ctx: BotContext, client: Client): void {
       if (c.isDMBased()) return;
       await handleTempChannelDeleted(ctx, c.guild, c.id);
       await handleTicketChannelDeleted(ctx, c.guild.id, c.id);
+      await handleStatChannelDeleted(ctx, c.id);
     }),
+  );
+
+  client.on(
+    Events.MessageDelete,
+    safe('countingDelete', (m) => handleCountingChanged(ctx, m)),
+  );
+  client.on(
+    Events.MessageUpdate,
+    safe('countingEdit', (o, n) => handleCountingChanged(ctx, o, n)),
   );
 
   registerLogging(ctx, client);
@@ -194,6 +208,11 @@ export function registerEvents(ctx: BotContext, client: Client): void {
       await ctx.settings.loadGlobal();
       await ctx.settings.loadLocales([...c.guilds.cache.keys()]);
       startTickets(ctx);
+      startGiveaways(ctx);
+      await startBackups(ctx).catch((err) => ctx.logger.warn({ err }, 'Backups nicht gestartet'));
+      await startStatChannels(ctx).catch((err) =>
+        ctx.logger.warn({ err }, 'Statistik-Kanäle nicht gestartet'),
+      );
       await startCamOnly(ctx);
       await cleanupTempChannels(ctx, [...c.guilds.cache.keys()]).catch((err) =>
         ctx.logger.warn({ err }, 'Temp-Voice-Aufräumen fehlgeschlagen'),

@@ -2151,4 +2151,248 @@ export const EN_DASHBOARD: Catalog = {
   'Übernehmen, weitere Mitglieder dazuholen und schließen': 'Claim, add more members and close',
   'Protokoll als Textdatei in einen Kanal deiner Wahl':
     'Transcript as a text file in a channel of your choice',
+  'Gewinnspiele, Quiz und Zählkanal: Discord-ID deiner Teilnahmen und Gewinne, deine Quizpunkte und wer zuletzt gezählt hat. Beendete Gewinnspiele samt Teilnahmen löschen wir nach 90 Tagen.':
+    'Giveaways, quiz and counting channel: the Discord ID for your entries and wins, your quiz points and who counted last. We delete finished giveaways and their entries after 90 days.',
+  'Server-Backups: Rollen, Kanäle, Kanalrechte von Rollen und Einstellungen eines Servers sowie die Discord-ID der Person, die das Backup erstellt hat. Nachrichten und Mitglieder sind nicht enthalten. Sie bleiben gespeichert, bis die Server-Administration sie löscht oder die Daten des Servers gelöscht werden.':
+    "Server backups: a server's roles, channels, channel permissions of roles and settings, plus the Discord ID of the person who created the backup. Messages and members are not included. Backups are kept until the server's administrators delete them or the server's data is deleted.",
+  'Sichert Rollen, Kanäle, ihre Rechte und die Einstellungen der Module. Nicht enthalten sind Nachrichten, Mitglieder, deren Rollen und die Regeln unter „Befehle & Rechte“.':
+    'Backs up roles, channels, their permissions and the module settings. Messages, members, their roles and the rules under “Commands & permissions” are not included.',
+  'Ist der Platz voll, ersetzt ein neues automatisches Backup das älteste automatische. Von Hand erstellte bleiben immer.':
+    'When there is no room left, a new automatic backup replaces the oldest automatic one. Backups you create by hand always stay.',
+  Täglich: 'Daily',
+  Wöchentlich: 'Weekly',
+  'Backup erstellt': 'Backup created',
+  'Backup fehlgeschlagen': 'Backup failed',
+  'Backup gelöscht': 'Backup deleted',
+  'Backup aktualisiert': 'Backup updated',
+  'Gewinnspiel aktualisiert': 'Giveaway updated',
+  'Wiederherstellen und löschen dürfen nur Mitglieder mit dem Recht „Administrator“.':
+    'Only members with the “Administrator” permission can restore and delete.',
+  'Name des Backups': 'Backup name',
+  'z. B. Vor dem Umbau': 'e.g. Before the redesign',
+  'Backup erstellen': 'Create backup',
+  'Der Platz ist voll. Lösche ein altes Backup, um ein neues zu erstellen.':
+    'There is no room left. Delete an old backup to create a new one.',
+  'Noch kein Backup': 'No backup yet',
+  'Rollen: {roles} · Kanäle: {channels}': 'Roles: {roles} · Channels: {channels}',
+  '{name} wiederherstellen': 'Restore {name}',
+  Wiederherstellen: 'Restore',
+  '{name} löschen': 'Delete {name}',
+  'Backup löschen?': 'Delete backup?',
+  '„{name}“ wird endgültig gelöscht. Dein Server bleibt unverändert.':
+    '“{name}” will be permanently deleted. Your server stays unchanged.',
+  'Wird wiederhergestellt: {done} von {total}': 'Restoring: {done} of {total}',
+  'Wiederherstellung unvollständig': 'Restore incomplete',
+  'Wiederhergestellt – Rollen: {roles}, Kanäle: {channels}':
+    'Restored – roles: {roles}, channels: {channels}',
+  'Nichts fehlt.': 'Nothing is missing.',
+  'Wiederherstellung gestartet': 'Restore started',
+  'Wiederherstellen fehlgeschlagen': 'Restore failed',
+  '„{name}“ wiederherstellen': 'Restore “{name}”',
+  'Yukora legt nur an, was fehlt. Vorhandene Rollen und Kanäle werden weder geändert noch gelöscht.':
+    'Yukora only creates what is missing. Existing roles and channels are neither changed nor deleted.',
+  'Fehlende Rollen ({n})': 'Missing roles ({n})',
+  'Fehlende Kanäle ({n})': 'Missing channels ({n})',
+  'Einige Rechte musst du selbst vergeben': 'You need to grant some permissions yourself',
+  'Yukora kann nur Rechte weitergeben, die es selbst hat. Betroffen: {list}':
+    'Yukora can only grant permissions it has itself. Affected: {list}',
+  'Neue Kanäle sind leer, neue Rollen hat noch niemand. Einstellungen von Yukora, die auf fehlende Kanäle oder Rollen zeigen, werden automatisch angepasst.':
+    'New channels are empty and nobody has the new roles yet. Yukora settings that point to missing channels or roles are adjusted automatically.',
+  'Auch die Einstellungen von Yukora zurücksetzen': "Also reset Yukora's settings",
+  'Überschreibt die jetzigen Moduleinstellungen mit dem Stand des Backups und ergänzt fehlende Regeln, Befehle und Feeds. Module, die damals aus waren, werden ausgeschaltet. Bei den Statistik-Kanälen löscht Yukora dann auch deren Kanäle.':
+    'Overwrites the current module settings with those from the backup and adds missing rules, commands and feeds. Modules that were off back then are turned off. For stats channels, Yukora then also deletes their channels.',
+  'Mitglieder zählen gemeinsam hoch: 1, 2, 3 und so weiter. Yukora prüft jede Zahl und merkt sich den Rekord.':
+    'Members count up together: 1, 2, 3 and so on. Yukora checks every number and remembers the record.',
+  'Ändern kannst du ihn in Discord mit /counting set.': 'You can change it in Discord with /counting set.',
+  'Letzte Zahl': 'Last number',
+  Rekord: 'Record',
+  'Kanal zum Zählen': 'Counting channel',
+  'Nimm einen eigenen Kanal. Dort gibt es keine XP, Trigger und Sticky Messages. Yukora braucht das Recht „Reaktionen hinzufügen“.':
+    'Use a separate channel. There are no XP, triggers or sticky messages in it. Yukora needs the “Add Reactions” permission.',
+  'Bei einem Fehler von vorn': 'Start over after a mistake',
+  'Nach einer falschen Zahl geht es wieder bei 1 los.': 'After a wrong number, counting starts again at 1.',
+  'Mehrmals hintereinander erlauben': 'Allow counting several times in a row',
+  'Sonst muss nach jeder Zahl erst jemand anderes weiterzählen.':
+    'Otherwise someone else has to count after each number.',
+  'Nur Zahlen erlauben': 'Allow numbers only',
+  'Löscht alle anderen Nachrichten in diesem Kanal.': 'Deletes all other messages in this channel.',
+  'Mit /quiz start stellt Yukora Fragen mit Antwortknöpfen. Richtige Antworten geben einen Punkt, die schnellste gibt zwei.':
+    'With /quiz start, Yukora asks questions with answer buttons. Correct answers give one point, the fastest gives two.',
+  Ablauf: 'How it works',
+  'Zeit zum Antworten (Sekunden)': 'Time to answer (seconds)',
+  'Leer = überall.': 'Empty = everywhere.',
+  'Mitgelieferte Fragen verwenden': 'Use the included questions',
+  '60 Fragen zu Natur, Technik, Geografie und Kultur, passend zur Bot-Sprache.':
+    "60 questions about nature, technology, geography and culture, in the bot's language.",
+  'Ohne mitgelieferte Fragen brauchst du mindestens eine eigene.':
+    'Without the included questions you need at least one of your own.',
+  'Eigene Fragen': 'Your own questions',
+  'Markiere jeweils die richtige Antwort. Die Reihenfolge mischt Yukora.':
+    'Mark the correct answer for each question. Yukora shuffles the order.',
+  'Frage {n}': 'Question {n}',
+  Fragetext: 'Question text',
+  'Frage {n} entfernen': 'Remove question {n}',
+  'Frage hinzufügen': 'Add question',
+  'Antwort {i} von Frage {n} ist richtig': 'Answer {i} of question {n} is correct',
+  'Antwort {i}': 'Answer {i}',
+  'Antwort {i} von Frage {n}': 'Answer {i} of question {n}',
+  'Antwort {i} von Frage {n} entfernen': 'Remove answer {i} of question {n}',
+  'Antwort hinzufügen': 'Add answer',
+  'Bestenliste geleert': 'Leaderboard cleared',
+  'Aktion fehlgeschlagen': 'Action failed',
+  Bestenliste: 'Leaderboard',
+  'Noch keine Punkte': 'No points yet',
+  '{points} Punkte · {correct} richtig': '{points} points · {correct} correct',
+  'Bestenliste leeren?': 'Clear leaderboard?',
+  'Alle Quizpunkte dieses Servers werden gelöscht. Das lässt sich nicht rückgängig machen.':
+    'All quiz points on this server will be deleted. This cannot be undone.',
+  'Mitglieder nehmen per Knopf teil, Yukora lost zum gewählten Zeitpunkt aus und gibt das Ergebnis bekannt.':
+    'Members enter with a button. Yukora draws the winners at the chosen time and announces the result.',
+  'Rollen, die Gewinnspiele starten dürfen': 'Roles that can start giveaways',
+  'Wer den Server verwalten darf, kann es immer.': 'Anyone who can manage the server always can.',
+  'Gewinner per DM benachrichtigen': 'Notify winners by DM',
+  'Zusätzlich zur Erwähnung im Kanal.': 'In addition to the mention in the channel.',
+  'Gewinnspiel beendet': 'Giveaway ended',
+  'Neu ausgelost': 'New winner drawn',
+  'Gewinnspiel abgebrochen': 'Giveaway cancelled',
+  'Deine Gewinnspiele': 'Your giveaways',
+  'Beendete Gewinnspiele samt Teilnahmen löscht Yukora nach 90 Tagen.':
+    'Yukora deletes finished giveaways and their entries after 90 days.',
+  'Neues Gewinnspiel': 'New giveaway',
+  'Noch keine Gewinnspiele': 'No giveaways yet',
+  'Starte eines hier oder in Discord mit /giveaway start.':
+    'Start one here or in Discord with /giveaway start.',
+  Läuft: 'Running',
+  Beendet: 'Ended',
+  Abgebrochen: 'Cancelled',
+  'Teilnahmen: {n}': 'Entries: {n}',
+  'Plätze: {n}': 'Winners: {n}',
+  'Endet am {date}': 'Ends on {date}',
+  'Gewonnen:': 'Winners:',
+  '{name} in Discord öffnen': 'Open {name} in Discord',
+  '{name} jetzt auslosen': 'Draw winners for {name} now',
+  'Jetzt auslosen': 'Draw now',
+  '{name} abbrechen': 'Cancel {name}',
+  '{name}: neu auslosen': '{name}: reroll',
+  'Neu auslosen': 'Reroll',
+  'Jetzt auslosen?': 'Draw now?',
+  'Eine weitere Person auslosen?': 'Draw one more winner?',
+  'Gewinnspiel abbrechen?': 'Cancel giveaway?',
+  'Das Gewinnspiel endet sofort und das Ergebnis erscheint in Discord.':
+    'The giveaway ends immediately and the result is posted in Discord.',
+  'Wer schon gewonnen hat, wird nicht noch einmal gezogen. Yukora gibt das Ergebnis im Kanal bekannt.':
+    "Previous winners won't be drawn again. Yukora announces the result in the channel.",
+  'Es wird niemand ausgelost. Das lässt sich nicht rückgängig machen.':
+    'No winner will be drawn. This cannot be undone.',
+  Auslosen: 'Draw',
+  'Gewinnspiel beenden': 'Cancel giveaway',
+  'Gewinnspiel gestartet': 'Giveaway started',
+  'Starten fehlgeschlagen': 'Could not start',
+  Starten: 'Start',
+  'z. B. 1 Monat Discord Nitro': 'e.g. 1 month of Discord Nitro',
+  'Möglich sind 1 Minute bis 60 Tage.': 'Between 1 minute and 60 days.',
+  'Anzahl der Gewinner': 'Number of winners',
+  'Beschreibung (optional)': 'Description (optional)',
+  'Nur mit dieser Rolle (optional)': 'Only with this role (optional)',
+  Mindestlevel: 'Minimum level',
+  '0 = egal. Braucht das Modul „Levels & XP“.': '0 = any. Requires the “Levels & XP” module.',
+  'Alle Mitglieder': 'All members',
+  '👥 Mitglieder: {count}': '👥 Members: {count}',
+  'Mitglieder ohne Bots': 'Members without bots',
+  '🧑 Menschen: {count}': '🧑 Humans: {count}',
+  'Gerade online (ungefähr)': 'Online now (approximate)',
+  'Mitglieder mit einer Rolle': 'Members with a role',
+  'In Sprachkanälen': 'In voice channels',
+  '🔊 Im Voice: {count}': '🔊 In voice: {count}',
+  'Server-Boosts': 'Server boosts',
+  '💬 Kanäle: {count}': '💬 Channels: {count}',
+  '🏷️ Rollen: {count}': '🏷️ Roles: {count}',
+  'Zähler {n}': 'Counter {n}',
+  'Was wird gezählt?': 'What is counted?',
+  'Zähler {n} entfernen': 'Remove counter {n}',
+  'So sieht es aus:': 'This is how it looks:',
+  'Zähler hinzufügen': 'Add counter',
+  'Kanäle sind auf dem neuesten Stand': 'Channels are up to date',
+  'Aktualisieren fehlgeschlagen': 'Update failed',
+  'Sprachkanäle, deren Name eine Zahl anzeigt, zum Beispiel „Mitglieder: 1.234“. Beitreten kann dort niemand.':
+    'Voice channels whose name shows a number, for example “Members: 1,234”. Nobody can join them.',
+  Zähler: 'Counters',
+  'Yukora legt die Kanäle beim Speichern an und erneuert die Zahlen etwa alle 10 Minuten, öfter erlaubt Discord nicht. Entfernst du einen Zähler oder schaltest das Modul aus, löscht Yukora den zugehörigen Kanal.':
+    "Yukora creates the channels when you save and refreshes the numbers about every 10 minutes, because Discord doesn't allow more. If you remove a counter or turn the module off, Yukora deletes its channel.",
+  'Discord-Kategorie': 'Discord category',
+  'Leer = ganz oben ohne Kategorie. Yukora braucht dort „Kanäle verwalten“.':
+    'Empty = at the top without a category. Yukora needs “Manage Channels” there.',
+  'Jetzt aktualisieren': 'Update now',
+  'Nötig, wenn du einen Kanal von Hand gelöscht hast oder keiner erscheint. Fehlende Rechte werden dann hier angezeigt.':
+    'Needed if you deleted a channel yourself or none appears. Missing permissions are then shown here.',
+  'Verlose etwas auf deinem Server: Mitglieder nehmen per Knopf teil, Yukora lost fair und zufällig aus.':
+    'Give something away on your server: members enter with a button, and Yukora draws winners fairly at random.',
+  'Du verlost ein Spiel. Nach drei Tagen zieht Yukora von selbst zwei Gewinner.':
+    'You give away a game. After three days, Yukora draws two winners on its own.',
+  'Wer darf Gewinnspiele starten?': 'Who can start giveaways?',
+  'Wer den Server verwalten darf, kann es immer. Danach startest du dein erstes Gewinnspiel in Discord mit /giveaway start oder auf der Gewinnspiel-Seite.':
+    'Anyone who can manage the server always can. After that, start your first giveaway in Discord with /giveaway start or on the giveaways page.',
+  'Weitere Rollen (optional)': 'More roles (optional)',
+  'Ein Kanal, in dem alle gemeinsam hochzählen. Yukora prüft jede Zahl und merkt sich den Rekord.':
+    'A channel where everyone counts up together. Yukora checks every number and remembers the record.',
+  'Alex schreibt 41, Kim schreibt 42. Schreibt jemand 44, geht es wieder bei 1 los.':
+    'Alex writes 41, Kim writes 42. If someone writes 44, counting starts again at 1.',
+  'Ein eigener Textkanal, zum Beispiel „zählen“.': 'A separate text channel, for example “counting”.',
+  'Wo wird gezählt?': 'Where do you count?',
+  'Nimm einen eigenen Kanal, denn normale Gespräche stören das Zählen.':
+    'Use a separate channel, because normal conversations get in the way of counting.',
+  'Welche Regeln gelten?': 'Which rules apply?',
+  'Die Vorgaben passen für die meisten Server.': 'The defaults suit most servers.',
+  'Fragerunden mit Antwortknöpfen, Punkten und Bestenliste. 60 Fragen sind schon dabei.':
+    'Quiz rounds with answer buttons, points and a leaderboard. 60 questions are already included.',
+  'Du schreibst /quiz start und alle im Kanal raten mit, bis die Zeit um ist.':
+    'You type /quiz start and everyone in the channel can guess until time is up.',
+  'Wie läuft das Quiz?': 'How does the quiz work?',
+  'Eigene Fragen fügst du später auf der Quiz-Seite hinzu.':
+    'You can add your own questions later on the quiz page.',
+  'Zeigt Zahlen wie deine Mitgliederzahl als Kanalname ganz oben in der Kanalliste.':
+    'Shows numbers such as your member count as a channel name at the top of the channel list.',
+  'Alle sehen auf einen Blick „Mitglieder: 1.234“, und die Zahl erneuert sich von selbst.':
+    'Everyone sees “Members: 1,234” at a glance, and the number updates itself.',
+  'Yukora braucht das Recht „Kanäle verwalten“. Die Kanäle legt es selbst an.':
+    'Yukora needs the “Manage Channels” permission. It creates the channels itself.',
+  'Was soll gezählt werden?': 'What should be counted?',
+  '{count} wird durch die Zahl ersetzt. Aktualisiert wird etwa alle 10 Minuten.':
+    '{count} is replaced by the number. It updates about every 10 minutes.',
+  'Füge mindestens einen Zähler hinzu.': 'Add at least one counter.',
+  'Wo sollen die Kanäle stehen?': 'Where should the channels go?',
+  'Ohne Kategorie erscheinen sie ganz oben. Du kannst sie in Discord frei verschieben.':
+    'Without a category they appear at the top. You can move them freely in Discord.',
+  'Discord-Kategorie (optional)': 'Discord category (optional)',
+  'Sichert Rollen, Kanäle, ihre Rechte und die Einstellungen von Yukora. Nachrichten sind nicht enthalten.':
+    "Backs up roles, channels, their permissions and Yukora's settings. Messages are not included.",
+  'Jemand löscht versehentlich eine ganze Kategorie. Mit dem Backup legt Yukora die Kanäle neu an.':
+    'Someone deletes a whole category by accident. With the backup, Yukora creates the channels again.',
+  'Automatisch sichern?': 'Back up automatically?',
+  'Von Hand erstellst du Backups jederzeit auf der Seite „Server-Backup“.':
+    'You can create backups by hand at any time on the “Server backup” page.',
+  'Automatische Backups gibt es ab Premium': 'Automatic backups are available from Premium',
+  'Erstelle dein erstes Backup nach der Einrichtung einfach von Hand.':
+    'Simply create your first backup by hand after setup.',
+  'Nur von Hand': 'By hand only',
+  'Teilnahme per Knopf, Bedingungen wie Rolle oder Mindestlevel, automatische Auslosung und Neuauslosung.':
+    'Enter with a button, requirements such as a role or minimum level, automatic draws and rerolls.',
+  'Zählkanal & Quiz': 'Counting & quiz',
+  'Gemeinsam hochzählen und Fragerunden mit Punkten, Bestenliste und eigenen Fragen.':
+    'Count up together and play quiz rounds with points, a leaderboard and your own questions.',
+  'Mitgliederzahl, Boosts und mehr als Kanalname, der sich von selbst aktualisiert.':
+    'Member count, boosts and more as a channel name that updates itself.',
+  'Rollen, Kanäle und Einstellungen sichern und Fehlendes wieder anlegen, ohne Vorhandenes anzutasten.':
+    'Back up roles, channels and settings, and recreate what is missing without touching what exists.',
+  'Gewinnspiele, Quiz und Server-Backup': 'Giveaways, quiz and server backup',
+  'Vier neue Bereiche für deine Community und ein Sicherheitsnetz für deinen Server.':
+    'Four new areas for your community and a safety net for your server.',
+  'Gewinnspiele mit automatischer Auslosung und Neuauslosung': 'Giveaways with automatic draws and rerolls',
+  'Zählkanal mit Rekord und Quiz mit eigenen Fragen':
+    'Counting channel with a record and a quiz with your own questions',
+  'Statistik-Kanäle zeigen deine Mitgliederzahl in der Kanalliste':
+    'Stats channels show your member count in the channel list',
+  'Backups von Rollen, Kanälen und Einstellungen wiederherstellen':
+    'Restore backups of roles, channels and settings',
+  Stand: 'Current count',
 };

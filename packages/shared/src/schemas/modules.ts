@@ -21,6 +21,11 @@ export const MODULE_KEYS = [
   'tempChannels',
   'camOnly',
   'birthdays',
+  'giveaways',
+  'counting',
+  'quiz',
+  'statChannels',
+  'backups',
   'feeds',
   'reminders',
   'scheduled',
@@ -425,6 +430,104 @@ export const camOnlyConfigSchema = z.object({
   exemptRoleIds: snowflakeList,
 });
 
+export const giveawaysConfigSchema = z.object({
+  /** Dürfen Gewinnspiele starten und beenden, auch ohne „Server verwalten“. */
+  managerRoleIds: z.array(snowflake).max(10).default([]),
+  /** Gewinner zusätzlich per Direktnachricht benachrichtigen. */
+  dmWinners: z.boolean().default(true),
+});
+
+export const GIVEAWAY_MIN_SECONDS = 60;
+export const GIVEAWAY_MAX_SECONDS = 60 * 86_400;
+/** Ein Gewinnspiel starten; Dashboard und `/giveaway` schicken dieselben Angaben an den Bot. */
+export const giveawayInputSchema = z.object({
+  channelId: snowflake,
+  prize: z.string().trim().min(1, 'Gib an, was es zu gewinnen gibt').max(200),
+  description: z.string().trim().max(1000).default(''),
+  winnerCount: z.number().int().min(1).max(20).default(1),
+  durationSeconds: z
+    .number()
+    .int()
+    .min(GIVEAWAY_MIN_SECONDS, 'Mindestens 1 Minute')
+    .max(GIVEAWAY_MAX_SECONDS, 'Höchstens 60 Tage'),
+  requiredRoleId: snowflake.nullable().default(null),
+  minLevel: z.number().int().min(0).max(500).default(0),
+});
+export type GiveawayInput = z.infer<typeof giveawayInputSchema>;
+
+export const countingConfigSchema = z.object({
+  channelId: snowflake.nullable().default(null),
+  /** Bei einer falschen Zahl wieder bei 1 anfangen. */
+  resetOnMistake: z.boolean().default(true),
+  /** Dieselbe Person darf mehrmals hintereinander zählen. */
+  allowSameUser: z.boolean().default(false),
+  /** Nachrichten löschen, die keine Zahl sind. */
+  numbersOnly: z.boolean().default(false),
+});
+
+export const quizQuestionSchema = z
+  .object({
+    question: z.string().trim().min(1, 'Jede Frage braucht einen Text').max(250),
+    /** Discord erlaubt 80 Zeichen auf einem Knopf. */
+    answers: z.array(z.string().trim().min(1, 'Fülle alle Antworten aus').max(80)).min(2).max(4),
+    /** Position der richtigen Antwort; angezeigt wird gemischt. */
+    correct: z.number().int().min(0).max(3),
+  })
+  .refine((q) => q.correct < q.answers.length, 'Wähle eine richtige Antwort');
+export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
+
+export const quizConfigSchema = z.object({
+  answerSeconds: z.number().int().min(10).max(60).default(20),
+  /** Mitgelieferte Fragen verwenden. */
+  useBuiltin: z.boolean().default(true),
+  questions: z.array(quizQuestionSchema).max(500).default([]),
+  /** Leer = in jedem Kanal. */
+  channelIds: snowflakeList,
+});
+
+export const STAT_COUNTER_TYPES = [
+  'members',
+  'humans',
+  'bots',
+  'online',
+  'role',
+  'voice',
+  'boosts',
+  'channels',
+  'roles',
+] as const;
+export type StatCounterType = (typeof STAT_COUNTER_TYPES)[number];
+
+export const statChannelsConfigSchema = z.object({
+  /** Discord-Kategorie für die Kanäle (null = ganz oben ohne Kategorie). */
+  parentId: snowflake.nullable().default(null),
+  counters: z
+    .array(
+      z
+        .object({
+          id: z.string().regex(/^[\w-]{1,36}$/),
+          type: z.enum(STAT_COUNTER_TYPES),
+          /** Nur für `role`: Mitglieder mit dieser Rolle zählen. */
+          roleId: snowflake.nullable().default(null),
+          name: z
+            .string()
+            .trim()
+            .max(80)
+            .refine((n) => n.includes('{count}'), 'Der Name muss {count} enthalten'),
+        })
+        .refine((c) => c.type !== 'role' || c.roleId !== null, 'Wähle eine Rolle zum Zählen'),
+    )
+    .max(25)
+    .refine((c) => new Set(c.map((x) => x.id)).size === c.length, 'Jeder Zähler braucht eine eigene ID')
+    .default([]),
+});
+export type StatCounter = z.infer<typeof statChannelsConfigSchema>['counters'][number];
+
+export const BACKUP_INTERVALS = ['off', 'daily', 'weekly'] as const;
+export const backupsConfigSchema = z.object({
+  interval: z.enum(BACKUP_INTERVALS).default('off'),
+});
+
 /** Alle Befehle des Fun-Moduls (Dashboard, API-Befehlsrechte und Bot nutzen dieselbe Liste). */
 export const FUN_COMMANDS = [
   '8ball',
@@ -480,6 +583,9 @@ export const MODULE_COMMANDS: Partial<Record<ModuleKey, readonly string[]>> = {
   levels: ['rank', 'leaderboard'],
   tempChannels: ['voice'],
   birthdays: ['birthday'],
+  giveaways: ['giveaway'],
+  counting: ['counting'],
+  quiz: ['quiz'],
   customCommands: ['tag'],
   reminders: ['remind'],
   fun: FUN_COMMANDS,
@@ -508,6 +614,11 @@ export const MODULE_CONFIG_SCHEMAS = {
   autoPurge: autoPurgeConfigSchema,
   camOnly: camOnlyConfigSchema,
   birthdays: birthdaysConfigSchema,
+  giveaways: giveawaysConfigSchema,
+  counting: countingConfigSchema,
+  quiz: quizConfigSchema,
+  statChannels: statChannelsConfigSchema,
+  backups: backupsConfigSchema,
   fun: funConfigSchema,
 } as const;
 
@@ -645,6 +756,34 @@ export const MODULES: ModuleMeta[] = [
     defaultEnabled: false,
   },
   {
+    key: 'giveaways',
+    name: 'Gewinnspiele',
+    category: 'Community',
+    description: 'Teilnahme per Knopf und automatische Auslosung',
+    defaultEnabled: false,
+  },
+  {
+    key: 'counting',
+    name: 'Zählkanal',
+    category: 'Community',
+    description: 'Gemeinsam so weit zählen wie möglich',
+    defaultEnabled: false,
+  },
+  {
+    key: 'quiz',
+    name: 'Quiz',
+    category: 'Community',
+    description: 'Fragerunden mit Punkten und Bestenliste',
+    defaultEnabled: false,
+  },
+  {
+    key: 'statChannels',
+    name: 'Statistik-Kanäle',
+    category: 'Community',
+    description: 'Mitgliederzahl und mehr als Kanalname',
+    defaultEnabled: false,
+  },
+  {
     key: 'customCommands',
     name: 'Custom Commands',
     category: 'Automatisierung',
@@ -663,6 +802,13 @@ export const MODULES: ModuleMeta[] = [
     name: 'Reminders',
     category: 'Automatisierung',
     description: 'Erinnerungen für Benutzer',
+    defaultEnabled: true,
+  },
+  {
+    key: 'backups',
+    name: 'Server-Backup',
+    category: 'Automatisierung',
+    description: 'Rollen, Kanäle und Einstellungen sichern',
     defaultEnabled: true,
   },
   {

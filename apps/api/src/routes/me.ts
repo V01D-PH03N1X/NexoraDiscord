@@ -60,6 +60,11 @@ export async function meRoutes(app: FastifyInstance) {
       birthdays,
       tempVoice,
       tickets,
+      quizScores,
+      giveawayEntries,
+      giveawaysHosted,
+      giveawaysWon,
+      backupsCreated,
       contractDeclarations,
     ] = await Promise.all([
       prisma.user.findUnique({
@@ -90,6 +95,20 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.birthday.findMany({ where: { userId: uid } }),
       prisma.tempVoicePreference.findMany({ where: { userId: uid } }),
       prisma.ticket.findMany({ where: { openerId: uid } }),
+      prisma.quizScore.findMany({ where: { userId: uid } }),
+      prisma.giveawayEntry.findMany({
+        where: { userId: uid },
+        include: { giveaway: { select: { guildId: true, prize: true, endsAt: true } } },
+      }),
+      prisma.giveaway.findMany({ where: { hostId: uid }, omit: { winnerIds: true } }),
+      prisma.giveaway.findMany({
+        where: { winnerIds: { has: uid } },
+        select: { id: true, guildId: true, prize: true, endedAt: true },
+      }),
+      prisma.guildBackup.findMany({
+        where: { createdBy: uid },
+        select: { id: true, guildId: true, name: true, createdAt: true },
+      }),
       prisma.contractDeclaration.findMany({ where: { userId: uid } }),
     ]);
     await audit(app, { actorId: uid, action: 'gdpr.export' });
@@ -111,6 +130,11 @@ export async function meRoutes(app: FastifyInstance) {
       birthdays,
       tempVoice,
       tickets,
+      quizScores,
+      giveawayEntries,
+      giveawaysHosted,
+      giveawaysWon,
+      backupsCreated,
       contractDeclarations,
     };
   });
@@ -150,6 +174,12 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.ticket.updateMany({ where: { openerId: uid }, data: { openerId: '0', answer: null } }),
       prisma.ticket.updateMany({ where: { claimedById: uid }, data: { claimedById: null } }),
       prisma.ticket.updateMany({ where: { closedById: uid }, data: { closedById: '0' } }),
+      prisma.quizScore.deleteMany({ where: { userId: uid } }),
+      prisma.giveawayEntry.deleteMany({ where: { userId: uid } }),
+      prisma.giveaway.updateMany({ where: { hostId: uid }, data: { hostId: '0' } }),
+      prisma.$executeRaw`UPDATE "Giveaway" SET "winnerIds" = array_remove("winnerIds", ${uid}) WHERE ${uid} = ANY("winnerIds")`,
+      prisma.countingState.updateMany({ where: { lastUserId: uid }, data: { lastUserId: null } }),
+      prisma.guildBackup.updateMany({ where: { createdBy: uid }, data: { createdBy: '0' } }),
       prisma.stickyRoleSnapshot.deleteMany({ where: { userId: uid } }),
       prisma.modNote.deleteMany({ where: { userId: uid } }),
       prisma.modCase.updateMany({

@@ -160,12 +160,19 @@ export async function processRetention(ctx: WorkerContext): Promise<void> {
     await ctx.prisma.ticket.deleteMany({
       where: { guildId: m.guildId, status: 'CLOSED', closedAt: { lt: before } },
     });
+    await ctx.prisma.giveaway.deleteMany({
+      where: { guildId: m.guildId, status: { not: 'RUNNING' }, endedAt: { lt: before } },
+    });
     await ctx.prisma.guildDailyStats.deleteMany({ where: { guildId: m.guildId, day: { lt: before } } });
     await ctx.prisma.auditLog.deleteMany({ where: { guildId: m.guildId, createdAt: { lt: before } } });
   }
   // Plattformweite Fristen
   await ctx.prisma.errorLog.deleteMany({
     where: { createdAt: { lt: new Date(Date.now() - 30 * 86_400_000) } },
+  });
+  // Beendete Gewinnspiele samt Teilnahmen: danach will niemand mehr neu auslosen
+  await ctx.prisma.giveaway.deleteMany({
+    where: { status: { not: 'RUNNING' }, endedAt: { lt: new Date(Date.now() - 90 * 86_400_000) } },
   });
   // Kündigungen und Widerrufe: Nachweis bis zum Ende der Verjährung (drei Jahre ab Jahresende)
   await ctx.prisma.contractDeclaration.deleteMany({
@@ -198,6 +205,11 @@ export async function purgeGuild(ctx: WorkerContext, guildId: string): Promise<v
     ctx.prisma.suggestion.deleteMany({ where }),
     ctx.prisma.ticket.deleteMany({ where }),
     ctx.prisma.ticketPanel.deleteMany({ where }),
+    ctx.prisma.giveaway.deleteMany({ where }), // Teilnahmen hängen daran
+    ctx.prisma.countingState.deleteMany({ where }),
+    ctx.prisma.quizScore.deleteMany({ where }),
+    ctx.prisma.statChannel.deleteMany({ where }),
+    ctx.prisma.guildBackup.deleteMany({ where }),
     ctx.prisma.starboardEntry.deleteMany({ where }),
     ctx.prisma.stickyMessage.deleteMany({ where }),
     ctx.prisma.levelMember.deleteMany({ where }),

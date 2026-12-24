@@ -131,4 +131,12 @@ export const SAME_IN_EN: readonly string[] = [
   'Ticket',
   'Tickets',
   'Sticker',
+  'Quiz',
+  'Bots',
+  '🤖 Bots: {count}',
+  '🟢 Online: {count}',
+  '⭐ Team: {count}',
+  '💎 Boosts: {count}',
+  'Backup',
+  'Backups',
 ];

@@ -1,6 +1,6 @@
 # Yukora
 
-Modulare Discord-Bot-Plattform mit Web-Dashboard: Moderation, Automod, Reaction Roles, Logging, Welcome, Custom Commands mit TagScript, Trigger, Levels, Suggestions, Tickets, Starboard, Sticky Messages, Temp Voice (Join-to-Create mit Steuerungs-Interface), CamOnly-Kanäle, Geburtstage, AutoPurge (Premium), Feeds, geplante Nachrichten, Erinnerungen, Embed-Builder und Premium-Pakete. Oberfläche und Bot auf Deutsch und Englisch.
+Modulare Discord-Bot-Plattform mit Web-Dashboard: Moderation, Automod, Reaction Roles, Logging, Welcome, Custom Commands mit TagScript, Trigger, Levels, Suggestions, Tickets, Gewinnspiele, Zählkanal, Quiz, Statistik-Kanäle, Server-Backup, Starboard, Sticky Messages, Temp Voice (Join-to-Create mit Steuerungs-Interface), CamOnly-Kanäle, Geburtstage, AutoPurge (Premium), Feeds, geplante Nachrichten, Erinnerungen, Embed-Builder und Premium-Pakete. Oberfläche und Bot auf Deutsch und Englisch.
 
 - Architektur: [ARCHITECTURE.md](ARCHITECTURE.md)
 - Roadmap / offene Punkte: [TODO.md](TODO.md)

@@ -4,16 +4,16 @@ import * as React from 'react';
 import { cn } from '../cn';
 
 export const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium',
+  'inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium',
   {
     variants: {
       variant: {
         default: 'bg-primary/15 text-primary',
         secondary: 'bg-muted text-muted-foreground',
         success: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-400',
-        warning: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+        warning: 'bg-amber-500/15 text-amber-800 dark:text-amber-400',
         destructive: 'bg-destructive/15 text-destructive',
-        premium: 'bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-700 dark:text-amber-300',
+        premium: 'bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-800 dark:text-amber-300',
         outline: 'border border-border',
       },
     },

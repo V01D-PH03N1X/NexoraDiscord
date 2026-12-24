@@ -14,6 +14,7 @@ import {
   type Snowflake,
   type VoiceState,
 } from 'discord.js';
+import { isStatChannel } from './stat-channels.js';
 import type { BotContext } from '../lib/context.js';
 import { COLORS, truncate } from '../lib/embeds.js';
 import { t } from '@nexora/shared';
@@ -348,7 +349,7 @@ export function registerLogging(ctx: BotContext, client: Client): void {
   );
   client.on('channelUpdate', (o, n) =>
     run(async () => {
-      if (o.isDMBased() || n.isDMBased()) return;
+      if (o.isDMBased() || n.isDMBased() || isStatChannel(n.id)) return;
       const changes: string[] = [];
       if (o.name !== n.name) changes.push(t('Name: {name} → {name2}', { name: o.name, name2: n.name }));
       if ('topic' in o && 'topic' in n && o.topic !== n.topic) changes.push(t('Thema geändert'));

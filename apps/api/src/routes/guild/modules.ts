@@ -3,7 +3,7 @@ import {
   t,
   MODULE_CONFIG_SCHEMAS,
   MODULE_KEYS,
-  assertWithinLimit,
+  assertModuleLimits,
   isConfigurableModule,
   type ConfigurableModule,
   type EntitlementContext,
@@ -27,16 +27,15 @@ async function validateModule(
   cfg: unknown,
   ent: EntitlementContext,
 ) {
+  assertModuleLimits(ent, module, cfg);
   switch (module) {
     case 'autoroles': {
       const c = cfg as ModuleConfig<'autoroles'>;
-      assertWithinLimit(ent, 'autoroles.roles', 0, c.roles.length + c.botRoleIds.length);
       await assertAssignableRoles(app, guildId, [...c.roles.map((r) => r.roleId), ...c.botRoleIds]);
       break;
     }
     case 'welcome': {
       const c = cfg as ModuleConfig<'welcome'>;
-      assertWithinLimit(ent, 'welcome.configs', 0, c.messages.length);
       await assertGuildChannels(app, guildId, [
         ...c.messages.map((m) => m.channelId),
         c.farewell.channelId,
@@ -46,7 +45,6 @@ async function validateModule(
     }
     case 'logging': {
       const c = cfg as ModuleConfig<'logging'>;
-      assertWithinLimit(ent, 'logging.channels', 0, new Set(c.routes.map((r) => r.channelId)).size);
       await assertGuildChannels(
         app,
         guildId,
@@ -56,8 +54,6 @@ async function validateModule(
     }
     case 'levels': {
       const c = cfg as ModuleConfig<'levels'>;
-      assertWithinLimit(ent, 'levels.roleRewards', 0, c.roleRewards.length);
-      assertWithinLimit(ent, 'levels.multipliers', 0, c.channelMultipliers.length + c.roleMultipliers.length);
       if (c.xpMin > c.xpMax) throw badRequest(t('Minimale XP dürfen nicht größer als maximale XP sein'));
       await assertAssignableRoles(
         app,
@@ -69,7 +65,6 @@ async function validateModule(
     }
     case 'tempChannels': {
       const c = cfg as ModuleConfig<'tempChannels'>;
-      assertWithinLimit(ent, 'tempChannels.generators', 0, c.generators.length);
       await assertGuildChannels(app, guildId, [
         ...c.generators.flatMap((g) => [g.lobbyChannelId, g.categoryId]),
         c.interfaceChannelId,
@@ -81,7 +76,6 @@ async function validateModule(
     }
     case 'autoPurge': {
       const c = cfg as ModuleConfig<'autoPurge'>;
-      assertWithinLimit(ent, 'autoPurge.channels', 0, c.rules.length);
       // Text-, Sprach- (Chat) und Ankündigungskanäle; Foren enthalten selbst keine Nachrichten
       await assertChannelTypes(
         app,
@@ -97,12 +91,29 @@ async function validateModule(
       break;
     case 'tickets': {
       const c = cfg as ModuleConfig<'tickets'>;
-      assertWithinLimit(ent, 'tickets.categories', 0, c.categories.length);
       const ids = (list: (string | null)[]) => list.filter((x): x is string => x !== null);
       await assertChannelTypes(app, guildId, ids([c.panelChannelId, c.logChannelId]), [0, 5]);
       await assertChannelTypes(app, guildId, ids(c.categories.map((x) => x.parentId)), [4]);
       if (c.panelChannelId && c.categories.length === 0)
         throw badRequest(t('Lege mindestens eine Ticket-Art an'));
+      break;
+    }
+    case 'counting':
+      await assertChannelTypes(
+        app,
+        guildId,
+        [(cfg as ModuleConfig<'counting'>).channelId].filter((x): x is string => x !== null),
+        [0],
+      );
+      break;
+    case 'quiz': {
+      const c = cfg as ModuleConfig<'quiz'>;
+      await assertGuildChannels(app, guildId, c.channelIds);
+      break;
+    }
+    case 'statChannels': {
+      const c = cfg as ModuleConfig<'statChannels'>;
+      if (c.parentId) await assertChannelTypes(app, guildId, [c.parentId], [4]);
       break;
     }
     case 'birthdays': {

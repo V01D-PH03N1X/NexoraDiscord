@@ -9,6 +9,7 @@ import { guildModuleRoutes } from './guild/modules.js';
 import { guildModerationRoutes } from './guild/moderation.js';
 import { guildOverviewRoutes } from './guild/overview.js';
 import { guildResourceRoutes } from './guild/resources.js';
+import { guildActivityRoutes } from './guild/activities.js';
 import { guildCommunityRoutes } from './guild/community.js';
 import { guildExtraRoutes } from './guild/extras.js';
 import { guildImportRoutes } from './guild/import.js';
@@ -94,6 +95,7 @@ export async function guildRoutes(app: FastifyInstance) {
       await scoped.register(guildModerationRoutes);
       await scoped.register(guildResourceRoutes);
       await scoped.register(guildCommunityRoutes);
+      await scoped.register(guildActivityRoutes);
       await scoped.register(guildExtraRoutes);
       await scoped.register(guildImportRoutes);
     },

@@ -26,6 +26,7 @@ const MODULE_PAGES: Partial<Record<ModuleKey, string>> = {
   tempChannels: 'temp-channels',
   camOnly: 'cam-only',
   autoPurge: 'auto-purge',
+  statChannels: 'stat-channels',
   customCommands: 'custom-commands',
   reactionRoles: 'reaction-roles',
 };

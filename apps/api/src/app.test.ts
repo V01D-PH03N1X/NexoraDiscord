@@ -46,6 +46,15 @@ const OTHER_TEXT = '500000000000000004';
 const CATEGORY = '500000000000000077';
 /** Zuletzt an Prisma übergebene Filter für Tickets */
 const ticketQueries: Record<string, unknown>[] = [];
+/** Dasselbe für Gewinnspiele, Quiz, Zählkanal und Backups */
+const activityQueries: unknown[] = [];
+const activityTable = {
+  findMany: async ({ where }: { where: unknown }) => (activityQueries.push(where), []),
+  findFirst: async ({ where }: { where: unknown }) => (activityQueries.push(where), null),
+  findUnique: async ({ where }: { where: unknown }) => (activityQueries.push(where), null),
+  deleteMany: async ({ where }: { where: unknown }) => (activityQueries.push(where), { count: 0 }),
+  count: async ({ where }: { where: unknown }) => (activityQueries.push(where), 99),
+};
 const GONE_USER = '900000000000000404';
 const THREAD = '500000000000000005';
 const FOREIGN_THREAD = '500000000000000006';
@@ -122,6 +131,10 @@ const prismaStub = {
       return null;
     },
   },
+  giveaway: activityTable,
+  countingState: activityTable,
+  quizScore: activityTable,
+  guildBackup: activityTable,
   $queryRaw: async () => 1,
 };
 
@@ -381,6 +394,60 @@ describe('Sicherheit der API', () => {
       { guildId: GUILD_OK, status: 'OPEN' },
       { id: 'fremd', guildId: GUILD_OK, status: 'OPEN' },
     ]);
+  });
+
+  it('trennt Gewinnspiele, Quiz, Zählkanal und Backups nach Servern', async () => {
+    const { cookie, csrf } = await sessionCookie();
+    const headers = { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' };
+    const giveaway = { channelId: TEXT, prize: 'Spiel', winnerCount: 1, durationSeconds: 3600 };
+    // [Methode, Pfad, Körper, Antwort auf dem eigenen Server]
+    const routes: ['GET' | 'POST' | 'DELETE', string, object | undefined, number][] = [
+      ['GET', '/giveaways', undefined, 200],
+      ['POST', '/giveaways', giveaway, 402],
+      ['POST', '/giveaways/fremd/end', {}, 404],
+      ['POST', '/giveaways/fremd/loeschen', {}, 400],
+      ['GET', '/counting', undefined, 200],
+      ['GET', '/quiz/scores', undefined, 200],
+      ['DELETE', '/quiz/scores', undefined, 204],
+      ['GET', '/backups', undefined, 200],
+      ['POST', '/backups', { name: 'x' }, 402],
+      ['GET', '/backups/fremd/preview', undefined, 404],
+      ['POST', '/backups/fremd/restore', { settings: true }, 404],
+      ['DELETE', '/backups/fremd', undefined, 404],
+    ];
+    const call = (guild: string, [method, path, payload]: (typeof routes)[number]) =>
+      app.inject({ method, url: `/guilds/${guild}${path}`, headers, ...(payload && { payload }) });
+    activityQueries.length = 0;
+    for (const r of [...routes, ['POST', '/stat-channels/sync', {}, 0] as (typeof routes)[number]])
+      expect((await call(GUILD_NO_PERMS, r)).statusCode, r[1]).toBe(403);
+    expect(activityQueries).toEqual([]);
+    for (const r of routes) expect((await call(GUILD_OK, r)).statusCode, `${r[0]} ${r[1]}`).toBe(r[3]);
+    expect(activityQueries.length).toBeGreaterThanOrEqual(11);
+    for (const where of activityQueries) expect(where).toMatchObject({ guildId: GUILD_OK });
+  });
+
+  it('prüft die Einstellungen der neuen Module', async () => {
+    const { cookie, csrf } = await sessionCookie();
+    const put = async (module: string, config: object) =>
+      (
+        await app.inject({
+          method: 'PUT',
+          url: `/guilds/${GUILD_OK}/modules/${module}`,
+          headers: { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' },
+          payload: { config },
+        })
+      ).json();
+    const counters = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `z${i}`, type: 'members', name: 'M: {count}' }));
+    expect(await put('counting', { channelId: VOICE })).toMatchObject({ error: 'INVALID_CHANNEL_TYPE' });
+    expect(await put('statChannels', { counters: counters(3) })).toMatchObject({
+      error: 'ENTITLEMENT_LIMIT',
+    });
+    expect(await put('statChannels', { parentId: TEXT, counters: counters(1) })).toMatchObject({
+      error: 'INVALID_CHANNEL_TYPE',
+    });
+    expect((await put('backups', { interval: 'daily' })).error).toMatch(/^ENTITLEMENT/);
+    expect((await put('backups', { interval: 'off' })).error).toBeUndefined();
   });
 
   it('findet Mitglieder für Erwähnungen, aber nur auf verwaltbaren Servern', async () => {

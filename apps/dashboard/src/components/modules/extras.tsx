@@ -498,6 +498,8 @@ const EVENT_LABEL: Record<string, string> = {
   'stats.tick': 'Statistik aktualisiert',
   'suggestion.updated': 'Vorschlag aktualisiert',
   'ticket.updated': 'Ticket aktualisiert',
+  'giveaway.updated': 'Gewinnspiel aktualisiert',
+  'backup.updated': 'Backup aktualisiert',
 };
 
 export function LiveEventsPage() {

@@ -59,6 +59,16 @@ export default async function Privacy() {
         </li>
         <li>
           {t(
+            'Gewinnspiele, Quiz und Zählkanal: Discord-ID deiner Teilnahmen und Gewinne, deine Quizpunkte und wer zuletzt gezählt hat. Beendete Gewinnspiele samt Teilnahmen löschen wir nach 90 Tagen.',
+          )}
+        </li>
+        <li>
+          {t(
+            'Server-Backups: Rollen, Kanäle, Kanalrechte von Rollen und Einstellungen eines Servers sowie die Discord-ID der Person, die das Backup erstellt hat. Nachrichten und Mitglieder sind nicht enthalten. Sie bleiben gespeichert, bis die Server-Administration sie löscht oder die Daten des Servers gelöscht werden.',
+          )}
+        </li>
+        <li>
+          {t(
             'Geburtstage: Tag und Monat, freiwillig auch Jahr und Zeitzone, wenn du oder die Server-Administration sie einträgt.',
           )}
         </li>
