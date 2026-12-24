@@ -43,6 +43,9 @@ const SHOW_MSG = '700000000000000003';
 const BOARD_MSG = '700000000000000004';
 const GONE_MSG = '700000000000000009';
 const OTHER_TEXT = '500000000000000004';
+const CATEGORY = '500000000000000077';
+/** Zuletzt an Prisma übergebene Filter für Tickets */
+const ticketQueries: Record<string, unknown>[] = [];
 const GONE_USER = '900000000000000404';
 const THREAD = '500000000000000005';
 const FOREIGN_THREAD = '500000000000000006';
@@ -109,6 +112,16 @@ const prismaStub = {
   },
   $transaction: async (ops: Promise<unknown>[]) => Promise.all(ops),
   auditLog: { create: async () => ({}) },
+  ticket: {
+    findMany: async ({ where }: { where: Record<string, unknown> }) => {
+      ticketQueries.push(where);
+      return [];
+    },
+    findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+      ticketQueries.push(where);
+      return null;
+    },
+  },
   $queryRaw: async () => 1,
 };
 
@@ -215,6 +228,7 @@ beforeAll(async () => {
         { id: STAGE, name: 'Stage', type: 13 },
         { id: OTHER_TEXT, name: 'allgemein', type: 0 },
         { id: TEXT, name: 'rollen', type: 0 },
+        { id: CATEGORY, name: 'Support', type: 4 },
       ],
     } as unknown as AppDeps['discord'],
     oauth: new DiscordOAuth(
@@ -320,6 +334,53 @@ describe('Sicherheit der API', () => {
       });
     expect((await put({ listEnabled: true })).statusCode).toBe(400);
     expect((await put({ listEnabled: true, channelId: TEXT })).statusCode).toBe(200);
+  });
+
+  it('prüft Tickets: Limit, Kanalarten und Pflichtangaben', async () => {
+    const { cookie, csrf } = await sessionCookie();
+    const put = (config: unknown) =>
+      app.inject({
+        method: 'PUT',
+        url: `/guilds/${GUILD_OK}/modules/tickets`,
+        headers: { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' },
+        payload: { config },
+      });
+    const cats = (n: number, more: object = {}) =>
+      Array.from({ length: n }, (_, i) => ({ id: `a${i}`, name: `Art ${i}`, ...more }));
+    expect((await put({ panelChannelId: TEXT, categories: cats(3) })).statusCode).toBe(200);
+    expect((await put({ categories: cats(4) })).json()).toMatchObject({ error: 'ENTITLEMENT_LIMIT' });
+    expect((await put({ panelChannelId: TEXT })).statusCode).toBe(400);
+    expect((await put({ logChannelId: VOICE })).json()).toMatchObject({ error: 'INVALID_CHANNEL_TYPE' });
+    expect((await put({ categories: cats(1, { parentId: TEXT }) })).json()).toMatchObject({
+      error: 'INVALID_CHANNEL_TYPE',
+    });
+    expect((await put({ categories: cats(1, { parentId: CATEGORY }) })).statusCode).toBe(200);
+    expect((await put({ categories: [...cats(1), ...cats(1)] })).statusCode).toBe(400);
+  });
+
+  it('zeigt und schließt Tickets nur auf dem eigenen Server', async () => {
+    const { cookie, csrf } = await sessionCookie();
+    const headers = { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' };
+    const call = (method: 'GET' | 'POST', guild: string, path = '') =>
+      app.inject({
+        method,
+        url: `/guilds/${guild}/tickets${path}`,
+        headers,
+        ...(method === 'POST' && { payload: { reason: null } }),
+      });
+    ticketQueries.length = 0;
+    expect((await call('GET', GUILD_NO_PERMS)).statusCode).toBe(403);
+    expect((await call('POST', GUILD_NO_PERMS, '/x/close')).statusCode).toBe(403);
+    expect((await call('POST', GUILD_NO_PERMS, '/panel')).statusCode).toBe(403);
+    expect(ticketQueries).toEqual([]);
+    expect((await call('GET', GUILD_OK, '?status=OPEN')).json()).toEqual([]);
+    expect((await call('GET', GUILD_OK, '?status=QUATSCH')).statusCode).toBe(400);
+    // Kennung eines fremden Servers: Die Abfrage ist an diesen Server gebunden
+    expect((await call('POST', GUILD_OK, '/fremd/close')).statusCode).toBe(404);
+    expect(ticketQueries).toEqual([
+      { guildId: GUILD_OK, status: 'OPEN' },
+      { id: 'fremd', guildId: GUILD_OK, status: 'OPEN' },
+    ]);
   });
 
   it('findet Mitglieder für Erwähnungen, aber nur auf verwaltbaren Servern', async () => {

@@ -138,6 +138,22 @@ export const FEATURES = {
     limits: lim(1, 5, 20),
     overridable: true,
   },
+  'tickets.categories': {
+    key: 'tickets.categories',
+    label: 'Ticket-Arten',
+    description: 'Auswahlmöglichkeiten beim Öffnen eines Tickets',
+    minTier: 'FREE',
+    limits: lim(3, 15, 25),
+    overridable: true,
+  },
+  'tickets.transcriptMessages': {
+    key: 'tickets.transcriptMessages',
+    label: 'Nachrichten im Ticket-Protokoll',
+    description: 'So viele der neuesten Nachrichten enthält ein Protokoll',
+    minTier: 'FREE',
+    limits: lim(500, 2_500, 5_000),
+    overridable: false,
+  },
   'feeds.count': {
     key: 'feeds.count',
     label: 'Feeds',

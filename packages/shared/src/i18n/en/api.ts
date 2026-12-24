@@ -154,4 +154,5 @@ export const EN_API: Catalog = {
     'Please confirm the immediate start of Premium first',
   Mitglied: 'Member',
   'Wähle einen Kanal für die Geburtstagsliste': 'Choose a channel for the birthday list',
+  'Lege mindestens eine Ticket-Art an': 'Create at least one ticket type',
 };

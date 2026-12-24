@@ -95,6 +95,16 @@ async function validateModule(
       // Nur normale Sprachkanäle: In Stage-Kanälen können Zuhörer keine Kamera einschalten
       await assertChannelTypes(app, guildId, (cfg as ModuleConfig<'camOnly'>).channelIds, [2]);
       break;
+    case 'tickets': {
+      const c = cfg as ModuleConfig<'tickets'>;
+      assertWithinLimit(ent, 'tickets.categories', 0, c.categories.length);
+      const ids = (list: (string | null)[]) => list.filter((x): x is string => x !== null);
+      await assertChannelTypes(app, guildId, ids([c.panelChannelId, c.logChannelId]), [0, 5]);
+      await assertChannelTypes(app, guildId, ids(c.categories.map((x) => x.parentId)), [4]);
+      if (c.panelChannelId && c.categories.length === 0)
+        throw badRequest(t('Lege mindestens eine Ticket-Art an'));
+      break;
+    }
     case 'birthdays': {
       const c = cfg as ModuleConfig<'birthdays'>;
       await assertGuildChannels(app, guildId, [c.channelId]);

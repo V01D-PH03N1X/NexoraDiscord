@@ -6,6 +6,7 @@ import {
   Gavel,
   Import,
   Languages,
+  LifeBuoy,
   type LucideIcon,
   MessagesSquare,
   Mic,
@@ -73,6 +74,12 @@ export const LANDING_FEATURES: { title: string; items: LandingFeature[] }[] = [
         text: 'Begrüßungen, DMs, Abschiede und Bann-Ankündigungen mit Embed-Builder.',
       },
       {
+        icon: LifeBuoy,
+        title: 'Tickets',
+        text: 'Private Kanäle für Fragen an dein Team, mit eigenen Ticket-Arten und Gesprächsprotokoll.',
+        badge: 'Neu',
+      },
+      {
         icon: TrendingUp,
         title: 'Levels & Community',
         text: 'XP, Rollenbelohnungen, Suggestions, Starboard und Sticky Messages.',
@@ -134,6 +141,17 @@ export interface LandingUpdate {
 
 /** Neueste zuerst. Für ein neues Update hier einen Eintrag ergänzen und die Texte übersetzen. */
 export const LANDING_UPDATES: LandingUpdate[] = [
+  {
+    date: '2026-12-24',
+    icon: LifeBuoy,
+    title: 'Tickets',
+    text: 'Mitglieder erreichen dein Team jetzt in einem privaten Kanal.',
+    points: [
+      'Öffnen per Knopf oder Auswahlmenü, auf Wunsch mit einer Frage vorab',
+      'Übernehmen, weitere Mitglieder dazuholen und schließen',
+      'Protokoll als Textdatei in einen Kanal deiner Wahl',
+    ],
+  },
   {
     date: '2026-12-23',
     icon: 'logo',

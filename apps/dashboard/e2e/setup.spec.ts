@@ -67,6 +67,8 @@ async function mock(page: Page, o: Options = {}) {
         'scheduled.count': 5,
         'levels.roleRewards': 5,
         'logging.channels': 3,
+        'tickets.categories': 3,
+        'tickets.transcriptMessages': 500,
         ...o.limits,
       },
       features: {},
@@ -240,7 +242,7 @@ test('Fehler beim Speichern: bleibt auf dem Schritt und schaltet nichts ein', as
   await expect(heading(page, 'Feinheiten')).toBeVisible();
   expect(short(calls)).toEqual(['PUT /modules/suggestions']);
   await click(page, 'Speichern und aktivieren');
-  await expect(heading(page, 'Starboard')).toBeVisible();
+  await expect(heading(page, 'Tickets')).toBeVisible();
   expect(short(calls).at(-1)).toBe('PATCH /modules/suggestions/enabled');
 });
 
@@ -502,6 +504,37 @@ test('Geplante Nachricht: aus Wochentag und Uhrzeit wird der Zeitplan', async ({
     path: '/scheduled',
     body: { cron: '5 9 * * 0', channelId: TEXT, message: { content: 'Guten Morgen' } },
   });
+});
+
+test('Tickets: Art anlegen, Kanal und Team wählen', async ({ page }) => {
+  const calls = await mock(page);
+  await open(page, 'tickets');
+  await click(page, 'Ja, nutzen');
+  await expect(main(page).getByLabel('Name', { exact: true })).toHaveValue('Allgemeine Frage');
+  await click(page, 'Ticket-Art hinzufügen');
+  await click(page, 'Weiter');
+  await expect(main(page).getByRole('alert')).toContainText('Jede Ticket-Art braucht einen Namen');
+  await main(page).getByLabel('Name', { exact: true }).nth(1).fill('Beschwerde');
+  await expectAccessible(page);
+  await click(page, 'Weiter');
+  await choose(page, 'Ticket-Kanal', 'chat');
+  await expect(main(page).getByText('Beschwerde').last()).toBeVisible();
+  await expectAccessible(page);
+  await click(page, 'Weiter');
+  await choose(page, 'Teamrollen', 'Gamer');
+  await page.keyboard.press('Escape');
+  await click(page, 'Weiter');
+  await choose(page, 'Protokollkanal', 'team');
+  await click(page, 'Speichern und aktivieren');
+  await expect(heading(page, 'Starboard')).toBeVisible();
+  const config = calls.find((c) => c.path === '/modules/tickets')!.body.config as Record<string, unknown>;
+  expect(config).toMatchObject({
+    panelChannelId: TEXT,
+    logChannelId: TEAM,
+    supportRoleIds: [ROLE],
+    categories: [{ name: 'Allgemeine Frage' }, { name: 'Beschwerde' }],
+  });
+  expect(MODULE_CONFIG_SCHEMAS.tickets.safeParse(config).success).toBe(true);
 });
 
 test('Alle übrigen Module lassen sich mit den Vorgaben durchlaufen', async ({ page }) => {

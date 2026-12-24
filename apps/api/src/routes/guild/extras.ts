@@ -31,6 +31,7 @@ export const BUILTIN_COMMANDS = [
   'tag',
   'suggest',
   'suggestion',
+  'ticket',
   'remind',
   'rank',
   'leaderboard',

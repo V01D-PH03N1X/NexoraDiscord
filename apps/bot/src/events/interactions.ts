@@ -11,6 +11,7 @@ import { LIST_PREFIX, handleBirthdayListButton } from '../modules/birthday-list.
 import { MODULE_ON_PREFIX, handleModuleOnButton, moduleOffReply } from '../modules/module-switch.js';
 import { handleRoleButton, handleRoleSelect } from '../modules/reaction-roles.js';
 import { handleVote } from '../modules/suggestions.js';
+import { TICKET_PREFIX, handleTicketInteraction } from '../modules/tickets.js';
 import {
   handleTempVoiceButton,
   handleTempVoiceModal,
@@ -93,6 +94,8 @@ export async function handleInteraction(ctx: BotContext, i: Interaction): Promis
       await COMMAND_MAP.get(i.commandName)?.autocomplete?.(ctx, i);
       return;
     }
+    if ((i.isButton() || i.isStringSelectMenu() || i.isModalSubmit()) && i.customId.startsWith(TICKET_PREFIX))
+      return await handleTicketInteraction(ctx, i);
     if (i.isButton()) {
       if (i.customId.startsWith('rr:')) return await handleRoleButton(ctx, i);
       if (i.customId.startsWith(MODULE_ON_PREFIX)) return await handleModuleOnButton(ctx, i);

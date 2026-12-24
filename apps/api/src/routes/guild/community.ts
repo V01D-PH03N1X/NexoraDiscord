@@ -139,6 +139,44 @@ export async function guildCommunityRoutes(app: FastifyInstance) {
     return prisma.suggestion.findUniqueOrThrow({ where: { id } });
   });
 
+  /* ---------------------------------------------------------------- Tickets */
+  app.get('/tickets', async (req) => {
+    const { guildId } = req.params as { guildId: string };
+    const q = parse(z.object({ status: z.enum(['OPEN', 'CLOSED']).optional() }), req.query);
+    return prisma.ticket.findMany({
+      where: { guildId, ...(q.status ? { status: q.status } : {}) },
+      orderBy: { number: 'desc' },
+      take: 200,
+    });
+  });
+
+  /** Nachricht zum Öffnen neu senden, z. B. wenn sie gelöscht wurde. Fehler von Discord kommen zurück. */
+  app.post('/tickets/panel', async (req) => {
+    const { guildId } = req.params as { guildId: string };
+    const res = await sendBotCommand(app, { type: 'ticket.panel', guildId });
+    await audit(app, { guildId, actorId: req.session!.userId, action: 'tickets.panel' });
+    return res.data as { url: string };
+  });
+
+  app.post('/tickets/:id/close', async (req, reply) => {
+    const { guildId, id } = req.params as { guildId: string; id: string };
+    const { reason } = parse(
+      z.object({ reason: z.string().trim().max(500).nullable().default(null) }),
+      req.body,
+    );
+    const row = await prisma.ticket.findFirst({ where: { id, guildId, status: 'OPEN' } });
+    if (!row) throw notFound(t('Ticket'));
+    await sendBotCommand(app, {
+      type: 'ticket.close',
+      guildId,
+      ticketId: id,
+      moderatorId: req.session!.userId,
+      reason: reason || null,
+    });
+    await audit(app, { guildId, actorId: req.session!.userId, action: 'tickets.close', target: id });
+    return reply.code(204).send();
+  });
+
   /* ---------------------------------------------------------------- Starboard */
   app.get('/starboard', async (req) => {
     const { guildId } = req.params as { guildId: string };

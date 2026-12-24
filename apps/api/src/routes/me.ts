@@ -59,6 +59,7 @@ export async function meRoutes(app: FastifyInstance) {
       audits,
       birthdays,
       tempVoice,
+      tickets,
       contractDeclarations,
     ] = await Promise.all([
       prisma.user.findUnique({
@@ -88,6 +89,7 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.auditLog.findMany({ where: { actorId: uid }, orderBy: { createdAt: 'desc' }, take: 5000 }),
       prisma.birthday.findMany({ where: { userId: uid } }),
       prisma.tempVoicePreference.findMany({ where: { userId: uid } }),
+      prisma.ticket.findMany({ where: { openerId: uid } }),
       prisma.contractDeclaration.findMany({ where: { userId: uid } }),
     ]);
     await audit(app, { actorId: uid, action: 'gdpr.export' });
@@ -108,6 +110,7 @@ export async function meRoutes(app: FastifyInstance) {
       audits,
       birthdays,
       tempVoice,
+      tickets,
       contractDeclarations,
     };
   });
@@ -144,6 +147,9 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.tempVoicePreference.deleteMany({ where: { userId: uid } }),
       prisma.suggestionVote.deleteMany({ where: { userId: uid } }),
       prisma.suggestion.updateMany({ where: { authorId: uid }, data: { authorId: '0', anonymous: true } }),
+      prisma.ticket.updateMany({ where: { openerId: uid }, data: { openerId: '0', answer: null } }),
+      prisma.ticket.updateMany({ where: { claimedById: uid }, data: { claimedById: null } }),
+      prisma.ticket.updateMany({ where: { closedById: uid }, data: { closedById: '0' } }),
       prisma.stickyRoleSnapshot.deleteMany({ where: { userId: uid } }),
       prisma.modNote.deleteMany({ where: { userId: uid } }),
       prisma.modCase.updateMany({

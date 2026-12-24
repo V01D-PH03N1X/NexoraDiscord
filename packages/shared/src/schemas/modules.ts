@@ -14,6 +14,7 @@ export const MODULE_KEYS = [
   'customCommands',
   'triggers',
   'suggestions',
+  'tickets',
   'starboard',
   'sticky',
   'levels',
@@ -295,6 +296,63 @@ export const tempChannelsConfigSchema = z.object({
   managerRoleIds: snowflakeList,
 });
 
+/** So viele Knöpfe bzw. Menüeinträge erlaubt Discord in einer Nachricht. */
+export const TICKET_CATEGORY_MAX = 25;
+export const TICKET_PANEL_STYLES = ['buttons', 'menu'] as const;
+
+export const ticketCategorySchema = z.object({
+  id: z.string().regex(/^[\w-]{1,36}$/),
+  name: z.string().trim().min(1, 'Jede Ticket-Art braucht einen Namen').max(80),
+  emoji: z.string().max(64).default(''),
+  /** Zweite Zeile im Auswahlmenü. */
+  description: z.string().max(100).default(''),
+  /** Discord-Kategorie, in der die Ticketkanäle entstehen (null = ohne Kategorie). */
+  parentId: snowflake.nullable().default(null),
+  /** Zusätzlich zu den allgemeinen Teamrollen, z. B. eigene Rolle für Beschwerden. */
+  roleIds: z.array(snowflake).max(10).default([]),
+  /** Wird vor dem Öffnen in einem Fenster gefragt (leer = sofort öffnen). Discord erlaubt 45 Zeichen. */
+  question: z.string().trim().max(45).default(''),
+});
+export type TicketCategory = z.infer<typeof ticketCategorySchema>;
+
+export const ticketsConfigSchema = z.object({
+  /** Kanal, in dem die Nachricht zum Öffnen steht. */
+  panelChannelId: snowflake.nullable().default(null),
+  panelMessage: messageTemplateSchema.default({
+    content: '',
+    embed: {
+      title: 'Brauchst du Hilfe?',
+      description: 'Öffne ein Ticket. Nur du und das Team können es lesen.',
+      timestamp: false,
+      fields: [],
+    },
+  }),
+  panelStyle: z.enum(TICKET_PANEL_STYLES).default('buttons'),
+  categories: z
+    .array(ticketCategorySchema)
+    .max(TICKET_CATEGORY_MAX)
+    .refine((c) => new Set(c.map((x) => x.id)).size === c.length, 'Jede Ticket-Art braucht eine eigene ID')
+    .default([]),
+  /** Rollen, die jedes Ticket sehen und bearbeiten. */
+  supportRoleIds: z.array(snowflake).max(10).default([]),
+  /** Wer eine dieser Rollen hat, kann keine Tickets öffnen. */
+  blockedRoleIds: snowflakeList,
+  /** Erste Nachricht im Ticket. */
+  openMessage: messageTemplateSchema.default({
+    content: 'Hallo {user(mention)}, beschreibe dein Anliegen. Das Team meldet sich so bald wie möglich.',
+  }),
+  pingSupport: z.boolean().default(true),
+  maxOpenPerUser: z.number().int().min(1).max(10).default(1),
+  /** Mitglieder dürfen ihr eigenes Ticket schließen. */
+  allowUserClose: z.boolean().default(true),
+  /** Kanal für Gesprächsprotokolle (null = kein Protokoll). */
+  logChannelId: snowflake.nullable().default(null),
+  /** Protokoll beim Schließen auch per Direktnachricht an das Mitglied. */
+  dmTranscript: z.boolean().default(false),
+  /** Nach so vielen Stunden ohne Nachricht automatisch schließen (0 = nie). */
+  autoCloseHours: z.number().int().min(0).max(720).default(0),
+});
+
 export const birthdaysConfigSchema = z.object({
   channelId: snowflake.nullable().default(null),
   message: messageTemplateSchema.default({
@@ -418,6 +476,7 @@ export const MODULE_COMMANDS: Partial<Record<ModuleKey, readonly string[]>> = {
   ],
   reactionRoles: ['reactionrole'],
   suggestions: ['suggest', 'suggestion'],
+  tickets: ['ticket'],
   levels: ['rank', 'leaderboard'],
   tempChannels: ['voice'],
   birthdays: ['birthday'],
@@ -443,6 +502,7 @@ export const MODULE_CONFIG_SCHEMAS = {
   welcome: welcomeConfigSchema,
   starboard: starboardConfigSchema,
   suggestions: suggestionsConfigSchema,
+  tickets: ticketsConfigSchema,
   levels: levelsConfigSchema,
   tempChannels: tempChannelsConfigSchema,
   autoPurge: autoPurgeConfigSchema,
@@ -533,6 +593,13 @@ export const MODULES: ModuleMeta[] = [
     name: 'Suggestions',
     category: 'Community',
     description: 'Vorschläge mit Abstimmung',
+    defaultEnabled: false,
+  },
+  {
+    key: 'tickets',
+    name: 'Tickets',
+    category: 'Community',
+    description: 'Private Kanäle für Fragen an das Team',
     defaultEnabled: false,
   },
   {

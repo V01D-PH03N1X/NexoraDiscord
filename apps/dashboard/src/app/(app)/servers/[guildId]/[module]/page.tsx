@@ -25,6 +25,7 @@ import { LoggingPage } from '@/components/modules/logging';
 import { CasesPage, ModerationSettings } from '@/components/modules/moderation';
 import { ReactionRolesPage } from '@/components/modules/reaction-roles';
 import { TempVoicePage } from '@/components/modules/temp-voice';
+import { TicketsPage } from '@/components/modules/tickets';
 import { WelcomePage } from '@/components/modules/welcome';
 import { SetupPage } from '@/components/setup/wizard';
 import { t } from '@nexora/shared';
@@ -45,6 +46,7 @@ const PAGES: Record<string, ComponentType> = {
   welcome: WelcomePage,
   levels: LevelsPage,
   suggestions: SuggestionsPage,
+  tickets: TicketsPage,
   starboard: StarboardPage,
   sticky: StickyPage,
   'temp-channels': TempVoicePage,

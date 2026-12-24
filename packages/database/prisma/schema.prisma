@@ -397,6 +397,42 @@ model SuggestionVote {
   @@id([suggestionId, userId])
 }
 
+enum TicketStatus {
+  OPEN
+  CLOSED
+}
+
+/// Support-Ticket. Gesprächsinhalte werden nicht gespeichert, das Protokoll geht direkt nach Discord.
+model Ticket {
+  id           String       @id @default(cuid())
+  guildId      String
+  number       Int
+  openerId     String
+  categoryId   String
+  categoryName String
+  channelId    String       @unique
+  /// Antwort auf die Frage der Kategorie
+  answer       String?
+  status       TicketStatus @default(OPEN)
+  claimedById  String?
+  closedById   String?
+  closeReason  String?
+  createdAt    DateTime     @default(now())
+  closedAt     DateTime?
+
+  @@unique([guildId, number])
+  @@index([guildId, status])
+  @@index([openerId])
+}
+
+/// Nachricht mit den Knöpfen zum Öffnen eines Tickets.
+model TicketPanel {
+  guildId   String   @id
+  channelId String
+  messageId String
+  updatedAt DateTime @updatedAt
+}
+
 model StarboardEntry {
   guildId            String
   sourceMessageId    String

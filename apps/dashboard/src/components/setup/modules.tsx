@@ -1,6 +1,7 @@
 'use client';
 import {
   customCommandInputSchema,
+  defaultModuleConfig,
   feedInputSchema,
   FUN_COMMANDS,
   isEmbedEmpty,
@@ -38,6 +39,7 @@ import { newRule, RULE_META } from '@/components/modules/automod';
 import { ComponentsPreview } from '@/components/modules/reaction-roles';
 import { TIMEZONES } from '@/components/modules/general';
 import { LOG_EVENT_GROUPS } from '@/components/modules/logging';
+import { newTicketCategory, TicketCategories, TicketPanelPreview } from '@/components/modules/tickets';
 import { useGuild } from '@/hooks/use-guild';
 import {
   ChannelField,
@@ -414,6 +416,24 @@ function RolesPreview() {
       </MessagePreview>
     </div>
   );
+}
+
+function TicketKinds() {
+  const { control } = useSetupForm();
+  const { meta } = useGuild();
+  return (
+    <TicketCategories
+      control={control}
+      name="config.categories"
+      limit={meta.entitlements.limits['tickets.categories'] ?? 3}
+      simple
+    />
+  );
+}
+
+function TicketPreview() {
+  const { watch } = useSetupForm();
+  return <TicketPanelPreview config={watch('config') as ModuleConfigs['tickets']} />;
 }
 
 const SPEEDS = {
@@ -1732,6 +1752,141 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
           <>
             <ChannelsField name="config.ignoredChannelIds" label={t('Ignorierte Kanäle')} />
             <RolesField name="config.ignoredRoleIds" label={t('Ignorierte Rollen')} />
+          </>
+        ),
+      },
+    ],
+  },
+  tickets: {
+    config: 'tickets',
+    about: () =>
+      t(
+        'Mitglieder öffnen per Knopf einen privaten Kanal, den nur sie und dein Team sehen. So gehen Fragen und Beschwerden nicht im Chat unter.',
+      ),
+    example: () =>
+      t(
+        'Kim klickt auf „Allgemeine Frage“, beschreibt kurz das Problem und schreibt danach in Ruhe mit deinem Team.',
+      ),
+    needs: () =>
+      t(
+        'Ein Textkanal für die Nachricht mit den Knöpfen und eine Rolle für dein Team, zum Beispiel „Support“.',
+      ),
+    prepare: ({ configs }) => {
+      const cfg = configs.tickets;
+      const defaults = defaultModuleConfig('tickets');
+      return {
+        config: {
+          ...cfg,
+          // Unveränderte Vorlagen in der Sprache des Dashboards anbieten
+          panelMessage: sameJson(cfg.panelMessage, defaults.panelMessage)
+            ? {
+                content: '',
+                embed: {
+                  title: t('Brauchst du Hilfe?'),
+                  description: t('Öffne ein Ticket. Nur du und das Team können es lesen.'),
+                  color: '#6366f1',
+                  fields: [],
+                  timestamp: false,
+                },
+              }
+            : cfg.panelMessage,
+          openMessage: sameJson(cfg.openMessage, defaults.openMessage)
+            ? {
+                content: t(
+                  'Hallo {user(mention)}, beschreibe dein Anliegen. Das Team meldet sich so bald wie möglich.',
+                ),
+              }
+            : cfg.openMessage,
+          categories: cfg.categories.length
+            ? cfg.categories
+            : [{ ...newTicketCategory(t('Allgemeine Frage')), emoji: '💬', question: t('Worum geht es?') }],
+        },
+      };
+    },
+    steps: [
+      {
+        title: () => t('Welche Tickets gibt es?'),
+        text: () =>
+          t(
+            'Für den Anfang reicht eine Art. Mit mehreren sieht dein Team sofort, worum es geht, zum Beispiel „Frage“ und „Beschwerde“.',
+          ),
+        fields: ['categories'],
+        check: (v) =>
+          v.config.categories.every((c: { name: string }) => c.name.trim())
+            ? null
+            : t('Jede Ticket-Art braucht einen Namen'),
+        render: () => <TicketKinds />,
+      },
+      {
+        title: () => t('Wo öffnet man ein Ticket?'),
+        text: () =>
+          t('Yukora sendet diese Nachricht nach dem Speichern in den Kanal. Darunter stehen die Knöpfe.'),
+        fields: ['panelChannelId', 'panelMessage'],
+        check: (v) => (v.config.panelChannelId ? null : channelMissing()),
+        render: () => (
+          <>
+            <ChannelField name="config.panelChannelId" label={t('Ticket-Kanal')} />
+            <MessageField
+              name="config.panelMessage"
+              variables={['server', 'channel']}
+              channel="config.panelChannelId"
+            />
+            <TicketPreview />
+          </>
+        ),
+      },
+      {
+        title: () => t('Wer hilft?'),
+        text: () =>
+          t(
+            'Mitglieder mit diesen Rollen sehen alle Tickets und können antworten. Ohne Rolle sehen sie nur Administratoren.',
+          ),
+        fields: ['supportRoleIds', 'openMessage'],
+        render: () => (
+          <>
+            <RolesField name="config.supportRoleIds" label={t('Teamrollen')} />
+            <SwitchRow
+              name="config.pingSupport"
+              label={t('Teamrollen beim Öffnen erwähnen')}
+              description={t(
+                'Das Team bekommt bei jedem neuen Ticket eine Benachrichtigung. Dafür muss die Rolle in Discord erwähnbar sein (Servereinstellungen → Rollen).',
+              )}
+            />
+            <p className="text-sm font-medium">{t('Erste Nachricht im Ticket')}</p>
+            <MessageField name="config.openMessage" variables={['user', 'server', 'channel']} />
+          </>
+        ),
+      },
+      {
+        title: () => t('Und danach?'),
+        text: () =>
+          t(
+            'Beim Schließen wird der Ticketkanal gelöscht. Mit einem Protokollkanal, den nur dein Team sieht, bleibt das Gespräch erhalten.',
+          ),
+        fields: ['logChannelId', 'autoCloseHours'],
+        render: () => (
+          <>
+            <ChannelField
+              name="config.logChannelId"
+              label={t('Protokollkanal')}
+              description={t('Optional, aber empfohlen.')}
+            />
+            <SwitchRow
+              name="config.allowUserClose"
+              label={t('Mitglieder dürfen ihr eigenes Ticket schließen')}
+            />
+            <SwitchRow
+              name="config.dmTranscript"
+              label={t('Mitglied per DM informieren')}
+              description={t('Schickt beim Schließen den Grund und das Protokoll.')}
+            />
+            <NumberField
+              name="config.autoCloseHours"
+              label={t('Automatisch schließen nach (Stunden)')}
+              description={t('Gezählt ab der letzten Nachricht. 0 = nie')}
+              min={0}
+              max={720}
+            />
           </>
         ),
       },

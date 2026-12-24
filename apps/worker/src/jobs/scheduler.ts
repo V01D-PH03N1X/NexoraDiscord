@@ -157,6 +157,9 @@ export async function processRetention(ctx: WorkerContext): Promise<void> {
       where: { guildId: m.guildId, createdAt: { lt: before }, active: false },
     });
     await ctx.prisma.modNote.deleteMany({ where: { guildId: m.guildId, createdAt: { lt: before } } });
+    await ctx.prisma.ticket.deleteMany({
+      where: { guildId: m.guildId, status: 'CLOSED', closedAt: { lt: before } },
+    });
     await ctx.prisma.guildDailyStats.deleteMany({ where: { guildId: m.guildId, day: { lt: before } } });
     await ctx.prisma.auditLog.deleteMany({ where: { guildId: m.guildId, createdAt: { lt: before } } });
   }
@@ -193,6 +196,8 @@ export async function purgeGuild(ctx: WorkerContext, guildId: string): Promise<v
     ctx.prisma.temporaryRole.deleteMany({ where }),
     ctx.prisma.stickyRoleSnapshot.deleteMany({ where }),
     ctx.prisma.suggestion.deleteMany({ where }),
+    ctx.prisma.ticket.deleteMany({ where }),
+    ctx.prisma.ticketPanel.deleteMany({ where }),
     ctx.prisma.starboardEntry.deleteMany({ where }),
     ctx.prisma.stickyMessage.deleteMany({ where }),
     ctx.prisma.levelMember.deleteMany({ where }),

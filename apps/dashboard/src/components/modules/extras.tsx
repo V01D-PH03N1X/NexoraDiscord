@@ -497,6 +497,7 @@ const EVENT_LABEL: Record<string, string> = {
   'config.updated': 'Konfiguration geändert',
   'stats.tick': 'Statistik aktualisiert',
   'suggestion.updated': 'Vorschlag aktualisiert',
+  'ticket.updated': 'Ticket aktualisiert',
 };
 
 export function LiveEventsPage() {

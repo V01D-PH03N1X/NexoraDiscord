@@ -22,6 +22,7 @@ import {
   handleTempVoiceState,
   syncTempTextAccess,
 } from '../modules/temp-voice.js';
+import { handleTicketChannelDeleted, startTickets } from '../modules/tickets.js';
 import { runTriggers } from '../modules/triggers.js';
 import { handleInteraction } from './interactions.js';
 import { handleMessage } from './messages.js';
@@ -177,6 +178,7 @@ export function registerEvents(ctx: BotContext, client: Client): void {
     safe('channelDelete', async (c) => {
       if (c.isDMBased()) return;
       await handleTempChannelDeleted(ctx, c.guild, c.id);
+      await handleTicketChannelDeleted(ctx, c.guild.id, c.id);
     }),
   );
 
@@ -191,6 +193,7 @@ export function registerEvents(ctx: BotContext, client: Client): void {
       for (const g of c.guilds.cache.values()) await upsertGuild(ctx, g).catch(() => undefined);
       await ctx.settings.loadGlobal();
       await ctx.settings.loadLocales([...c.guilds.cache.keys()]);
+      startTickets(ctx);
       await startCamOnly(ctx);
       await cleanupTempChannels(ctx, [...c.guilds.cache.keys()]).catch((err) =>
         ctx.logger.warn({ err }, 'Temp-Voice-Aufräumen fehlgeschlagen'),

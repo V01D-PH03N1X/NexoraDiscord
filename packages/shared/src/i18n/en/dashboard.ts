@@ -2054,4 +2054,101 @@ export const EN_DASHBOARD: Catalog = {
   'Eine Zahl ist zu klein. Erlaubt ist mindestens {n}.': 'A number is too small. The minimum is {n}.',
   'Eine Zahl ist zu groß. Erlaubt ist höchstens {n}.': 'A number is too large. The maximum is {n}.',
   'Eine Angabe fehlt oder ist ungültig.': 'Something is missing or invalid.',
+  'Tickets: Discord-ID, Ticket-Art, deine Antwort auf die Frage beim Öffnen, Zeitpunkte, Bearbeiter und Grund des Schließens. Das Gespräch selbst speichern wir nicht. Hat der Server ein Protokoll eingerichtet, sendet der Bot es beim Schließen in den gewählten Discord-Kanal und auf Wunsch an dich.':
+    'Tickets: Discord ID, ticket type, your answer to the question when opening, timestamps, who handled it and the reason for closing. We do not store the conversation itself. If the server has set up transcripts, the bot sends them to the chosen Discord channel on closing and, if enabled, to you.',
+  'Automatisch schließen nach (Stunden)': 'Close automatically after (hours)',
+  'Beim Schließen löscht Yukora den Ticketkanal. Ohne Protokoll ist das Gespräch dann weg.':
+    'When a ticket is closed, Yukora deletes its channel. Without a transcript, the conversation is gone.',
+  Darstellung: 'Display',
+  'Das Team bekommt bei jedem neuen Ticket eine Benachrichtigung. Dafür muss die Rolle in Discord erwähnbar sein (Servereinstellungen → Rollen).':
+    'The team is notified about every new ticket. The role must be mentionable in Discord for this (Server Settings → Roles).',
+  'Dein Tarif erlaubt {max} Ticket-Arten.': 'Your plan allows {max} ticket types.',
+  'Ein Knopf je Ticket-Art': 'One button per ticket type',
+  'Erscheint in einem Fenster, zum Beispiel „Worum geht es?“. Leer = sofort öffnen.':
+    'Shown in a pop-up, for example “What is it about?”. Empty = open right away.',
+  'Erste Nachricht im Ticket': 'First message in the ticket',
+  'Frage vor dem Öffnen (optional)': 'Question before opening (optional)',
+  'Gelöschtes Konto': 'Deleted account',
+  Geschlossen: 'Closed',
+  'Gezählt ab der letzten Nachricht. 0 = nie': 'Counted from the last message. 0 = never',
+  'Hier klicken Mitglieder, um ein Ticket zu öffnen.': 'Members click here to open a ticket.',
+  'Hier landet jedes Gespräch als Textdatei, höchstens die neuesten {count} Nachrichten. Yukora selbst speichert den Inhalt nicht.':
+    'Every conversation is saved here as a text file, up to the latest {count} messages. Yukora itself does not store the content.',
+  'Im Ticket': 'Inside the ticket',
+  'In Discord öffnen': 'Open in Discord',
+  'Keine offenen Tickets': 'No open tickets',
+  'Können keine Tickets öffnen.': "Can't open tickets.",
+  'Mitglied per DM informieren': 'Notify the member by DM',
+  'Mitglieder dürfen ihr eigenes Ticket schließen': 'Members may close their own ticket',
+  'Mitglieder öffnen per Knopf einen privaten Kanal mit deinem Team. Beim Schließen landet das Gespräch auf Wunsch als Protokoll in einem Kanal deiner Wahl.':
+    'Members open a private channel with your team at the push of a button. On closing, the conversation can be saved as a transcript in a channel of your choice.',
+  'Nachricht zum Öffnen': 'Message for opening tickets',
+  'Neu senden': 'Send again',
+  'Noch keine geschlossenen Tickets': 'No closed tickets yet',
+  'Nur im Auswahlmenü sichtbar.': 'Only visible in the select menu.',
+  'Nötig, wenn die Nachricht gelöscht wurde oder nicht erscheint. Fehlende Rechte werden dann hier angezeigt.':
+    "Needed if the message was deleted or doesn't appear. Missing permissions are then shown here.",
+  'Offene Tickets pro Mitglied': 'Open tickets per member',
+  Protokollkanal: 'Transcript channel',
+  'Schickt beim Schließen den Grund und das Protokoll.':
+    'Sends the reason and the transcript when the ticket is closed.',
+  'Schließen und Protokoll': 'Closing and transcript',
+  'Sehen nur Tickets dieser Art. Die allgemeinen Teamrollen sehen immer alle.':
+    'Only see tickets of this type. The general team roles always see all of them.',
+  'Sehen und bearbeiten alle Tickets. Administratoren sehen sie immer.':
+    'See and handle all tickets. Administrators always see them.',
+  'Teamrollen beim Öffnen erwähnen': 'Mention team roles on opening',
+  Teamrollen: 'Team roles',
+  'Ticket #{number} in Discord öffnen': 'Open ticket #{number} in Discord',
+  'Ticket #{number} schließen': 'Close ticket #{number}',
+  'Ticket #{number} schließen?': 'Close ticket #{number}?',
+  'Ticket wird geschlossen': 'Ticket is being closed',
+  'Ticket-Art hinzufügen': 'Add ticket type',
+  'Ticket-Art {n} entfernen': 'Remove ticket type {n}',
+  'Ticket-Art {n}': 'Ticket type {n}',
+  'Ticket-Kanal': 'Ticket channel',
+  'Unter dieser Discord-Kategorie entstehen die Tickets.': 'Tickets are created under this Discord category.',
+  'Yukora legt das Protokoll ab, falls eingerichtet, und löscht den Kanal.':
+    'Yukora saves the transcript, if set up, and deletes the channel.',
+  'Yukora sendet sie beim Speichern in den gewählten Kanal und hält sie danach aktuell. Das Modul muss dafür eingeschaltet sein.':
+    'Yukora sends it to the chosen channel when you save and keeps it up to date. The module must be turned on.',
+  'Zusätzliche Teamrollen': 'Additional team roles',
+  'Zwischen diesen Möglichkeiten wählen Mitglieder beim Öffnen.':
+    'Members choose between these when opening a ticket.',
+  'z. B. Allgemeine Frage': 'e.g. General question',
+  'Allgemeine Frage': 'General question',
+  'Beim Schließen wird der Ticketkanal gelöscht. Mit einem Protokollkanal, den nur dein Team sieht, bleibt das Gespräch erhalten.':
+    'Closing a ticket deletes its channel. With a transcript channel that only your team can see, the conversation is kept.',
+  'Brauchst du Hilfe?': 'Need help?',
+  'Ein Textkanal für die Nachricht mit den Knöpfen und eine Rolle für dein Team, zum Beispiel „Support“.':
+    'A text channel for the message with the buttons and a role for your team, for example “Support”.',
+  'Für den Anfang reicht eine Art. Mit mehreren sieht dein Team sofort, worum es geht, zum Beispiel „Frage“ und „Beschwerde“.':
+    "One type is enough to start with. With several, your team sees right away what it's about, for example “Question” and “Complaint”.",
+  'Hallo {user(mention)}, beschreibe dein Anliegen. Das Team meldet sich so bald wie möglich.':
+    'Hi {user(mention)}, please describe your request. The team will get back to you as soon as possible.',
+  'Kim klickt auf „Allgemeine Frage“, beschreibt kurz das Problem und schreibt danach in Ruhe mit deinem Team.':
+    'Kim clicks “General question”, briefly describes the problem and then chats with your team in private.',
+  'Mitglieder mit diesen Rollen sehen alle Tickets und können antworten. Ohne Rolle sehen sie nur Administratoren.':
+    'Members with these roles see all tickets and can reply. Without a role, only administrators see them.',
+  'Mitglieder öffnen per Knopf einen privaten Kanal, den nur sie und dein Team sehen. So gehen Fragen und Beschwerden nicht im Chat unter.':
+    "Members open a private channel at the push of a button that only they and your team can see. Questions and complaints don't get lost in chat.",
+  'Optional, aber empfohlen.': 'Optional, but recommended.',
+  'Und danach?': 'And afterwards?',
+  'Welche Tickets gibt es?': 'Which tickets are there?',
+  'Wer hilft?': 'Who helps?',
+  'Wo öffnet man ein Ticket?': 'Where do you open a ticket?',
+  'Yukora sendet diese Nachricht nach dem Speichern in den Kanal. Darunter stehen die Knöpfe.':
+    'Yukora sends this message to the channel after saving. The buttons appear below it.',
+  'Öffne ein Ticket. Nur du und das Team können es lesen.':
+    'Open a ticket. Only you and the team can read it.',
+  'Ticket aktualisiert': 'Ticket updated',
+  'Private Kanäle für Fragen an dein Team, mit eigenen Ticket-Arten und Gesprächsprotokoll.':
+    'Private channels for questions to your team, with your own ticket types and transcripts.',
+  'Mitglieder erreichen dein Team jetzt in einem privaten Kanal.':
+    'Members can now reach your team in a private channel.',
+  'Öffnen per Knopf oder Auswahlmenü, auf Wunsch mit einer Frage vorab':
+    'Open by button or select menu, with an optional question first',
+  'Übernehmen, weitere Mitglieder dazuholen und schließen': 'Claim, add more members and close',
+  'Protokoll als Textdatei in einen Kanal deiner Wahl':
+    'Transcript as a text file in a channel of your choice',
 };

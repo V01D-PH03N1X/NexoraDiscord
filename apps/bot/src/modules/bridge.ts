@@ -18,6 +18,7 @@ import { deleteReactionRoleMessage, publishReactionRole } from './reaction-roles
 import { repostSticky } from './sticky.js';
 import { decideSuggestion } from './suggestions.js';
 import { deleteTempChannel, sendInterface } from './temp-voice.js';
+import { closeFromDashboard, publishTicketPanel, refreshTicketPanel } from './tickets.js';
 
 /**
  * Empfängt Befehle aus der API über Redis. Nur der Shard, der die Guild im Cache hat, antwortet –
@@ -32,6 +33,7 @@ export function startBridge(ctx: BotContext, sub: Redis): void {
       ctx.settings.invalidate(guildId);
       // Mitglieder können schon in einem neu eingetragenen CamOnly-Kanal sitzen
       if (scope === 'camOnly' || guildId === '*') void reconcileCamOnly(ctx, guildId);
+      if (scope === 'tickets' || scope === 'general') void refreshTicketPanel(ctx, guildId);
       // Eintrag, Schalter, Kanal, Farbe oder Sprache geändert
       if (guildId === '*')
         void refreshAllBirthdayLists(ctx).catch((err) =>
@@ -111,6 +113,17 @@ async function handle(ctx: BotContext, cmd: BotCommandMessage, guild: Guild): Pr
         });
         return { requestId: cmd.requestId, ok: true };
       }
+      case 'ticket.panel':
+        // Die Einstellungen können gerade erst gespeichert worden sein
+        ctx.settings.invalidate(guild.id);
+        return {
+          requestId: cmd.requestId,
+          ok: true,
+          data: { url: await publishTicketPanel(ctx, guild, true) },
+        };
+      case 'ticket.close':
+        await closeFromDashboard(ctx, guild, cmd.ticketId, cmd.moderatorId, cmd.reason);
+        return { requestId: cmd.requestId, ok: true };
       case 'tempVoice.sendInterface':
         return { requestId: cmd.requestId, ok: true, data: await sendInterface(guild, cmd.channelId) };
       case 'tempVoice.delete':

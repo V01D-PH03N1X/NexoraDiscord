@@ -261,4 +261,12 @@ export const EN_COMMON: Catalog = {
   'Thread gelöscht': 'Thread deleted',
   'Thread bearbeitet': 'Thread edited',
   'Bot hinzugefügt': 'Bot added',
+  'Private Kanäle für Fragen an das Team': 'Private channels for questions to the team',
+  'Ticket-Arten': 'Ticket types',
+  'Auswahlmöglichkeiten beim Öffnen eines Tickets': 'Choices when opening a ticket',
+  'Nachrichten im Ticket-Protokoll': 'Messages in the ticket transcript',
+  'So viele der neuesten Nachrichten enthält ein Protokoll':
+    'How many of the latest messages a transcript contains',
+  'Jede Ticket-Art braucht einen Namen': 'Every ticket type needs a name',
+  'Jede Ticket-Art braucht eine eigene ID': 'Every ticket type needs its own ID',
 };

@@ -689,4 +689,67 @@ export const EN_BOT: Catalog = {
   Zurück: 'Back',
   Weiter: 'Next',
   'Die Geburtstagsliste ist ausgeschaltet.': 'The birthday list is switched off.',
+  'Das Ticket in diesem Kanal bearbeiten': 'Manage the ticket in this channel',
+  'Mitglied wieder aus dem Ticket entfernen': 'Remove a member from the ticket',
+  'Ticket schließen und Protokoll ablegen': 'Close the ticket and save the transcript',
+  'Ticket übernehmen oder wieder abgeben': 'Claim the ticket or release it',
+  'Weiteres Mitglied ins Ticket holen': 'Add another member to the ticket',
+  Anliegen: 'Request',
+  'Bearbeitet von': 'Handled by',
+  'Das Protokoll konnte nicht gesendet werden. Das Ticket bleibt offen, damit nichts verloren geht.':
+    'The transcript could not be sent. The ticket stays open so nothing gets lost.',
+  'Das Ticket wird schon geschlossen.': 'The ticket is already being closed.',
+  'Das darf nur das Team.': 'Only the team can do that.',
+  'Das geht nur in einem offenen Ticket.': 'This only works in an open ticket.',
+  'Dein Ticket #{number} auf **{name}** wurde geschlossen.':
+    'Your ticket #{number} on **{name}** was closed.',
+  'Dein Ticket ist offen: {channel}': 'Your ticket is open: {channel}',
+  'Dein Ticket wird schon geöffnet.': 'Your ticket is already being opened.',
+  'Der Protokollkanal fehlt oder ich darf dort keine Dateien senden. Das Ticket bleibt offen, damit nichts verloren geht.':
+    "The transcript channel is missing or I can't send files there. The ticket stays open so nothing gets lost.",
+  'Der Ticket-Kanal wurde nicht gefunden.': 'The ticket channel was not found.',
+  'Diese Ticket-Art gibt es nicht mehr.': 'This ticket type no longer exists.',
+  'Dieses Mitglied gehört zum Team und sieht das Ticket über seine Rolle.':
+    'This member is part of the team and sees the ticket through their role.',
+  'Dieses Mitglied ist nicht auf dem Server.': 'This member is not on the server.',
+  'Dieses Mitglied kann nicht entfernt werden.': "This member can't be removed.",
+  'Dieses Ticket ist nicht mehr offen.': 'This ticket is no longer open.',
+  'Dieses Ticket kann nur das Team schließen.': 'Only the team can close this ticket.',
+  'Discord hat die Nachricht abgelehnt. Prüfe Emojis, Links und Bilder: {v}':
+    'Discord rejected the message. Check emojis, links and images: {v}',
+  'Du hast schon ein offenes Ticket: {v}': 'You already have an open ticket: {v}',
+  'Du kannst auf diesem Server keine Tickets öffnen.': "You can't open tickets on this server.",
+  'Enthält nur die neuesten {count} Nachrichten.': 'Contains only the latest {count} messages.',
+  'Es ist kein Platz für weitere Kanäle (Discord erlaubt 50 pro Kategorie). Sag bitte dem Team Bescheid.':
+    'There is no room for more channels (Discord allows 50 per category). Please let the team know.',
+  'Geschlossen von': 'Closed by',
+  'Geöffnet von {id}': 'Opened by {id}',
+  Geöffnet: 'Opened',
+  'Grund (optional)': 'Reason (optional)',
+  'Keine neue Nachricht seit {hours} Stunden.': 'No new message for {hours} hours.',
+  'Links zu Dateien laufen bei Discord nach einiger Zeit ab.':
+    'Links to files expire on Discord after a while.',
+  'Mir fehlen im Ticket-Kanal Rechte: Kanal ansehen, Nachrichten senden und Links einbetten.':
+    "I'm missing permissions in the ticket channel: View Channel, Send Messages and Embed Links.",
+  'Mir fehlen in diesem Ticket Rechte: Kanal ansehen, Kanal verwalten und Nachrichtenverlauf anzeigen.':
+    "I'm missing permissions in this ticket: View Channel, Manage Channel and Read Message History.",
+  'Mir fehlt das Recht „Kanäle verwalten“ oder „Rollen verwalten“. Sag bitte dem Team Bescheid.':
+    "I'm missing the Manage Channels or Manage Roles permission. Please let the team know.",
+  'Schalte zuerst das Modul „Tickets“ ein.': 'Turn on the Tickets module first.',
+  'Ticket geschlossen': 'Ticket closed',
+  'Ticket schließen?': 'Close ticket?',
+  'Ticket von {tag}': 'Ticket by {tag}',
+  'Worum geht es?': 'What is it about?',
+  'Wähle zuerst einen Kanal und lege mindestens eine Ticket-Art an.':
+    'Choose a channel and create at least one ticket type first.',
+  '{user} hat das Ticket abgegeben.': '{user} released the ticket.',
+  '{user} ist jetzt im Ticket.': '{user} is now in the ticket.',
+  '{user} kümmert sich schon um dieses Ticket.': '{user} is already handling this ticket.',
+  '{user} kümmert sich um dieses Ticket.': '{user} is handling this ticket.',
+  '{user} wurde aus dem Ticket entfernt.': '{user} was removed from the ticket.',
+  'Ältere Nachrichten fehlen, das Protokoll wäre sonst zu groß.':
+    'Older messages are missing, otherwise the transcript would be too large.',
+  'Öffne hier ein Ticket.': 'Open a ticket here.',
+  'Das Ticket ist geschlossen, aber ich konnte den Kanal nicht löschen. Bitte lösche ihn von Hand.':
+    "The ticket is closed, but I couldn't delete the channel. Please delete it manually.",
 };

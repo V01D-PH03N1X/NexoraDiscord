@@ -33,6 +33,15 @@ export type BotCommandMessage =
       requestId: string;
     }
   | { type: 'embed.send'; guildId: string; channelId: string; message: unknown; requestId: string }
+  | { type: 'ticket.panel'; guildId: string; requestId: string }
+  | {
+      type: 'ticket.close';
+      guildId: string;
+      ticketId: string;
+      moderatorId: string;
+      reason: string | null;
+      requestId: string;
+    }
   | { type: 'tempVoice.sendInterface'; guildId: string; channelId: string; requestId: string }
   | { type: 'tempVoice.delete'; guildId: string; channelId: string; requestId: string };
 
@@ -49,7 +58,8 @@ export type DashboardEvent =
   | { type: 'case.created'; guildId: string; caseId: number }
   | { type: 'config.updated'; guildId: string; module: string; by: string }
   | { type: 'stats.tick'; guildId: string }
-  | { type: 'suggestion.updated'; guildId: string; suggestionId: string };
+  | { type: 'suggestion.updated'; guildId: string; suggestionId: string }
+  | { type: 'ticket.updated'; guildId: string; ticketId: string };
 
 export const QUEUES = {
   punishments: 'punishments',

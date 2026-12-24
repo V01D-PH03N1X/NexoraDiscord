@@ -54,6 +54,11 @@ export default async function Privacy() {
         </li>
         <li>
           {t(
+            'Tickets: Discord-ID, Ticket-Art, deine Antwort auf die Frage beim Öffnen, Zeitpunkte, Bearbeiter und Grund des Schließens. Das Gespräch selbst speichern wir nicht. Hat der Server ein Protokoll eingerichtet, sendet der Bot es beim Schließen in den gewählten Discord-Kanal und auf Wunsch an dich.',
+          )}
+        </li>
+        <li>
+          {t(
             'Geburtstage: Tag und Monat, freiwillig auch Jahr und Zeitzone, wenn du oder die Server-Administration sie einträgt.',
           )}
         </li>

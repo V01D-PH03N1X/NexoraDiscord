@@ -128,4 +128,7 @@ export const SAME_IN_EN: readonly string[] = [
   '{dm} {delete} {silent}',
   '{upper:text} {lower:text}',
   'Emoji (optional)',
+  'Ticket',
+  'Tickets',
+  'Sticker',
 ];
