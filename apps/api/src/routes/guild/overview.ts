@@ -9,7 +9,7 @@ import {
   type OverviewDTO,
 } from '@nexora/shared';
 import type { FastifyInstance } from 'fastify';
-import { getGuildChannels, getGuildEmojis, getGuildRoles } from '../../lib/discord-data.js';
+import { getGuildChannels, getGuildEmojis, getGuildRoles, refreshGuildData } from '../../lib/discord-data.js';
 import { getEntitlements, getSettings } from '../../lib/guild-cache.js';
 import { toCaseDTO } from './moderation.js';
 
@@ -19,6 +19,7 @@ export async function guildOverviewRoutes(app: FastifyInstance) {
   /** Stammdaten für das Dashboard: Kanäle, Rollen, Emojis, Limits. */
   app.get('/meta', async (req): Promise<GuildMetaDTO> => {
     const { guildId } = req.params as { guildId: string };
+    if ((req.query as { fresh?: string }).fresh === 'true') await refreshGuildData(app, guildId);
     const [guild, channels, roles, emojis, ent, settings, flags] = await Promise.all([
       prisma.guild.findUniqueOrThrow({ where: { id: guildId } }),
       getGuildChannels(app, guildId),

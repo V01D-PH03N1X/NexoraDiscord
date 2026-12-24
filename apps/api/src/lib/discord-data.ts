@@ -49,6 +49,16 @@ export function getGuildRoles(app: FastifyInstance, guildId: string): Promise<Gu
   });
 }
 
+/**
+ * Verwirft zwischengespeicherte Kanäle und Rollen, damit gerade in Discord angelegte sofort erscheinen.
+ * Höchstens alle 5 Sekunden pro Server, damit wiederholtes Klicken Discord nicht mit Anfragen überzieht.
+ */
+export async function refreshGuildData(app: FastifyInstance, guildId: string): Promise<void> {
+  const { redis } = app.deps;
+  if (!(await redis.set(`nexora:dc:refresh:${guildId}`, '1', 'EX', 5, 'NX'))) return;
+  await redis.del(`nexora:dc:channels:${guildId}`, `nexora:dc:roles:${guildId}`);
+}
+
 export function getGuildEmojis(app: FastifyInstance, guildId: string) {
   return cached(app, `nexora:dc:emojis:${guildId}`, 300, async () =>
     (await app.deps.discord.getEmojis(guildId)).map((e) => ({

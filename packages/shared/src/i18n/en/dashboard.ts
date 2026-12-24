@@ -1486,4 +1486,560 @@ export const EN_DASHBOARD: Catalog = {
   'Kanal fehlt': 'Channel missing',
   'Wähle oben unter „Gratulation“ einen Kanal, sonst kann die Liste nicht erscheinen.':
     'Choose a channel under “Congratulations” above, otherwise the list cannot appear.',
+  // Einrichtungsassistent
+  'Manche Rollen sind ausgegraut?': 'Are some roles greyed out?',
+  'Yukora kann nur Rollen vergeben, die unter der eigenen Rolle stehen. Öffne in Discord die Servereinstellungen → Rollen und ziehe die Rolle von Yukora weiter nach oben. Lade danach unten die Kanäle und Rollen neu.':
+    'Yukora can only assign roles that are below its own role. In Discord, open Server Settings → Roles and drag the Yukora role further up. Then reload the channels and roles below.',
+  'Kanäle und Rollen neu geladen': 'Channels and roles reloaded',
+  'Neu laden fehlgeschlagen': 'Reloading failed',
+  'Kanal oder Rolle fehlt in der Auswahl?': 'Is a channel or role missing from the list?',
+  'Kanal anlegen: Klicke in Discord mit der rechten Maustaste auf eine freie Stelle der Kanalliste und wähle „Kanal erstellen“.':
+    'Create a channel: in Discord, right-click an empty spot in the channel list and choose “Create Channel”.',
+  'Rolle anlegen: Öffne in Discord die Servereinstellungen → Rollen → „Rolle erstellen“ und ziehe sie unter die Rolle von Yukora.':
+    'Create a role: in Discord, open Server Settings → Roles → “Create Role” and drag it below the Yukora role.',
+  'Kanäle & Rollen neu laden': 'Reload channels & roles',
+  'Wähle einen Kanal aus. Ohne Kanal kann das Modul nichts tun.':
+    'Choose a channel. Without a channel the module cannot do anything.',
+  'Was soll bei mehreren Warnungen passieren?': 'What should happen after several warnings?',
+  'Empfohlen: Schritt für Schritt strenger': 'Recommended: stricter step by step',
+  '3 Warnungen: 1 Stunde Timeout. 5 Warnungen: 1 Tag Timeout. 7 Warnungen: Kick vom Server.':
+    '3 warnings: 1 hour timeout. 5 warnings: 1 day timeout. 7 warnings: kick from the server.',
+  'Nichts automatisch': 'Nothing automatic',
+  'Warnungen werden nur gezählt, dein Team entscheidet selbst.':
+    'Warnings are only counted, your team decides.',
+  'Bisherige Stufen behalten': 'Keep current steps',
+  'Deine eigenen Eskalationsstufen bleiben unverändert.': 'Your own escalation steps stay unchanged.',
+  'Schon eingerichtet': 'Already set up',
+  'Neue Regeln': 'New rules',
+  'Verbotene Wörter (optional)': 'Forbidden words (optional)',
+  'Mit Enter hinzufügen. Leer lassen, wenn du keinen Wortfilter möchtest.':
+    'Press Enter to add. Leave empty if you do not want a word filter.',
+  'Höchstens 100 Zeichen': '100 characters at most',
+  'Diese Ereignisse protokollieren': 'Log these events',
+  'Rollen für neue Mitglieder': 'Roles for new members',
+  'Text auf dem Button': 'Text on the button',
+  'Leer = Name der Rolle': 'Empty = name of the role',
+  'Weitere Rolle': 'Another role',
+  'Wie schnell sollen Mitglieder aufsteigen?': 'How fast should members level up?',
+  Gemütlich: 'Relaxed',
+  '10 bis 15 XP, höchstens alle 90 Sekunden. Gut für sehr aktive Server.':
+    '10 to 15 XP, every 90 seconds at most. Good for very active servers.',
+  'Normal (empfohlen)': 'Normal (recommended)',
+  '15 bis 25 XP, höchstens einmal pro Minute.': '15 to 25 XP, once per minute at most.',
+  Schnell: 'Fast',
+  '25 bis 40 XP, höchstens alle 30 Sekunden. Gut für kleine Server.':
+    '25 to 40 XP, every 30 seconds at most. Good for small servers.',
+  'Bisherige Werte behalten': 'Keep current values',
+  'Deine eigenen XP-Einstellungen bleiben unverändert.': 'Your own XP settings stay unchanged.',
+  'Wo soll Yukora zum neuen Level gratulieren?': 'Where should Yukora congratulate members on a new level?',
+  'Dort, wo gerade geschrieben wird': 'Right where they are chatting',
+  'Persönlich und direkt sichtbar.': 'Personal and easy to see.',
+  'In einem festen Kanal': 'In a fixed channel',
+  'Hält deine Gesprächskanäle frei.': 'Keeps your chat channels tidy.',
+  'Per Direktnachricht': 'By direct message',
+  'Nur das Mitglied sieht es.': 'Only the member sees it.',
+  'Gar nicht': 'Not at all',
+  'Noch keine Belohnung. Du kannst diesen Schritt auch überspringen.':
+    'No reward yet. You can also skip this step.',
+  'Ab Level': 'From level',
+  'Belohnung hinzufügen': 'Add reward',
+  'Frühere Belohnungen behalten': 'Keep earlier rewards',
+  'Aus = Mitglieder behalten nur die Rolle ihres höchsten Levels.':
+    'Off = members only keep the role of their highest level.',
+  'Wähle einen Kanal für diese Nachricht oder schalte sie aus.':
+    'Choose a channel for this message or turn it off.',
+  'Gilt in der Zeitzone des Mitglieds, sonst in der des Servers.':
+    'Uses the member’s time zone, otherwise the server’s.',
+  'Was soll Yukora tun?': 'What should Yukora do?',
+  'Mit einer Nachricht antworten': 'Reply with a message',
+  'Mit einem Emoji reagieren': 'React with an emoji',
+  Antwort: 'Reply',
+  Montag: 'Monday',
+  Dienstag: 'Tuesday',
+  Mittwoch: 'Wednesday',
+  Donnerstag: 'Thursday',
+  Freitag: 'Friday',
+  Samstag: 'Saturday',
+  Sonntag: 'Sunday',
+  'Wie oft?': 'How often?',
+  'Jeden Tag': 'Every day',
+  'Jede Woche': 'Every week',
+  'Jeden Monat am 1.': 'Every month on the 1st',
+  Wochentag: 'Day of the week',
+  'In der Zeitzone deines Servers': 'In your server’s time zone',
+  'Worüber soll Yukora informieren?': 'What should Yukora tell you about?',
+  'Twitch-Streams': 'Twitch streams',
+  'Meldung, sobald ein Kanal live geht.': 'A message as soon as a channel goes live.',
+  'YouTube-Videos': 'YouTube videos',
+  'Meldung bei jedem neuen Video eines Kanals.': 'A message for every new video of a channel.',
+  'Meldung, wenn es Spiele gerade kostenlos gibt.': 'A message when games are free for a limited time.',
+  'Webseite oder Blog (RSS)': 'Website or blog (RSS)',
+  'Meldung bei neuen Beiträgen einer Seite mit RSS-Feed.':
+    'A message for new posts on a site with an RSS feed.',
+  'So findest du sie: Öffne den Kanal auf YouTube, klicke in der Beschreibung auf „mehr“, dann auf „Kanal teilen“ → „Kanal-ID kopieren“. Sie beginnt mit UC.':
+    'How to find it: open the channel on YouTube, click “more” in the description, then “Share channel” → “Copy channel ID”. It starts with UC.',
+  'Der Name aus der Adresse: twitch.tv/kanalname': 'The name from the address: twitch.tv/channelname',
+  'Die Adresse des Feeds, sie endet oft auf /feed oder .xml.':
+    'The address of the feed, it often ends in /feed or .xml.',
+  'Alle können den Kanal sehen und beitreten.': 'Everyone can see and join the channel.',
+  'Alle sehen den Kanal, beitreten können nur Vertraute.':
+    'Everyone sees the channel, only trusted members can join.',
+  Versteckt: 'Hidden',
+  'Nur der Besitzer und Vertraute sehen den Kanal.': 'Only the owner and trusted members see the channel.',
+  'Hier legst du die Grundlagen für deinen Server fest: in welcher Sprache Yukora spricht, welche Zeitzone gilt und wer das Dashboard bedienen darf.':
+    'Here you set the basics for your server: which language Yukora speaks, which time zone applies and who may use the dashboard.',
+  'Mit der richtigen Zeitzone kommen Geburtstagsgrüße und geplante Nachrichten zur richtigen Uhrzeit.':
+    'With the right time zone, birthday wishes and scheduled messages arrive at the right time.',
+  'Sprache und Zeitzone': 'Language and time zone',
+  'In dieser Sprache antwortet der Bot auf deinem Server. Das Dashboard kannst du unabhängig davon umstellen.':
+    'The bot replies in this language on your server. You can switch the dashboard language separately.',
+  'Farbe und Präfix': 'Colour and prefix',
+  'Die Farbe erscheint am Rand vieler Bot-Nachrichten. Das Präfix steht vor deinen selbst erstellten Befehlen, zum Beispiel !regeln. Befehle mit / funktionieren immer.':
+    'The colour appears at the edge of many bot messages. The prefix goes in front of commands you create yourself, for example !rules. Commands with / always work.',
+  Präfix: 'Prefix',
+  'Wer darf das Dashboard bedienen?': 'Who may use the dashboard?',
+  'Wer in Discord „Server verwalten“ darf, hat immer Zugriff. Hier kannst du weitere Rollen freischalten. Wähle nur Rollen, denen du vertraust: Sie können alle Einstellungen des Bots ändern.':
+    'Anyone with “Manage Server” in Discord always has access. Here you can allow more roles. Only choose roles you trust: they can change all of the bot’s settings.',
+  'Zusätzliche Rollen (optional)': 'Additional roles (optional)',
+  'Wie lange sollen Daten gespeichert bleiben?': 'How long should data be kept?',
+  'Gibt deinem Team Befehle, um Ordnung zu halten: /warn, /timeout, /kick, /ban und mehr. Jede Maßnahme wird als Fall mit Grund und Datum gespeichert.':
+    'Gives your team commands to keep order: /warn, /timeout, /kick, /ban and more. Every action is saved as a case with reason and date.',
+  'Jemand beleidigt andere. Du schreibst /warn, das Mitglied bekommt eine Nachricht, und später sieht dein Team, dass es schon eine Warnung gab.':
+    'Someone insults others. You type /warn, the member gets a message, and later your team can see that there was already a warning.',
+  'Hilfreich: ein Textkanal, den nur dein Team sehen kann.':
+    'Helpful: a text channel only your team can see.',
+  'Wo sollen Maßnahmen protokolliert werden?': 'Where should actions be logged?',
+  'In diesem Kanal erscheint jede Warnung und jede Strafe. Nimm am besten einen Kanal, den nur dein Team sieht. Ohne Kanal findest du die Fälle weiterhin im Dashboard.':
+    'Every warning and punishment appears in this channel. Ideally use one only your team can see. Without a channel you still find the cases in the dashboard.',
+  'Modlog-Kanal (empfohlen)': 'Mod log channel (recommended)',
+  'Benachrichtigung und Gründe': 'Notifications and reasons',
+  'Klare Gründe helfen allen: dem Mitglied, das die Strafe versteht, und dir, wenn du später nachsiehst.':
+    'Clear reasons help everyone: the member who understands the punishment, and you when you look it up later.',
+  'Wer ist geschützt?': 'Who is protected?',
+  'Mitglieder mit diesen Rollen kann der Bot nicht bestrafen. Trage hier dein Team ein, damit niemand sich versehentlich gegenseitig bannt.':
+    'The bot cannot punish members with these roles. Add your team here so nobody bans a teammate by accident.',
+  'Mehrere Warnungen': 'Several warnings',
+  'Yukora kann automatisch strenger werden, wenn ein Mitglied immer wieder verwarnt wird.':
+    'Yukora can automatically become stricter when a member is warned again and again.',
+  'Prüft neue Nachrichten automatisch und entfernt Spam, fremde Einladungslinks und andere unerwünschte Inhalte, auch wenn gerade niemand aus deinem Team online ist.':
+    'Checks new messages automatically and removes spam, foreign invite links and other unwanted content, even when nobody from your team is online.',
+  'Ein Fremder tritt bei und schickt überall Werbung. Yukora löscht die Nachrichten und verwarnt ihn.':
+    'A stranger joins and posts ads everywhere. Yukora deletes the messages and warns them.',
+  'Was soll verhindert werden?': 'What should be prevented?',
+  'Wähle die Regeln aus, die zu deinem Server passen. Die empfohlenen sind beim ersten Mal schon angehakt. Feineinstellungen und Regeln für Links findest du später auf der Automod-Seite.':
+    'Choose the rules that suit your server. The first time, the recommended ones are already ticked. Fine-tuning and rules for links are on the Automod page.',
+  'Wähle mindestens eine Regel. Ohne Regel prüft Automod nichts.':
+    'Choose at least one rule. Without rules Automod checks nothing.',
+  'Wie streng soll Yukora sein?': 'How strict should Yukora be?',
+  'Das gilt für die Regeln, die du gerade neu ausgewählt hast.':
+    'This applies to the rules you have just selected.',
+  'Bei einem Verstoß': 'When a rule is broken',
+  'Nur löschen': 'Only delete',
+  'Die Nachricht verschwindet, mehr nicht.': 'The message disappears, nothing else.',
+  'Löschen und verwarnen (empfohlen)': 'Delete and warn (recommended)',
+  'Die Warnung zählt zu den Warnungen aus dem Modul Moderation.':
+    'The warning counts towards the warnings of the Moderation module.',
+  'Löschen, verwarnen und stummschalten': 'Delete, warn and time out',
+  'Das Mitglied kann 10 Minuten lang nicht schreiben.': 'The member cannot write for 10 minutes.',
+  Ausnahmen: 'Exceptions',
+  'Hier greifen die Regeln nicht. Trage zum Beispiel dein Team ein oder einen Kanal, in dem Werbung erlaubt ist.':
+    'The rules do not apply here. For example, add your team or a channel where ads are allowed.',
+  'Schutz vor Raids und neuen Konten': 'Protection against raids and new accounts',
+  'Bei einem Raid treten viele Konten auf einmal bei, um zu stören. Yukora kann das erkennen. Sehr neue Discord-Konten lassen sich ebenfalls abweisen.':
+    'In a raid, many accounts join at once to cause trouble. Yukora can detect that. Very new Discord accounts can be turned away as well.',
+  'Wähle einen Kanal für den Alarm, sonst bekommt ihn niemand mit.':
+    'Choose a channel for the alert, otherwise nobody will notice it.',
+  'Löscht in ausgewählten Kanälen laufend alle Nachrichten, die älter als eine bestimmte Zeit sind.':
+    'Continuously deletes all messages older than a certain time in the channels you choose.',
+  'Im Kanal für Mitspielersuche verschwinden Gesuche nach einem Tag von selbst.':
+    'In the channel for finding teammates, requests disappear by themselves after a day.',
+  'Welcher Kanal soll aufgeräumt werden?': 'Which channel should be cleaned up?',
+  'Achtung: Gelöschte Nachrichten lassen sich nicht wiederherstellen. Auch vorhandene ältere Nachrichten werden gelöscht. Nimm deshalb keinen Kanal mit wichtigen Inhalten.':
+    'Careful: deleted messages cannot be restored. Older messages that already exist are deleted too. So do not use a channel with important content.',
+  'Was soll wann gelöscht werden?': 'What should be deleted, and when?',
+  'Möglich sind 1 Minute bis 13 Tage. Weitere Kanäle fügst du später auf der AutoPurge-Seite hinzu.':
+    'Possible values are 1 minute to 13 days. You can add more channels later on the AutoPurge page.',
+  'Nur von Mitgliedern': 'Only from members',
+  'Nur von Bots': 'Only from bots',
+  'Angepinnte Nachrichten behalten': 'Keep pinned messages',
+  'Schreibt in einen Kanal, was auf deinem Server passiert: gelöschte und bearbeitete Nachrichten, Beitritte, geänderte Rollen und vieles mehr.':
+    'Writes what happens on your server to a channel: deleted and edited messages, joins, changed roles and much more.',
+  'Jemand löscht eine Beleidigung schnell wieder. Im Log kann dein Team sie trotzdem nachlesen.':
+    'Someone quickly deletes an insult. Your team can still read it in the log.',
+  'Ein Textkanal, den nur dein Team sehen kann, und für einige Ereignisse das Recht „Audit-Log anzeigen“.':
+    'A text channel only your team can see and, for some events, the “View Audit Log” permission.',
+  'Wohin mit dem Protokoll?': 'Where should the log go?',
+  'Wähle einen Kanal, den nur dein Team sieht, denn dort erscheinen auch gelöschte Nachrichten. Später kannst du Ereignisse auf mehrere Kanäle verteilen.':
+    'Choose a channel only your team can see, because deleted messages appear there too. Later you can spread events across several channels.',
+  'Log-Kanal': 'Log channel',
+  'Was soll protokolliert werden?': 'What should be logged?',
+  'Am Anfang ist alles eingeschaltet. Wird es dir zu viel, nimm zuerst Voice heraus. Einzelne Ereignisse kannst du auf der Logging-Seite auswählen.':
+    'Everything is switched on at first. If it gets too much, remove Voice first. You can pick single events on the Logging page.',
+  'Wähle mindestens eine Gruppe aus.': 'Choose at least one group.',
+  'Was soll ignoriert werden?': 'What should be ignored?',
+  'So bleibt das Protokoll übersichtlich. Du kannst alles so lassen, wie es ist.':
+    'This keeps the log tidy. You can leave everything as it is.',
+  'Gibt neuen Mitgliedern beim Beitritt automatisch eine oder mehrere Rollen.':
+    'Automatically gives new members one or more roles when they join.',
+  'Jeder Neue bekommt sofort die Rolle „Mitglied“ und kann damit deine Kanäle sehen.':
+    'Every newcomer immediately gets the “Member” role and can see your channels.',
+  'Eine Rolle, die unter der Rolle von Yukora steht.': 'A role that is below the Yukora role.',
+  'Welche Rollen bekommen neue Mitglieder?': 'Which roles do new members get?',
+  'Nimm nur Rollen ohne besondere Rechte, denn jeder Neue erhält sie. Eine Verzögerung kannst du später auf der Autorollen-Seite einstellen.':
+    'Only use roles without special permissions, because every newcomer gets them. You can set a delay later on the Autoroles page.',
+  'Neue Bots können eine eigene Rolle bekommen, zum Beispiel „Bots“. Das ist optional.':
+    'New bots can get their own role, for example “Bots”. This is optional.',
+  'Bots erhalten die Rollen für neue Mitglieder nicht.': 'Bots do not get the roles for new members.',
+  'Rollen beim Wiederkommen': 'Roles when coming back',
+  'Verlässt jemand den Server und kommt zurück, kann Yukora die alten Rollen wiederherstellen. Praktisch auch, damit niemand eine Strafrolle durch kurzes Verlassen loswird.':
+    'If someone leaves the server and returns, Yukora can restore their old roles. This also stops people from losing a punishment role by leaving briefly.',
+  'Bisher ist nichts ausgewählt. Wähle mindestens eine Rolle oder schalte das Wiederherstellen ein.':
+    'Nothing is selected yet. Choose at least one role or turn on restoring.',
+  'Alte Rollen wiederherstellen': 'Restore old roles',
+  'Mitglieder suchen sich ihre Rollen selbst aus, indem sie unter einer Nachricht auf einen Button klicken oder ein Emoji antippen.':
+    'Members pick their own roles by clicking a button or an emoji below a message.',
+  'Unter „Welche Spiele spielst du?“ klickt jemand auf „Minecraft“ und bekommt die passende Rolle.':
+    'Below “Which games do you play?” someone clicks “Minecraft” and gets the matching role.',
+  'Rollen zum Auswählen, die unter der Rolle von Yukora stehen, und ein Textkanal.':
+    'Roles to choose from that are below the Yukora role, and a text channel.',
+  'Möchtest du jetzt eine Nachricht zur Rollenauswahl erstellen?':
+    'Do you want to create a role selection message now?',
+  'Mitglieder können sich erst Rollen aussuchen, wenn du eine Nachricht erstellt hast.':
+    'Members can only pick roles once you have created a message.',
+  'Die Nachricht': 'The message',
+  'Yukora schickt diese Nachricht in den Kanal. Darunter erscheinen gleich deine Rollen.':
+    'Yukora sends this message to the channel. Your roles will appear below it.',
+  'Gib einen Titel oder einen Text ein.': 'Enter a title or a text.',
+  'Die Rollen': 'The roles',
+  'Füge jede Rolle hinzu, die man sich aussuchen darf. Nimm keine Rollen mit Rechten für dein Team.':
+    'Add every role people may choose. Do not use roles with permissions for your team.',
+  'Wähle in jeder Zeile eine Rolle oder entferne die Zeile.': 'Choose a role in every row or remove the row.',
+  'Für Reaktionen braucht jede Rolle ein Emoji.': 'For reactions, every role needs an emoji.',
+  'Womit wird ausgewählt?': 'How do members choose?',
+  'Buttons (empfohlen)': 'Buttons (recommended)',
+  'Gut lesbar, Emojis sind nicht nötig.': 'Easy to read, emojis are not needed.',
+  'Klassisch: Emoji unter der Nachricht.': 'The classic way: emojis below the message.',
+  'Wie viele Rollen darf man wählen?': 'How many roles may members choose?',
+  'Für Farben oder Altersgruppen passt eine Rolle, für Spiele oder Interessen beliebig viele.':
+    'For colours or age groups one role fits, for games or interests any number.',
+  Auswahl: 'Selection',
+  'Beliebig viele': 'Any number',
+  'Ein weiterer Klick entfernt die Rolle wieder.': 'Clicking again removes the role.',
+  'Nur eine': 'Only one',
+  'Eine neue Wahl ersetzt die bisherige Rolle.': 'A new choice replaces the previous role.',
+  'Nur hinzufügen': 'Only add',
+  'Zum Beispiel für „Ich akzeptiere die Regeln“. Die Rolle bleibt dauerhaft.':
+    'For example for “I accept the rules”. The role stays permanently.',
+  'Begrüßt neue Mitglieder mit einer eigenen Nachricht und verabschiedet sie auf Wunsch auch.':
+    'Welcomes new members with your own message and says goodbye if you like.',
+  '„Willkommen @Alex! Du bist Mitglied Nr. 128. Schau zuerst in #regeln vorbei.“':
+    '“Welcome @Alex! You are member no. 128. Have a look at #rules first.”',
+  'Ein Textkanal für die Begrüßung.': 'A text channel for the welcome message.',
+  'Begrüßung im Kanal': 'Welcome message in the channel',
+  'Begriffe in geschweiften Klammern ersetzt Yukora automatisch, {user(mention)} zum Beispiel durch den Namen des neuen Mitglieds. Über dem Textfeld findest du weitere Variablen, Kanäle und Emojis.':
+    'Yukora automatically replaces terms in curly brackets, {user(mention)} for example with the new member’s name. Above the text field you find more variables, channels and emojis.',
+  'Yukora kann neue Mitglieder zusätzlich privat anschreiben, zum Beispiel mit den wichtigsten Regeln.':
+    'Yukora can also write to new members privately, for example with the most important rules.',
+  'Klappt nur, wenn das Mitglied Direktnachrichten erlaubt.':
+    'Only works if the member allows direct messages.',
+  'Zeigt an, wenn jemand den Server verlässt.': 'Shows when someone leaves the server.',
+  'Optional. Viele Server lassen das weg oder nutzen einen Teamkanal.':
+    'Optional. Many servers leave this out or use a team channel.',
+  'Banns ankündigen': 'Announce bans',
+  'Macht öffentlich, wenn jemand gebannt wurde.': 'Makes it public when someone has been banned.',
+  'Optional. Für dein Team reicht meist das Modlog.':
+    'Optional. For your team the mod log is usually enough.',
+  'Mitglieder reichen mit /suggest Ideen ein, und alle stimmen per Button darüber ab.':
+    'Members submit ideas with /suggest and everyone votes with buttons.',
+  'Jemand schlägt einen Filmabend vor. 14 stimmen dafür, dein Team nimmt den Vorschlag an.':
+    'Someone suggests a movie night. 14 vote for it, your team accepts the suggestion.',
+  'Ein Textkanal für die Vorschläge.': 'A text channel for the suggestions.',
+  'Wo erscheinen Vorschläge?': 'Where do suggestions appear?',
+  'Am besten ein eigener Kanal, in dem Mitglieder nicht selbst schreiben können.':
+    'Ideally a separate channel where members cannot write themselves.',
+  'Wer entscheidet?': 'Who decides?',
+  'Wer „Server verwalten“ darf, kann immer entscheiden. Hier kannst du weitere Rollen dazunehmen.':
+    'Anyone with “Manage Server” can always decide. Here you can add more roles.',
+  'Optional: Kanal, in dem jede Entscheidung festgehalten wird.':
+    'Optional: channel where every decision is recorded.',
+  Feinheiten: 'Fine-tuning',
+  'Die Voreinstellungen passen für die meisten Server.': 'The defaults suit most servers.',
+  'Jeder Vorschlag bekommt einen eigenen Thread zum Diskutieren.':
+    'Every suggestion gets its own thread for discussion.',
+  'Sammelt die beliebtesten Nachrichten deines Servers. Bekommt eine Nachricht genug Sterne, erscheint sie in einem eigenen Kanal.':
+    'Collects the most popular messages of your server. When a message gets enough stars, it appears in its own channel.',
+  'Ein lustiger Spruch bekommt drei ⭐ und landet in der Ruhmeshalle.':
+    'A funny line gets three ⭐ and lands in the hall of fame.',
+  'Ein Textkanal für die besten Nachrichten.': 'A text channel for the best messages.',
+  'Wo landen die besten Nachrichten?': 'Where do the best messages go?',
+  'Nimm einen eigenen Kanal, in dem nur Yukora schreibt.': 'Use a separate channel where only Yukora writes.',
+  'Ab wann ist eine Nachricht beliebt?': 'When is a message popular?',
+  'Für kleine Server passen 3 Reaktionen, für große eher 5 bis 10.':
+    '3 reactions suit small servers, 5 to 10 suit large ones.',
+  'Nötige Reaktionen': 'Reactions needed',
+  'Hält eine wichtige Nachricht immer ganz unten im Kanal, auch wenn darüber weitergeschrieben wird.':
+    'Keeps an important message at the very bottom of the channel, even while people keep writing.',
+  'Unter dem Bilderkanal steht immer: „Bitte nur Bilder posten, reden könnt ihr in #allgemein.“':
+    'The picture channel always ends with: “Please only post pictures, you can chat in #general.”',
+  'Möchtest du jetzt eine Sticky Message anlegen?': 'Do you want to create a sticky message now?',
+  'Es passiert erst etwas, wenn du eine Sticky Message anlegst.':
+    'Nothing happens until you create a sticky message.',
+  'In welchem Kanal?': 'In which channel?',
+  'Yukora löscht die alte Nachricht und schickt sie unten neu. Bei einem höheren Wert passiert das seltener, das ist in belebten Kanälen angenehmer.':
+    'Yukora deletes the old message and sends it again at the bottom. With a higher value this happens less often, which is nicer in busy channels.',
+  'Neu senden nach so vielen Nachrichten': 'Send again after this many messages',
+  'Was soll dort stehen?': 'What should it say?',
+  'Halte dich kurz, die Nachricht ist immer im Blick.': 'Keep it short, the message is always in view.',
+  'Mitglieder sammeln beim Schreiben Erfahrungspunkte (XP) und steigen im Level auf. Mit /rank sehen sie ihren Stand, mit /leaderboard die Bestenliste.':
+    'Members earn experience points (XP) by writing and level up. With /rank they see their progress, with /leaderboard the ranking.',
+  'Wer Level 10 erreicht, bekommt automatisch die Rolle „Stammgast“.':
+    'Anyone who reaches level 10 automatically gets the “Regular” role.',
+  Tempo: 'Speed',
+  'Zwischen zwei Belohnungen liegt eine Pause, damit sich Spammen nicht lohnt.':
+    'There is a pause between two rewards so that spamming does not pay off.',
+  'Glückwunsch zum Aufstieg': 'Congratulations on levelling up',
+  'Den Text kannst du frei ändern. {level} wird durch das neue Level ersetzt.':
+    'You can change the text freely. {level} is replaced by the new level.',
+  'Wähle den Kanal für die Glückwünsche.': 'Choose the channel for the congratulations.',
+  'Rollen als Belohnung': 'Roles as a reward',
+  'Vergib ab einem bestimmten Level automatisch eine Rolle. Das motiviert zum Mitmachen.':
+    'Automatically give a role from a certain level. That motivates people to join in.',
+  'Wo gibt es keine XP?': 'Where is there no XP?',
+  'Schließe zum Beispiel Kanäle für Bot-Befehle oder Spam aus.':
+    'For example, exclude channels for bot commands or spam.',
+  'Mitglieder bekommen eigene Sprachkanäle, wenn sie sie brauchen. Ist der Kanal leer, verschwindet er wieder. Den Kanal steuern sie selbst über Buttons oder /voice.':
+    'Members get their own voice channels when they need them. Once empty, the channel disappears again. They control it themselves with buttons or /voice.',
+  'Alex betritt „➕ Kanal erstellen“, landet sofort in „Alex’ Kanal“ und stellt ein Limit von 4 Personen ein.':
+    'Alex joins “➕ Create channel”, immediately lands in “Alex’s channel” and sets a limit of 4 people.',
+  'Ein Sprachkanal als Lobby, zum Beispiel mit dem Namen „➕ Kanal erstellen“.':
+    'A voice channel as a lobby, for example named “➕ Create channel”.',
+  'Die Lobby': 'The lobby',
+  'Wer diesen Sprachkanal betritt, bekommt einen eigenen Kanal und wird dorthin verschoben.':
+    'Anyone who joins this voice channel gets their own channel and is moved there.',
+  'Wähle einen Sprachkanal, der als Lobby dient.': 'Choose a voice channel to use as the lobby.',
+  'Kategorie für neue Kanäle': 'Category for new channels',
+  'Die neuen Kanäle': 'The new channels',
+  'So startet jeder Kanal. Der Besitzer kann alles später selbst ändern.':
+    'Every channel starts like this. The owner can change everything later.',
+  '{user(name)} wird durch den Namen des Mitglieds ersetzt.':
+    '{user(name)} is replaced by the member’s name.',
+  Komfort: 'Convenience',
+  'Name, Limit und Privatsphäre gelten beim nächsten Mal wieder.':
+    'Name, limit and privacy apply again next time.',
+  'Wer den Warteraum betritt, bittet um Einlass.': 'Anyone who joins the waiting room asks to be let in.',
+  'Geht der Besitzer, übernimmt das nächste Mitglied.': 'If the owner leaves, the next member takes over.',
+  'Sorgt in ausgewählten Sprachkanälen dafür, dass alle ihre Kamera anhaben. Wer sie zu lange aus lässt, wird getrennt.':
+    'Makes sure everyone has their camera on in the voice channels you choose. Anyone who leaves it off for too long is disconnected.',
+  'In der Lerngruppe sind alle mit Kamera dabei, niemand hört heimlich mit.':
+    'In the study group everyone is on camera, nobody listens in secretly.',
+  'Ein Sprachkanal, in dem Mitglieder das Recht „Video“ haben.':
+    'A voice channel where members have the “Video” permission.',
+  'In welchen Kanälen gilt Kamerapflicht?': 'In which channels is the camera required?',
+  'Weise am besten schon im Kanalnamen darauf hin, zum Beispiel „📷 Nur mit Kamera“.':
+    'Ideally mention it in the channel name, for example “📷 Camera only”.',
+  'Wie lange darf die Kamera aus sein?': 'How long may the camera be off?',
+  'Möglich sind 30 Sekunden bis 1 Stunde. 5 Minuten sind ein guter Anfang.':
+    'Possible values are 30 seconds to 1 hour. 5 minutes is a good start.',
+  'Kurze Erinnerung im Chat des Sprachkanals': 'Short reminder in the voice channel’s chat',
+  'Mitglieder tragen mit /birthday set ihren Geburtstag ein, und Yukora gratuliert am richtigen Tag.':
+    'Members add their birthday with /birthday set, and Yukora congratulates them on the right day.',
+  'Um 9 Uhr schreibt Yukora: „🎂 Alles Gute zum Geburtstag, @Alex!“':
+    'At 9 a.m. Yukora writes: “🎂 Happy birthday, @Alex!”',
+  'Ein Textkanal für die Glückwünsche.': 'A text channel for the birthday wishes.',
+  'Wo soll gratuliert werden?': 'Where should Yukora congratulate?',
+  'Im selben Kanal kann auch eine Liste aller Geburtstage stehen. Sie bleibt immer ganz unten und aktualisiert sich von selbst.':
+    'The same channel can also show a list of all birthdays. It always stays at the bottom and updates itself.',
+  'Mit Knöpfen zum Durchblättern': 'With buttons to turn pages',
+  'Der Glückwunsch': 'The birthday message',
+  '{age} zeigt das neue Alter, wenn das Mitglied sein Geburtsjahr angegeben hat.':
+    '{age} shows the new age if the member has entered their year of birth.',
+  'Geburtstagsrolle und Angaben': 'Birthday role and details',
+  'Eine besondere Rolle hebt das Geburtstagskind einen Tag lang hervor. Das ist optional.':
+    'A special role highlights the birthday member for a day. This is optional.',
+  'Wähle einen Kanal oder eine Geburtstagsrolle, sonst passiert am Geburtstag nichts.':
+    'Choose a channel or a birthday role, otherwise nothing happens on the birthday.',
+  'Erstelle eigene Befehle mit festen Antworten. Praktisch für alles, was ständig gefragt wird.':
+    'Create your own commands with fixed replies. Handy for everything people keep asking.',
+  'Jemand schreibt !regeln, und Yukora antwortet mit euren Serverregeln.':
+    'Someone types !rules, and Yukora replies with your server rules.',
+  'Möchtest du jetzt einen eigenen Befehl anlegen?': 'Do you want to create your own command now?',
+  'Eigene Befehle kannst du jederzeit später anlegen.': 'You can create your own commands at any time later.',
+  'Wie heißt der Befehl?': 'What is the command called?',
+  'Mitglieder schreiben davor das Präfix aus den Einstellungen, zum Beispiel !regeln. Gib den Namen hier ohne Präfix ein.':
+    'Members type the prefix from the settings in front of it, for example !rules. Enter the name here without the prefix.',
+  'Erlaubt sind 1 bis 32 Zeichen: Kleinbuchstaben, Zahlen, - und _':
+    'Allowed are 1 to 32 characters: lowercase letters, numbers, - and _',
+  regeln: 'rules',
+  'Was antwortet Yukora?': 'What does Yukora reply?',
+  'Du kannst Text formatieren, Kanäle verlinken und Emojis einfügen. Auf der Seite Custom Commands geht noch mehr, zum Beispiel zufällige Antworten.':
+    'You can format text, link channels and insert emojis. The Custom Commands page offers even more, for example random replies.',
+  'Gib eine Antwort ein.': 'Enter a reply.',
+  'Yukora reagiert von selbst, wenn ein bestimmtes Wort fällt. Anders als bei Befehlen braucht es kein Präfix.':
+    'Yukora reacts by itself when a certain word is used. Unlike commands, no prefix is needed.',
+  'Schreibt jemand „server ip“, antwortet Yukora mit der Adresse eures Spielservers.':
+    'When someone types “server ip”, Yukora replies with the address of your game server.',
+  'Möchtest du jetzt einen Trigger anlegen?': 'Do you want to create a trigger now?',
+  'Es passiert erst etwas, wenn du einen Trigger anlegst.': 'Nothing happens until you create a trigger.',
+  'Worauf soll Yukora achten?': 'What should Yukora look out for?',
+  'Wähle ein Wort, das nicht ständig fällt, sonst wird es schnell zu viel.':
+    'Choose a word that is not used all the time, otherwise it quickly becomes too much.',
+  'Gib ein Wort oder einen Satz ein.': 'Enter a word or a sentence.',
+  'Wort oder Satz': 'Word or sentence',
+  'Wann reagieren?': 'When to react?',
+  'Wenn es irgendwo in der Nachricht vorkommt': 'When it appears anywhere in the message',
+  'Wenn die Nachricht damit beginnt': 'When the message starts with it',
+  'Nur wenn die Nachricht genau so lautet': 'Only when the message is exactly this',
+  'Die Reaktion': 'The reaction',
+  'Zwischen zwei Reaktionen liegen mindestens 10 Sekunden. Auf der Trigger-Seite kannst du das ändern.':
+    'There are at least 10 seconds between two reactions. You can change that on the Triggers page.',
+  'Gib eine Antwort oder ein Emoji ein.': 'Enter a reply or an emoji.',
+  'Mitglieder lassen sich mit /remind an etwas erinnern. Einzustellen gibt es hier nichts, es funktioniert sofort.':
+    'Members can be reminded of something with /remind. There is nothing to set up here, it works right away.',
+  '„Erinnere mich in 2 Stunden daran, die Pizza zu bestellen.“': '“Remind me in 2 hours to order the pizza.”',
+  'Yukora schickt Nachrichten automatisch zu festen Zeiten, einmalig oder regelmäßig.':
+    'Yukora sends messages automatically at fixed times, once or regularly.',
+  'Jeden Freitag um 18 Uhr erinnert Yukora an den gemeinsamen Spieleabend.':
+    'Every Friday at 6 p.m. Yukora reminds everyone of the game night.',
+  'Ein Textkanal für die Ankündigung.': 'A text channel for the announcement.',
+  'Möchtest du jetzt eine geplante Nachricht anlegen?': 'Do you want to create a scheduled message now?',
+  'Es passiert erst etwas, wenn du eine Nachricht planst.': 'Nothing happens until you schedule a message.',
+  'Wann und wo?': 'When and where?',
+  'Einmalige Nachrichten und besondere Rhythmen kannst du später auf der Seite „Geplante Nachrichten“ anlegen.':
+    'You can create one-time messages and special schedules later on the “Scheduled Messages” page.',
+  'Gib eine Uhrzeit an.': 'Enter a time.',
+  'Der Name ist nur für dich, damit du die Nachricht im Dashboard wiederfindest.':
+    'The name is only for you, so you can find the message again in the dashboard.',
+  'Gib einen Namen ein.': 'Enter a name.',
+  'Meldet Neuigkeiten aus dem Netz: Twitch-Streams, YouTube-Videos, kostenlose Spiele oder Beiträge einer Webseite.':
+    'Reports news from the web: Twitch streams, YouTube videos, free games or posts from a website.',
+  'Geht euer Streamer live, weiß es ein paar Minuten später der ganze Server.':
+    'When your streamer goes live, the whole server knows a few minutes later.',
+  'Ein Textkanal für die Meldungen.': 'A text channel for the messages.',
+  'Möchtest du jetzt einen Feed anlegen?': 'Do you want to create a feed now?',
+  'Es passiert erst etwas, wenn du einen Feed anlegst.': 'Nothing happens until you create a feed.',
+  'Die Quelle': 'The source',
+  'Yukora schaut alle paar Minuten nach, ob es etwas Neues gibt.':
+    'Yukora checks for something new every few minutes.',
+  'Die Meldung': 'The message for new posts',
+  'Ohne eigenen Text verwendet Yukora eine fertige Meldung mit Titel und Link.':
+    'Without your own text, Yukora uses a ready-made message with title and link.',
+  'Optional: Diese Rolle wird bei jeder Meldung angepingt.':
+    'Optional: this role is pinged with every message.',
+  'Eigener Text (optional)': 'Your own text (optional)',
+  'Spiele und Spaßbefehle für zwischendurch, von /tictactoe über /poll bis /hug.':
+    'Games and fun commands for in between, from /tictactoe and /poll to /hug.',
+  'Mit /poll fragst du, welcher Film heute läuft, und alle stimmen ab.':
+    'With /poll you ask which movie to watch tonight, and everyone votes.',
+  'Welche Befehle sollen da sein?': 'Which commands should be available?',
+  'Alle sind eingeschaltet. Schalte aus, was nicht zu deinem Server passt.':
+    'All are switched on. Turn off what does not suit your server.',
+  'Raids erkennen': 'Detect raids',
+  'Schlägt an, wenn in kurzer Zeit sehr viele Konten beitreten.':
+    'Triggers when a very large number of accounts join in a short time.',
+  'innerhalb von (Sekunden)': 'within (seconds)',
+  'Was soll dann passieren?': 'What should happen then?',
+  'Nur Alarm (empfohlen)': 'Only alert (recommended)',
+  'Dein Team bekommt eine Meldung und entscheidet selbst.':
+    'Your team gets a message and decides what to do.',
+  'Neue Konten stummschalten': 'Time out new accounts',
+  'Neue Konten kicken': 'Kick new accounts',
+  'Neue Konten bannen': 'Ban new accounts',
+  'Kanal für den Alarm': 'Channel for the alert',
+  'Sehr neue Konten abweisen': 'Turn away very new accounts',
+  'Trifft auch echte Menschen, die Discord gerade erst entdeckt haben.':
+    'This also affects real people who have only just discovered Discord.',
+  'Mindestalter des Kontos (Tage)': 'Minimum account age (days)',
+  Willkommen: 'Welcome',
+  Fertig: 'Done',
+  'Schön, dass du da bist! Dieser Assistent geht mit dir alle Funktionen von Yukora durch. Du erfährst, was jede Funktion macht, entscheidest, ob du sie nutzen möchtest, und richtest sie gleich ein.':
+    'Great to have you here! This assistant takes you through all of Yukora’s features. You learn what each feature does, decide whether you want to use it, and set it up right away.',
+  'Jede Funktion wird einzeln gespeichert. Du kannst jederzeit aufhören und später weitermachen.':
+    'Every feature is saved on its own. You can stop at any time and continue later.',
+  'Du kannst Schritte überspringen oder in der Liste direkt zu einer Funktion springen.':
+    'You can skip steps or jump straight to a feature in the list.',
+  'Was schon eingerichtet ist, bleibt erhalten. Du findest den Assistenten immer im Menü unter „Allgemein“.':
+    'Whatever is already set up stays as it is. You always find the assistant in the menu under “General”.',
+  'Yukora kann noch keine Rollen vergeben': 'Yukora cannot assign any roles yet',
+  'Die Rolle von Yukora steht ganz unten. Öffne in Discord die Servereinstellungen → Rollen und ziehe sie über die Rollen, die Yukora vergeben soll. Das brauchst du für Autorollen, Reaction Roles und Level-Belohnungen.':
+    'The Yukora role is at the very bottom. In Discord, open Server Settings → Roles and drag it above the roles Yukora should assign. You need this for autoroles, reaction roles and level rewards.',
+  'Los geht’s': 'Let’s go',
+  'Lege fest, wer welchen Befehl in welchem Kanal nutzen darf.':
+    'Decide who may use which command in which channel.',
+  'Gestalte schöne Nachrichten mit Farbe und Bildern und schicke sie in einen Kanal.':
+    'Design nice messages with colour and pictures and send them to a channel.',
+  'Übernimm Einstellungen, wenn du vorher einen anderen Bot genutzt hast.':
+    'Bring over your settings if you used a different bot before.',
+  'Gib dem Bot auf deinem Server einen eigenen Auftritt (Premium Plus).':
+    'Give the bot its own look on your server (Premium Plus).',
+  'Höhere Limits und zusätzliche Funktionen im Überblick.':
+    'Higher limits and additional features at a glance.',
+  'Geschafft! Deine Einstellungen sind gespeichert und sofort aktiv. Probiere am besten gleich in Discord aus, ob alles so läuft, wie du es dir vorstellst.':
+    'Done! Your settings are saved and active right away. It is best to try them out in Discord now and see if everything works the way you want.',
+  'Das nutzt du': 'You are using',
+  'Das ist ausgeschaltet': 'Turned off',
+  Nichts: 'Nothing',
+  'Was es sonst noch gibt': 'What else there is',
+  'Das Limit deines Tarifs ist erreicht. Vorhandene Einträge kannst du auf der Modulseite ändern.':
+    'You have reached your plan’s limit. You can change existing entries on the module page.',
+  'Vorhandene Einträge: {n}. Sie bleiben unverändert.': 'Existing entries: {n}. They stay unchanged.',
+  'Deine Wahl': 'Your choice',
+  'Ja, jetzt anlegen': 'Yes, create one now',
+  'Nein, nur das Modul einschalten': 'No, just turn on the module',
+  '{v} ist ausgeschaltet': '{v} is turned off',
+  'Dein Tarif erlaubt {limit} Einträge, {n} gibt es schon. Wähle weniger aus.':
+    'Your plan allows {limit} entries, {n} already exist. Select fewer.',
+  '{v} ist eingerichtet und aktiv': '{v} is set up and active',
+  'Das hat noch nicht geklappt': 'That did not work yet',
+  'Beispiel:': 'Example:',
+  'Das brauchst du:': 'What you need:',
+  'In deinem Tarif nicht enthalten': 'Not included in your plan',
+  'Diese Funktion gehört zu Premium. Du kannst sie jetzt überspringen und später einrichten.':
+    'This feature is part of Premium. You can skip it now and set it up later.',
+  'Der Betreiber hat diese Funktion gerade abgeschaltet. Schau später noch einmal vorbei.':
+    'The operator has currently turned off this feature. Please check back later.',
+  Einrichten: 'Set up',
+  'Möchtest du diese Funktion nutzen?': 'Do you want to use this feature?',
+  'Ja, nutzen': 'Yes, use it',
+  'Nein, ausschalten': 'No, turn it off',
+  'Nein, nicht nutzen': 'No, do not use it',
+  'So lassen und weiter': 'Leave as is and continue',
+  'Später entscheiden': 'Decide later',
+  '{module}: Schritt {n} von {total}': '{module}: step {n} of {total}',
+  'Alle weiteren Einstellungen findest du später im Menü unter „{v}“.':
+    'You find all other settings later in the menu under “{v}”.',
+  'Speichern und aktivieren': 'Save and activate',
+  'Einträge konnten nicht geladen werden': 'Entries could not be loaded',
+  '{n} von {total}': '{n} of {total}',
+  Einrichtungsassistent: 'Setup assistant',
+  'Schritt für Schritt durch alle Funktionen. Du kannst jederzeit zurückkommen.':
+    'Step by step through all features. You can come back at any time.',
+  Fortschritt: 'Progress',
+  'Schritte der Einrichtung': 'Setup steps',
+  'Alle Schritte anzeigen': 'Show all steps',
+  'Willkommen bei Yukora': 'Welcome to Yukora',
+  'Alles eingerichtet': 'All set',
+  'Eingaben verwerfen?': 'Discard your input?',
+  'Deine Eingaben in diesem Schritt sind noch nicht gespeichert.':
+    'Your input in this step has not been saved yet.',
+  'Einrichtungsassistent öffnen': 'Open setup assistant',
+  'Neu hier? Richte Yukora Schritt für Schritt ein': 'New here? Set up Yukora step by step',
+  'Der Assistent erklärt jede Funktion und hilft dir bei allen Einstellungen.':
+    'The assistant explains every feature and helps you with all settings.',
+  'Einrichtung starten': 'Start setup',
+  'Abgeschlossene Moderationsfälle, Notizen des Teams, Statistiken und das Audit-Log werden nach dieser Zeit automatisch gelöscht. 0 bedeutet: Sie bleiben dauerhaft gespeichert.':
+    'Closed moderation cases, team notes, statistics and the audit log are deleted automatically after this time. 0 means they are kept permanently.',
+  'Such dir unten aus, welche Rollen du haben möchtest.': 'Pick the roles you would like below.',
+  'Umzug von einem anderen Bot': 'Moving from another bot',
+  'In diesem Kanal aufräumen': 'Clean up this channel',
+  'Schalte das Aufräumen ein, sonst wird nichts gelöscht.':
+    'Turn on the clean-up, otherwise nothing is deleted.',
+  'Neue Mitglieder im Kanal begrüßen': 'Welcome new members in the channel',
+  'Alle Nachrichten sind ausgeschaltet. Schalte mindestens eine ein.':
+    'All messages are turned off. Turn on at least one.',
+  'Ein Textfeld ist noch leer oder zu kurz.': 'A text field is still empty or too short.',
+  'Ein Text ist zu lang. Erlaubt sind höchstens {n} Zeichen.':
+    'A text is too long. At most {n} characters are allowed.',
+  'Eine Zahl ist zu klein. Erlaubt ist mindestens {n}.': 'A number is too small. The minimum is {n}.',
+  'Eine Zahl ist zu groß. Erlaubt ist höchstens {n}.': 'A number is too large. The maximum is {n}.',
+  'Eine Angabe fehlt oder ist ungültig.': 'Something is missing or invalid.',
 };

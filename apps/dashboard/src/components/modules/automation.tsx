@@ -497,7 +497,7 @@ interface FeedRow extends FeedInput {
   lastError: string | null;
 }
 
-const FEED_LABEL: Record<
+export const FEED_LABEL: Record<
   FeedInput['type'],
   { label: string; source: string; placeholder: string; help: string }
 > = {

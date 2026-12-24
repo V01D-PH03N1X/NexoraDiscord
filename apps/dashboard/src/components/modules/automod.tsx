@@ -130,7 +130,7 @@ const ACTION_LABEL: Record<AutomodAction['type'], string> = {
   alert: 'Alarm an Kanal',
 };
 
-function newRule(type: AutomodRuleType): AutomodRuleInput {
+export function newRule(type: AutomodRuleType): AutomodRuleInput {
   return {
     name: t(RULE_META[type].label),
     enabled: true,

@@ -29,6 +29,7 @@ import {
   TrendingUp,
   type LucideIcon,
   UserPlus,
+  Wand2,
   Zap,
 } from 'lucide-react';
 
@@ -45,6 +46,7 @@ export const NAV: { section: string; items: NavItem[] }[] = [
     section: 'Allgemein',
     items: [
       { slug: '', label: 'Übersicht', icon: LayoutDashboard },
+      { slug: 'setup', label: 'Einrichtungsassistent', icon: Wand2 },
       { slug: 'settings', label: 'Einstellungen', icon: Settings, module: 'general' },
       { slug: 'commands', label: 'Befehle & Rechte', icon: TerminalSquare },
       { slug: 'import', label: 'Umzug von Carl-bot', icon: Import },

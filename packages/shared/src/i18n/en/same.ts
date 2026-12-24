@@ -127,4 +127,5 @@ export const SAME_IN_EN: readonly string[] = [
   '{count} Overrides',
   '{dm} {delete} {silent}',
   '{upper:text} {lower:text}',
+  'Emoji (optional)',
 ];

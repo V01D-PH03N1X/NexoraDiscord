@@ -263,6 +263,8 @@ export function TagInput({
   max = 500,
   className,
   validate,
+  id,
+  'aria-describedby': describedBy,
 }: {
   value: string[];
   onChange: (v: string[]) => void;
@@ -270,6 +272,9 @@ export function TagInput({
   max?: number;
   className?: string;
   validate?: (v: string) => string | null;
+  /** Von `Field` gesetzt, damit Beschriftung und Eingabefeld verbunden sind. */
+  id?: string;
+  'aria-describedby'?: string;
 }) {
   const [draft, setDraft] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
@@ -308,6 +313,8 @@ export function TagInput({
           </span>
         ))}
         <input
+          id={id}
+          aria-describedby={describedBy}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {

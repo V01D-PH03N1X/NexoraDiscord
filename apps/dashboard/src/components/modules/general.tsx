@@ -5,7 +5,7 @@ import { Field, NumberInput, RoleMultiSelect } from '@/components/forms/fields';
 import { ModuleConfigForm, PageHeader, Section } from './page';
 import { LOCALE_NAMES, LOCALES, t } from '@nexora/shared';
 
-const TIMEZONES =
+export const TIMEZONES =
   typeof Intl.supportedValuesOf === 'function'
     ? Intl.supportedValuesOf('timeZone')
     : ['Europe/Berlin', 'UTC'];

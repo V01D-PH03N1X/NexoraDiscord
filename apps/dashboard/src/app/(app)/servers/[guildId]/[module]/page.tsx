@@ -26,10 +26,12 @@ import { CasesPage, ModerationSettings } from '@/components/modules/moderation';
 import { ReactionRolesPage } from '@/components/modules/reaction-roles';
 import { TempVoicePage } from '@/components/modules/temp-voice';
 import { WelcomePage } from '@/components/modules/welcome';
+import { SetupPage } from '@/components/setup/wizard';
 import { t } from '@nexora/shared';
 
 /** Zuordnung Navigationspfad → Seite (siehe components/layout/nav.ts). */
 const PAGES: Record<string, ComponentType> = {
+  setup: SetupPage,
   settings: GeneralSettings,
   commands: CommandsPage,
   import: ImportPage,

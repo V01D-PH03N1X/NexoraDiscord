@@ -20,6 +20,7 @@ import {
 import { TIER_LABEL } from '@/components/layout/nav';
 import { PageHeader } from '@/components/modules/page';
 import { CaseTypeBadge } from '@/components/modules/case-badge';
+import { SetupBanner } from '@/components/setup/wizard';
 import { useGuild } from '@/hooks/use-guild';
 import { api, errorMessage } from '@/lib/api';
 
@@ -99,6 +100,7 @@ export default function OverviewPage() {
           </div>
         }
       />
+      <SetupBanner />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Stat icon={Users} label={t('Mitglieder')} value={fmt.format(d.memberCount)} />
         <Stat icon={Activity} label={t('Nachrichten (Zeitraum)')} value={fmt.format(sum('messages'))} />

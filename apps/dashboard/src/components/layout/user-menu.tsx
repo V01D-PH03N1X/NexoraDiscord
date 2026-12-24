@@ -79,7 +79,7 @@ export function UserMenu() {
         aria-expanded={open}
       >
         <img src={me.avatarUrl} alt="" className="size-7 rounded-full" />
-        <span className="hidden text-sm font-medium sm:inline">{me.globalName ?? me.username}</span>
+        <span className="sr-only text-sm font-medium sm:not-sr-only">{me.globalName ?? me.username}</span>
       </button>
       {open && (
         <div
