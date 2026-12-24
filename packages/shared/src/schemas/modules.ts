@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CARD_BACKGROUNDS } from '../cards.js';
 import { hexColor, messageTemplateSchema, snowflake, snowflakeList, timezone } from './common.js';
 
 /** Alle konfigurierbaren Module mit Metadaten für Dashboard und Bot. */
@@ -25,6 +26,8 @@ export const MODULE_KEYS = [
   'counting',
   'quiz',
   'statChannels',
+  'lfg',
+  'qotd',
   'backups',
   'feeds',
   'reminders',
@@ -175,15 +178,31 @@ export const autorolesConfigSchema = z.object({
     .default({ enabled: false, roleIds: [], excludedRoleIds: [] }),
 });
 
+/** Aussehen einer Bildkarte. Das eigene Bild (`image`) liegt in einer eigenen Tabelle. */
+const cardDesign = {
+  background: z.enum(CARD_BACKGROUNDS).default('aurora'),
+  /** null = Farbe der Vorlage */
+  accent: hexColor.nullable().default(null),
+};
+
 const welcomeMessageSchema = z.object({
   id: z.string().min(1).max(40),
   enabled: z.boolean().default(true),
   channelId: snowflake,
   message: messageTemplateSchema,
+  /** Willkommenskarte als Bild anhängen. */
+  card: z.boolean().default(false),
 });
 
 export const welcomeConfigSchema = z.object({
   messages: z.array(welcomeMessageSchema).max(10).default([]),
+  card: z
+    .object({
+      ...cardDesign,
+      headline: z.string().max(120).default('Willkommen'),
+      subline: z.string().max(200).default('Du bist Mitglied Nr. {membercount}'),
+    })
+    .prefault({}),
   dm: z
     .object({ enabled: z.boolean().default(false), message: messageTemplateSchema.optional() })
     .default({ enabled: false }),
@@ -227,6 +246,8 @@ export const suggestionsConfigSchema = z.object({
 });
 
 export const levelsConfigSchema = z.object({
+  /** Antwort auf /rank als Bild. */
+  card: z.object({ enabled: z.boolean().default(true), ...cardDesign }).prefault({}),
   xpMin: z.number().int().min(1).max(500).default(15),
   xpMax: z.number().int().min(1).max(1000).default(25),
   cooldownSeconds: z.number().int().min(0).max(3600).default(60),
@@ -523,6 +544,39 @@ export const statChannelsConfigSchema = z.object({
 });
 export type StatCounter = z.infer<typeof statChannelsConfigSchema>['counters'][number];
 
+export const LFG_MIN_SLOTS = 2;
+export const LFG_MAX_SLOTS = 20;
+export const lfgConfigSchema = z.object({
+  /** null = Suchen erscheinen dort, wo der Befehl benutzt wird. */
+  channelId: snowflake.nullable().default(null),
+  /** Vorschläge beim Tippen; andere Spiele sind trotzdem möglich. */
+  games: z.array(z.string().trim().min(1).max(60)).max(50).default([]),
+  /** Rolle, die bei neuen Suchen erwähnt wird. */
+  pingRoleId: snowflake.nullable().default(null),
+  createVoice: z.boolean().default(true),
+  /** null = Kategorie des Textkanals */
+  voiceCategoryId: snowflake.nullable().default(null),
+  /** Nur wer beigetreten ist, darf in den Sprachkanal. */
+  playersOnly: z.boolean().default(false),
+  /** So lange bleibt eine Suche offen. */
+  expireMinutes: z.number().int().min(15).max(1440).default(120),
+});
+
+export const qotdConfigSchema = z.object({
+  channelId: snowflake.nullable().default(null),
+  /** Uhrzeit in der Zeitzone des Servers. */
+  time: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Gib eine Uhrzeit wie 12:00 an')
+    .default('12:00'),
+  /** Mitgelieferte Fragen verwenden. */
+  useBuiltin: z.boolean().default(true),
+  questions: z.array(z.string().trim().min(1).max(300)).max(1000).default([]),
+  /** Zu jeder Frage einen Thread für die Antworten öffnen. */
+  createThread: z.boolean().default(true),
+  pingRoleId: snowflake.nullable().default(null),
+});
+
 export const BACKUP_INTERVALS = ['off', 'daily', 'weekly'] as const;
 export const backupsConfigSchema = z.object({
   interval: z.enum(BACKUP_INTERVALS).default('off'),
@@ -586,6 +640,8 @@ export const MODULE_COMMANDS: Partial<Record<ModuleKey, readonly string[]>> = {
   giveaways: ['giveaway'],
   counting: ['counting'],
   quiz: ['quiz'],
+  lfg: ['lfg'],
+  qotd: ['qotd'],
   customCommands: ['tag'],
   reminders: ['remind'],
   fun: FUN_COMMANDS,
@@ -618,6 +674,8 @@ export const MODULE_CONFIG_SCHEMAS = {
   counting: countingConfigSchema,
   quiz: quizConfigSchema,
   statChannels: statChannelsConfigSchema,
+  lfg: lfgConfigSchema,
+  qotd: qotdConfigSchema,
   backups: backupsConfigSchema,
   fun: funConfigSchema,
 } as const;
@@ -781,6 +839,20 @@ export const MODULES: ModuleMeta[] = [
     name: 'Statistik-Kanäle',
     category: 'Community',
     description: 'Mitgliederzahl und mehr als Kanalname',
+    defaultEnabled: false,
+  },
+  {
+    key: 'lfg',
+    name: 'Mitspielersuche',
+    category: 'Community',
+    description: 'Mitspieler finden, auf Wunsch mit eigenem Sprachkanal',
+    defaultEnabled: false,
+  },
+  {
+    key: 'qotd',
+    name: 'Frage des Tages',
+    category: 'Community',
+    description: 'Jeden Tag eine neue Frage zum Mitreden',
     defaultEnabled: false,
   },
   {

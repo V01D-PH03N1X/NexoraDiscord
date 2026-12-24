@@ -79,7 +79,6 @@ export const EN_DASHBOARD: Catalog = {
   'Level übernehmen': 'Import levels',
   Mitglieder: 'Members',
   'Beitritt & Austritt': 'Joins & leaves',
-  Server: 'Server',
   Sprachkanäle: 'Voice channels',
   'Logging übernommen': 'Logging imported',
   'Führe /log export aus und füge die Zahl hier ein. Bestehende Log-Kanäle bleiben.':
@@ -563,7 +562,6 @@ export const EN_DASHBOARD: Catalog = {
   'Generator entfernen': 'Remove generator',
   Generatoren: 'Generators',
   'Geschützte Rollen': 'Protected roles',
-  Gespeichert: 'Saved',
   gesperrt: 'locked',
   'Gesperrt – sichtbar, nur Vertraute können beitreten': 'Locked – visible, only trusted members can join',
   'Gesperrt durch Administration': 'Suspended by the administration',
@@ -798,13 +796,11 @@ export const EN_DASHBOARD: Catalog = {
   'Nach Benutzer-ID filtern': 'Filter by user ID',
   'Nach oben': 'Move up',
   'Nach unten': 'Move down',
-  Nachricht: 'Message',
   'Nachricht (optional)': 'Message (optional)',
   'Nachricht gesendet': 'Message sent',
   'Nachricht in Discord veröffentlicht': 'Message published in Discord',
   'Nachricht in Kanal': 'Message in channel',
   'Nachricht löschen': 'Delete message',
-  Nachrichten: 'Messages',
   'Nachrichten (Zeitraum)': 'Messages (period)',
   'Nachrichten mit Embeds gestalten, als Vorlage speichern (auch für /embed im Discord) und direkt in einen Kanal senden. JSON-Import und -Export im Tab „JSON“.':
     'Design messages with embeds, save them as templates (also for /embed in Discord) and send them directly to a channel. JSON import and export in the “JSON” tab.',
@@ -947,7 +943,6 @@ export const EN_DASHBOARD: Catalog = {
   Rollenauswahl: 'Role selection',
   Rollenbelohnungen: 'Role rewards',
   Rot: 'Red',
-  Schließen: 'Close',
   'Schließen fehlgeschlagen': 'Closing failed',
   'Schont Rate Limits in aktiven Kanälen.': 'Spares rate limits in active channels.',
   Schwelle: 'Threshold',
@@ -1239,8 +1234,8 @@ export const EN_DASHBOARD: Catalog = {
     'Birthdays: day and month, optionally year and time zone, if you or the server administrators enter them.',
   'Nachrichten: Automod, Trigger und eigene Befehle prüfen Inhalte im Moment des Eingangs. Dauerhaft speichern wir sie nicht. Hat ein Server Protokolle oder das Starboard eingeschaltet, veröffentlicht der Bot Inhalte in den dafür gewählten Discord-Kanälen.':
     'Messages: automod, triggers and custom commands check content at the moment it arrives. We do not store it permanently. If a server has enabled logging or the starboard, the bot posts content in the Discord channels chosen for it.',
-  'Statistiken: Tageszahlen pro Server, etwa Nachrichten und Beitritte, ohne Inhalte und ohne Bezug zu einzelnen Personen.':
-    'Statistics: daily figures per server, such as messages and joins, without content and without reference to individuals.',
+  'Statistiken: Summen pro Server und Tag, pro Stunde und pro Kanal, etwa Nachrichten, Beitritte und Minuten in Sprachkanälen, ohne Inhalte und ohne Bezug zu einzelnen Personen.':
+    'Statistics: totals per server and day, per hour and per channel, such as messages, joins and minutes in voice channels, without content and without reference to individuals.',
   '3. Zwecke und Rechtsgrundlagen': '3. Purposes and legal bases',
   'Bereitstellung von Bot, Dashboard und Premium: Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).':
     'Providing the bot, dashboard and Premium: performance of a contract (Art. 6(1)(b) GDPR).',
@@ -1961,7 +1956,6 @@ export const EN_DASHBOARD: Catalog = {
   'Trifft auch echte Menschen, die Discord gerade erst entdeckt haben.':
     'This also affects real people who have only just discovered Discord.',
   'Mindestalter des Kontos (Tage)': 'Minimum account age (days)',
-  Willkommen: 'Welcome',
   Fertig: 'Done',
   'Schön, dass du da bist! Dieser Assistent geht mit dir alle Funktionen von Yukora durch. Du erfährst, was jede Funktion macht, entscheidest, ob du sie nutzen möchtest, und richtest sie gleich ein.':
     'Great to have you here! This assistant takes you through all of Yukora’s features. You learn what each feature does, decide whether you want to use it, and set it up right away.',
@@ -2395,4 +2389,171 @@ export const EN_DASHBOARD: Catalog = {
   'Backups von Rollen, Kanälen und Einstellungen wiederherstellen':
     'Restore backups of roles, channels and settings',
   Stand: 'Current count',
+  'Eintrag {n} ist zu lang. Erlaubt sind {max} Zeichen.':
+    'Entry {n} is too long. The limit is {max} characters.',
+  'Nur PNG, JPEG oder WebP': 'PNG, JPEG or WebP only',
+  'Bild zu groß (max. 10 MB)': 'Image too large (max. 10 MB)',
+  'Bild konnte nicht geladen werden': 'Image could not be loaded',
+  'Vorschau der Rangkarte': 'Rank card preview',
+  'Vorschau der Willkommenskarte': 'Welcome card preview',
+  'Bild gespeichert': 'Image saved',
+  'Bild nicht gespeichert': 'Image not saved',
+  'Bild entfernt': 'Image removed',
+  'Bild nicht entfernt': 'Image not removed',
+  Hintergrund: 'Background',
+  'Eigenes Bild (Premium)': 'Your own image (Premium)',
+  'Mit Premium lädst du ein eigenes Hintergrundbild hoch.':
+    'With Premium you can upload your own background image.',
+  'Lade ein Bild hoch. Bis dahin gilt die Vorlage „Polarlicht“.':
+    'Upload an image. Until then the “Northern lights” design is used.',
+  'Lädt …': 'Loading …',
+  'Bild hochladen': 'Upload image',
+  'Bild entfernen': 'Remove image',
+  'Am besten {width} × {height} Pixel. Andere Größen schneiden wir mittig zu. Das Bild gilt sofort.':
+    '{width} × {height} pixels works best. Other sizes are cropped from the centre. The image takes effect immediately.',
+  Akzentfarbe: 'Accent colour',
+  'Farbe der Vorlage nutzen': "Use the design's colour",
+  'Zeile unter dem Namen': 'Line below the name',
+  '{name} pro Tag': '{name} per day',
+  'Noch keine Daten.': 'No data yet.',
+  'Gelöschte Kanäle': 'Deleted channels',
+  '{n} Std.': '{n} hrs',
+  '{day}, {h}:00 Uhr: {n} Nachrichten': '{day}, {h}:00: {n} messages',
+  'Je kräftiger die Farbe, desto mehr Nachrichten.': 'The stronger the colour, the more messages.',
+  'Nachrichten nach Wochentag und Uhrzeit': 'Messages by weekday and time',
+  'Alle Zahlen als Tabelle': 'All figures as a table',
+  Austritte: 'Leaves',
+  'Sprachzeit (Min.)': 'Voice time (min)',
+  'Server-Statistiken': 'Server statistics',
+  'Wachstum, Aktivität und beliebte Kanäle. Gespeichert werden nur Summen, keine Nachrichteninhalte und keine Personen.':
+    'Growth, activity and popular channels. Only totals are stored, no message content and no individuals.',
+  Zeitraum: 'Period',
+  '{n} Tage': '{n} days',
+  'Statistiken konnten nicht geladen werden': 'Statistics could not be loaded',
+  'Dein Tarif zeigt die letzten {n} Tage.': 'Your plan shows the last {n} days.',
+  'Längere Zeiträume mit Premium': 'Longer periods with Premium',
+  'Noch keine Statistiken': 'No statistics yet',
+  'Yukora zählt ab jetzt mit. Schau morgen wieder vorbei.':
+    'Yukora is counting from now on. Check back tomorrow.',
+  Wachstum: 'Growth',
+  '{joins} Beitritte, {leaves} Austritte': '{joins} joins, {leaves} leaves',
+  'Im Schnitt {n} pro Tag': '{n} per day on average',
+  Sprachzeit: 'Voice time',
+  'Alle Mitglieder zusammen': 'All members combined',
+  'Mitgliederzahl pro Tag': 'Member count per day',
+  'Beitritte und Austritte': 'Joins and leaves',
+  'Beitritte und Austritte pro Tag': 'Joins and leaves per day',
+  'Stunden aller Mitglieder zusammen': 'Hours of all members combined',
+  'Stunden in Sprachkanälen': 'Hours in voice channels',
+  'Beliebte Textkanäle': 'Popular text channels',
+  'Nach Nachrichten': 'By messages',
+  'Beliebte Sprachkanäle': 'Popular voice channels',
+  'Nach gemeinsamer Zeit': 'By combined time',
+  'Wann ist am meisten los?': 'When is it busiest?',
+  'Zeitzone: {v}': 'Time zone: {v}',
+  Rangkarte: 'Rank card',
+  'So sieht die Antwort auf /rank aus.': 'This is what the reply to /rank looks like.',
+  'Rang als Bild zeigen': 'Show rank as an image',
+  'Aus = Antwort als Text. Yukora braucht im Kanal das Recht „Dateien anhängen“.':
+    'Off = text reply. Yukora needs the “Attach Files” permission in the channel.',
+  'Suche beendet': 'Search ended',
+  'Nicht beendet': 'Not ended',
+  'Offene Suchen': 'Open searches',
+  'Gerade sucht niemand': 'Nobody is searching right now',
+  'Mitglieder starten eine Suche in Discord mit /lfg.': 'Members start a search in Discord with /lfg.',
+  '{n} von {slots} dabei': '{n} of {slots} joined',
+  '{name} beenden': 'End {name}',
+  'Mit /lfg nennen Mitglieder ein Spiel und die Größe der Gruppe. Andere treten per Knopf bei, und Yukora legt gleich einen Sprachkanal an.':
+    'With /lfg, members name a game and the group size. Others join with a button, and Yukora creates a voice channel right away.',
+  'Kanal für Suchen': 'Channel for searches',
+  'Leer = dort, wo jemand den Befehl benutzt.': 'Empty = wherever someone uses the command.',
+  'Höchstens einmal in 10 Minuten, damit es nicht nervt.':
+    "At most once every 10 minutes, so it doesn't get annoying.",
+  'So lange bleibt eine Suche offen': 'How long a search stays open',
+  'Spiele als Vorschläge': 'Suggested games',
+  'Ein Spiel pro Zeile. Andere Spiele bleiben trotzdem möglich.':
+    'One game per line. Other games are still possible.',
+  Sprachkanal: 'Voice channel',
+  'Zu jeder Suche einen Sprachkanal anlegen': 'Create a voice channel for every search',
+  'Er verschwindet, sobald die Suche beendet und der Kanal leer ist.':
+    'It disappears once the search has ended and the channel is empty.',
+  'Nur für die Gruppe': 'Group only',
+  'Andere sehen den Kanal, können aber nicht beitreten.': "Others can see the channel but can't join.",
+  'Kategorie der Sprachkanäle': 'Voice channel category',
+  'Leer = dieselbe Kategorie wie die Suche.': 'Empty = same category as the search.',
+  'Frage gestellt, aber ohne Thread': 'Question posted, but without a thread',
+  'Yukora fehlt das Recht „Öffentliche Threads erstellen“.':
+    'Yukora is missing the “Create Public Threads” permission.',
+  'Frage gestellt': 'Question posted',
+  'Frage nicht gestellt': 'Question not posted',
+  'Zuletzt gestellt': 'Last question',
+  'Jetzt eine Frage stellen': 'Post a question now',
+  'Noch keine Frage gestellt.': 'No question posted yet.',
+  'Schalte das Modul ein und speichere einen Kanal, dann kannst du sofort eine Frage stellen.':
+    'Turn on the module and save a channel, then you can post a question right away.',
+  'Yukora stellt jeden Tag eine Frage und bringt so Gespräche in Gang. Bis alle dran waren, wiederholt sich keine.':
+    'Yukora asks a question every day to get conversations going. None repeats until all have been used.',
+  'Zeit und Ort': 'Time and place',
+  'Thread zu jeder Frage öffnen': 'Open a thread for every question',
+  'Die Antworten sammeln sich dort, und der Kanal bleibt übersichtlich.':
+    'Answers collect there and the channel stays tidy.',
+  Fragen: 'Questions',
+  '100 Fragen auf Deutsch und Englisch, passend zur Bot-Sprache.':
+    '100 questions in German and English, matching the bot language.',
+  'Eine Frage pro Zeile.': 'One question per line.',
+  'Welches Spiel spielst du gerade?': 'Which game are you playing right now?',
+  'Willkommenskarte anhängen': 'Attach a welcome card',
+  'Ein Bild mit Profilbild und Name. Das Aussehen stellst du unten ein.':
+    'An image with avatar and name. Set its look below.',
+  Willkommenskarte: 'Welcome card',
+  'Gilt für alle Begrüßungen mit Karte. Yukora braucht dort das Recht „Dateien anhängen“.':
+    'Applies to all greetings with a card. Yukora needs the “Attach Files” permission there.',
+  'Ein Bild mit Profilbild und Name. Das Aussehen änderst du später auf der Seite Welcome.':
+    'An image with avatar and name. You can change its look later on the Welcome page.',
+  'Mitglieder suchen mit /lfg Mitspieler. Andere treten per Knopf bei, und Yukora legt gleich einen passenden Sprachkanal an.':
+    'Members look for players with /lfg. Others join with a button, and Yukora creates a matching voice channel right away.',
+  'Kim schreibt /lfg für Minecraft mit 4 Plätzen. Ist die Gruppe voll, ruft Yukora alle zusammen.':
+    'Kim uses /lfg for Minecraft with 4 slots. When the group is full, Yukora calls everyone together.',
+  'Für die Sprachkanäle braucht Yukora das Recht „Kanäle verwalten“.':
+    'Yukora needs the “Manage Channels” permission for the voice channels.',
+  'Wo erscheinen die Suchen?': 'Where should searches appear?',
+  'Ein eigener Kanal hält die Suchen zusammen. Ohne Auswahl erscheinen sie dort, wo jemand /lfg benutzt.':
+    'A dedicated channel keeps searches together. Without one, they appear wherever someone uses /lfg.',
+  'Welche Spiele spielt ihr?': 'Which games do you play?',
+  'Yukora schlägt sie beim Tippen vor. Du kannst diesen Schritt auch überspringen.':
+    'Yukora suggests them while typing. You can also skip this step.',
+  'Soll es einen Sprachkanal geben?': 'Should there be a voice channel?',
+  'Yukora stellt jeden Tag eine Frage und bringt so Gespräche in Gang. 100 Fragen sind schon dabei.':
+    'Yukora asks a question every day to get conversations going. 100 questions are included.',
+  'Um 12 Uhr fragt Yukora: „Welchen Film kannst du immer wieder schauen?“':
+    'At 12 noon Yukora asks: “Which film can you watch again and again?”',
+  'Ein Textkanal, in dem alle schreiben dürfen.': 'A text channel where everyone can write.',
+  'Wann und wo kommt die Frage?': 'When and where is the question posted?',
+  'Die Uhrzeit gilt in der Zeitzone deines Servers.': "The time is in your server's time zone.",
+  'Welche Fragen?': 'Which questions?',
+  'Bis alle Fragen dran waren, wiederholt sich keine.': 'No question repeats until all have been used.',
+  'Mitspielersuche aktualisiert': 'Player search updated',
+  'Rang- und Willkommenskarten': 'Rank and welcome cards',
+  'Bilder mit Profilbild und Fortschrittsbalken in mehreren Designs. Mit Premium auch auf deinem eigenen Hintergrund.':
+    'Images with avatar and progress bar in several designs. With Premium also on your own background.',
+  'Spiel und Plätze angeben, andere treten per Knopf bei. Der passende Sprachkanal entsteht von selbst.':
+    'Name a game and the slots, others join with a button. The matching voice channel is created automatically.',
+  'Jeden Tag eine Frage zur Wunschzeit, aus 100 mitgelieferten oder deinen eigenen, auf Wunsch mit Thread.':
+    'A question every day at the time you choose, from 100 built-in ones or your own, with a thread if you like.',
+  'Diagramme zu Wachstum, Aktivität und beliebten Kanälen. Nur Summen, keine Nachrichteninhalte.':
+    'Charts on growth, activity and popular channels. Totals only, no message content.',
+  'Karten, Statistiken und Mitspielersuche': 'Cards, statistics and player search',
+  'Vier Neuerungen, die Leben in deinen Server bringen und zeigen, was dort los ist.':
+    "Four additions that liven up your server and show what's going on there.",
+  'Rang- und Willkommenskarten als Bild, mit Premium auf eigenem Hintergrund':
+    'Rank and welcome cards as images, with Premium on your own background',
+  'Server-Statistiken mit Diagrammen zu Wachstum, Aktivität und Kanälen':
+    'Server statistics with charts on growth, activity and channels',
+  'Mitspielersuche mit /lfg und eigenem Sprachkanal': 'Player search with /lfg and its own voice channel',
+  'Frage des Tages aus 100 mitgelieferten oder eigenen Fragen':
+    'Question of the day from 100 built-in questions or your own',
+  'Mitspielersuche: Spiel, dein Text dazu und die Discord-IDs der Gruppe. Beendete Suchen löschen wir nach 7 Tagen.':
+    "Player search: the game, your text and the group's Discord IDs. We delete ended searches after 7 days.",
+  'Rang- und Willkommenskarten: Dein Profilbild und Name werden zum Zeichnen des Bildes kurz geladen, aber nicht gespeichert. Hintergrundbilder, die ein Server hochlädt, bleiben bis zum Entfernen gespeichert.':
+    'Rank and welcome cards: your avatar and name are loaded briefly to draw the image but not stored. Background images uploaded by a server stay stored until removed.',
 };

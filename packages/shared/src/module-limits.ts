@@ -42,6 +42,8 @@ export function assertModuleLimits(ent: EntitlementContext, module: Configurable
       );
     case 'quiz':
       return assertWithinLimit(ent, 'quiz.questions', 0, (cfg as ModuleConfig<'quiz'>).questions.length);
+    case 'qotd':
+      return assertWithinLimit(ent, 'qotd.questions', 0, (cfg as ModuleConfig<'qotd'>).questions.length);
     case 'statChannels':
       return assertWithinLimit(
         ent,

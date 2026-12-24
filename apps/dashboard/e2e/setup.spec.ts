@@ -556,6 +556,8 @@ test('Alle übrigen Module lassen sich mit den Vorgaben durchlaufen', async ({ p
     giveaways: [],
     counting: [['Kanal zum Zählen', 'chat']],
     quiz: [],
+    lfg: [],
+    qotd: [['Kanal', 'chat']],
     statChannels: [],
     backups: [],
     reminders: [],

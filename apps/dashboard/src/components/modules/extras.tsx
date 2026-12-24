@@ -500,6 +500,7 @@ const EVENT_LABEL: Record<string, string> = {
   'ticket.updated': 'Ticket aktualisiert',
   'giveaway.updated': 'Gewinnspiel aktualisiert',
   'backup.updated': 'Backup aktualisiert',
+  'lfg.updated': 'Mitspielersuche aktualisiert',
 };
 
 export function LiveEventsPage() {

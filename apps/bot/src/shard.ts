@@ -103,7 +103,6 @@ client.rest.on('rateLimited', (info) =>
 /** Tägliche Mitgliederzahl für Statistiken mitschreiben. */
 setInterval(() => {
   const counts = new Map(client.guilds.cache.map((g) => [g.id, g.memberCount]));
-  for (const id of counts.keys()) stats.inc(id, 'messages', 0);
   void stats.flush(counts);
 }, 15 * 60_000);
 

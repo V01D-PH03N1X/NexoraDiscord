@@ -7,6 +7,8 @@ import type { SlashCommand } from './types.js';
 import { birthdayCommands } from './birthday.js';
 import { countingCommands } from './counting.js';
 import { giveawayCommands } from './giveaway.js';
+import { lfgCommands } from './lfg.js';
+import { qotdCommands } from './qotd.js';
 import { quizCommands } from './quiz.js';
 import { ticketCommands } from './ticket.js';
 import { voiceCommands } from './voice.js';
@@ -23,5 +25,7 @@ export const COMMANDS: SlashCommand[] = [
   ...giveawayCommands,
   ...countingCommands,
   ...quizCommands,
+  ...lfgCommands,
+  ...qotdCommands,
 ];
 export const COMMAND_MAP = new Map(COMMANDS.map((c) => [c.data.name, c]));

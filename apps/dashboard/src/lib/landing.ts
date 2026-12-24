@@ -4,7 +4,11 @@ import {
   Brain,
   Cake,
   Camera,
+  ChartLine,
   ChartNoAxesColumn,
+  Gamepad2,
+  IdCard,
+  MessageCircleQuestion,
   Eraser,
   Gavel,
   Gift,
@@ -96,6 +100,24 @@ export const LANDING_FEATURES: { title: string; items: LandingFeature[] }[] = [
         badge: 'Neu',
       },
       {
+        icon: IdCard,
+        title: 'Rang- und Willkommenskarten',
+        text: 'Bilder mit Profilbild und Fortschrittsbalken in mehreren Designs. Mit Premium auch auf deinem eigenen Hintergrund.',
+        badge: 'Neu',
+      },
+      {
+        icon: Gamepad2,
+        title: 'Mitspielersuche',
+        text: 'Spiel und Plätze angeben, andere treten per Knopf bei. Der passende Sprachkanal entsteht von selbst.',
+        badge: 'Neu',
+      },
+      {
+        icon: MessageCircleQuestion,
+        title: 'Frage des Tages',
+        text: 'Jeden Tag eine Frage zur Wunschzeit, aus 100 mitgelieferten oder deinen eigenen, auf Wunsch mit Thread.',
+        badge: 'Neu',
+      },
+      {
         icon: ChartNoAxesColumn,
         title: 'Statistik-Kanäle',
         text: 'Mitgliederzahl, Boosts und mehr als Kanalname, der sich von selbst aktualisiert.',
@@ -149,6 +171,12 @@ export const LANDING_FEATURES: { title: string; items: LandingFeature[] }[] = [
         badge: 'Neu',
       },
       {
+        icon: ChartLine,
+        title: 'Server-Statistiken',
+        text: 'Diagramme zu Wachstum, Aktivität und beliebten Kanälen. Nur Summen, keine Nachrichteninhalte.',
+        badge: 'Neu',
+      },
+      {
         icon: Import,
         title: 'Umzugsassistent',
         text: 'Hilft beim Wechsel von einem anderen Bot: Reaction Roles, Tags, Level und Logging übernehmen.',
@@ -169,6 +197,18 @@ export interface LandingUpdate {
 
 /** Neueste zuerst. Für ein neues Update hier einen Eintrag ergänzen und die Texte übersetzen. */
 export const LANDING_UPDATES: LandingUpdate[] = [
+  {
+    date: '2026-12-24',
+    icon: IdCard,
+    title: 'Karten, Statistiken und Mitspielersuche',
+    text: 'Vier Neuerungen, die Leben in deinen Server bringen und zeigen, was dort los ist.',
+    points: [
+      'Rang- und Willkommenskarten als Bild, mit Premium auf eigenem Hintergrund',
+      'Server-Statistiken mit Diagrammen zu Wachstum, Aktivität und Kanälen',
+      'Mitspielersuche mit /lfg und eigenem Sprachkanal',
+      'Frage des Tages aus 100 mitgelieferten oder eigenen Fragen',
+    ],
+  },
   {
     date: '2026-12-24',
     icon: Gift,

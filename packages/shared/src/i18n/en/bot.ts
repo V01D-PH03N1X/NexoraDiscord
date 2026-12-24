@@ -257,7 +257,6 @@ export const EN_BOT: Catalog = {
   'Anzahl (1–500)': 'Amount (1–500)',
   'Argumente für den Tag': 'Arguments for the tag',
   'Auf diesem Server ist ein Grund erforderlich.': 'A reason is required on this server.',
-  Automatisch: 'Automatic',
   'Automatisch: {count} Warnungen erreicht': 'Automatic: {count} warnings reached',
   'Automatisch: Tempban #{caseId} abgelaufen': 'Automatic: tempban #{caseId} expired',
   'Automatisch: Tempban #{caseNumber} abgelaufen': 'Automatic: tempban #{caseNumber} expired',
@@ -695,7 +694,6 @@ export const EN_BOT: Catalog = {
   'Ticket übernehmen oder wieder abgeben': 'Claim the ticket or release it',
   'Weiteres Mitglied ins Ticket holen': 'Add another member to the ticket',
   Anliegen: 'Request',
-  'Bearbeitet von': 'Handled by',
   'Das Protokoll konnte nicht gesendet werden. Das Ticket bleibt offen, damit nichts verloren geht.':
     'The transcript could not be sent. The ticket stays open so nothing gets lost.',
   'Das Ticket wird schon geschlossen.': 'The ticket is already being closed.',
@@ -725,7 +723,6 @@ export const EN_BOT: Catalog = {
   'Geschlossen von': 'Closed by',
   'Geöffnet von {id}': 'Opened by {id}',
   Geöffnet: 'Opened',
-  'Grund (optional)': 'Reason (optional)',
   'Keine neue Nachricht seit {hours} Stunden.': 'No new message for {hours} hours.',
   'Links zu Dateien laufen bei Discord nach einiger Zeit ab.':
     'Links to files expire on Discord after a while.',
@@ -739,7 +736,6 @@ export const EN_BOT: Catalog = {
   'Ticket geschlossen': 'Ticket closed',
   'Ticket schließen?': 'Close ticket?',
   'Ticket von {tag}': 'Ticket by {tag}',
-  'Worum geht es?': 'What is it about?',
   'Wähle zuerst einen Kanal und lege mindestens eine Ticket-Art an.':
     'Choose a channel and create at least one ticket type first.',
   '{user} hat das Ticket abgegeben.': '{user} released the ticket.',
@@ -892,4 +888,50 @@ export const EN_BOT: Catalog = {
     'Discord rejected the channel. The server or the category may be full.',
   '{module}: Einstellungen nicht übernommen, weil sie über dem Limit deines Tarifs liegen.':
     "{module}: settings not restored because they exceed your plan's limit.",
+  '{current} / {needed} XP bis Level {level}': '{current} / {needed} XP to level {level}',
+  'Mitspieler für ein Spiel suchen': 'Find players for a game',
+  'Was möchtest du spielen?': 'What would you like to play?',
+  'Größe der Gruppe, dich eingeschlossen': 'Group size, including you',
+  'Weitere Angaben, z. B. Modus oder Rang': 'More details, e.g. mode or rank',
+  'Eigenen Sprachkanal anlegen (Standard: ja)': 'Create a voice channel for the group (default: yes)',
+  'Jetzt eine Frage des Tages stellen': 'Post a question of the day now',
+  'Hier kann ich keine Suche starten.': "I can't start a search here.",
+  'Du hast schon eine [offene Suche]({url}).': 'You already have an [open search]({url}).',
+  'Du hast schon eine offene Suche.': 'You already have an open search.',
+  'Alte Suche beenden': 'End old search',
+  'Deine [Suche]({url}) ist online.': 'Your [search]({url}) is live.',
+  'Euer Sprachkanal: {channel}': 'Your voice channel: {channel}',
+  'Den Sprachkanal konnte ich nicht anlegen. Mir fehlt vielleicht das Recht „Kanäle verwalten“.':
+    "I couldn't create the voice channel. I may be missing the “Manage Channels” permission.",
+  'Die [Frage]({url}) ist gestellt.': 'The [question]({url}) has been posted.',
+  'Den Thread konnte ich nicht öffnen. Mir fehlt das Recht „Öffentliche Threads erstellen“.':
+    "I couldn't open the thread. I'm missing the “Create Public Threads” permission.",
+  '**Dabei ({n} von {slots}):** {list}': '**Players ({n} of {slots}):** {list}',
+  'Sprachkanal: {channel}': 'Voice channel: {channel}',
+  'Die Gruppe ist voll.': 'The group is full.',
+  'Diese Suche ist beendet.': 'This search has ended.',
+  Beitreten: 'Join',
+  Verlassen: 'Leave',
+  'Dein Text enthält ein nicht erlaubtes Wort.': "Your text contains a word that isn't allowed.",
+  'Den Kanal für Mitspielersuchen gibt es nicht mehr.': 'The channel for player searches no longer exists.',
+  'Warte kurz, bevor du die nächste Suche startest.': 'Wait a moment before starting another search.',
+  'Mir fehlen in {channel} Rechte: Kanal ansehen, Nachrichten senden und Links einbetten.':
+    "I'm missing permissions in {channel}: View Channel, Send Messages and Embed Links.",
+  'Diese Suche ist schon beendet.': 'This search has already ended.',
+  '🎮 Eure Gruppe für **{game}** ist voll: {list}. Treffpunkt: {channel}':
+    '🎮 Your group for **{game}** is full: {list}. Meet in {channel}',
+  '🎮 Eure Gruppe für **{game}** ist voll: {list}': '🎮 Your group for **{game}** is full: {list}',
+  'Beenden kann nur, wer die Suche gestartet hat, oder das Team.':
+    'Only the person who started the search or the team can end it.',
+  'Deine alte Suche ist beendet.': 'Your old search has ended.',
+  'Du bist schon dabei.': "You're already in.",
+  'Du hast diese Suche gestartet. Mit „Beenden“ schließt du sie für alle.':
+    'You started this search. Use “End” to close it for everyone.',
+  'Du bist nicht in dieser Gruppe.': "You're not in this group.",
+  'Das Modul „Frage des Tages“ ist ausgeschaltet.': 'The “Question of the day” module is turned off.',
+  'Wähle im Dashboard zuerst einen Kanal für die Frage des Tages.':
+    'First choose a channel for the question of the day in the dashboard.',
+  'Es gibt keine Fragen. Schreibe eigene oder nutze die mitgelieferten.':
+    'There are no questions. Write your own or use the built-in ones.',
+  '💬 Frage des Tages': '💬 Question of the day',
 };

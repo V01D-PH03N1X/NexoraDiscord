@@ -7,6 +7,7 @@ export * from './schemas/index.js';
 export * from './tagscript/index.js';
 export * from './automod/index.js';
 export * from './api-types.js';
+export * from './cards.js';
 export * from './cron.js';
 export * from './birthdays.js';
 export * from './flags.js';

@@ -6,6 +6,8 @@ import { MessageEditor } from '@/components/discord/message-editor';
 import type { VariableGroup } from '@/components/discord/variables';
 import { ChannelSelect, Field, ToggleRow } from '@/components/forms/fields';
 import { useGuild } from '@/hooks/use-guild';
+import { CardDesign } from './card-design';
+import { FormSwitch } from './counting-quiz';
 import { ModuleConfigForm, PageHeader, Section } from './page';
 import { t } from '@nexora/shared';
 
@@ -34,6 +36,7 @@ function Form({ f, limit }: { f: any; limit: number }) {
   const dmOn = f.watch('dm.enabled');
   const farewellOn = f.watch('farewell.enabled');
   const banOn = f.watch('banAnnouncement.enabled');
+  const cardOn = (f.watch('messages') ?? []).some((m: { card?: boolean }) => m.card);
   const msgField = (name: string, variables: readonly VariableGroup[], channelId?: string | null) => (
     <Controller
       control={f.control}
@@ -72,6 +75,7 @@ function Form({ f, limit }: { f: any; limit: number }) {
                     'Willkommen {user(mention)} auf **{server(name)}**! Du bist Mitglied Nr. {membercount}.',
                   ),
                 },
+                card: false,
               })
             }
           >
@@ -116,9 +120,25 @@ function Form({ f, limit }: { f: any; limit: number }) {
               ['user', 'server', 'channel', 'position'],
               f.watch(`messages.${i}.channelId`),
             )}
+            <ToggleRow
+              label={t('Willkommenskarte anhängen')}
+              description={t('Ein Bild mit Profilbild und Name. Das Aussehen stellst du unten ein.')}
+            >
+              <FormSwitch control={f.control} name={`messages.${i}.card`} />
+            </ToggleRow>
           </div>
         ))}
       </Section>
+      {cardOn && (
+        <Section
+          title={t('Willkommenskarte')}
+          description={t(
+            'Gilt für alle Begrüßungen mit Karte. Yukora braucht dort das Recht „Dateien anhängen“.',
+          )}
+        >
+          <CardDesign control={f.control} watch={f.watch} name="card" kind="welcome" />
+        </Section>
+      )}
       <Section title={t('Direktnachricht beim Beitritt')}>
         <ToggleRow label={t('DM senden')}>
           <Controller

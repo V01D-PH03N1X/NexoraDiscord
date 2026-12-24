@@ -52,6 +52,8 @@ export type BotCommandMessage =
       giveawayId: string;
       requestId: string;
     }
+  | { type: 'lfg.close'; guildId: string; lfgId: string; requestId: string }
+  | { type: 'qotd.post'; guildId: string; requestId: string }
   | { type: 'backup.create'; guildId: string; actorId: string; name: string; requestId: string }
   | {
       /** `authorize` prüft nur, ob die Person auf dem Server Administrator ist. */
@@ -88,6 +90,7 @@ export type DashboardEvent =
   | { type: 'stats.tick'; guildId: string }
   | { type: 'suggestion.updated'; guildId: string; suggestionId: string }
   | { type: 'giveaway.updated'; guildId: string; giveawayId: string }
+  | { type: 'lfg.updated'; guildId: string; lfgId: string }
   | { type: 'backup.updated'; guildId: string; backupId: string }
   | { type: 'ticket.updated'; guildId: string; ticketId: string };
 

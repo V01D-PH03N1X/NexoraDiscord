@@ -179,11 +179,14 @@ model Guild {
   leftAt      DateTime?
   updatedAt   DateTime  @updatedAt
 
-  modules    GuildModule[]
-  premium    GuildPremium?
-  overrides  EntitlementOverride[]
-  branding   BotBranding?
-  dailyStats GuildDailyStats[]
+  modules      GuildModule[]
+  premium      GuildPremium?
+  overrides    EntitlementOverride[]
+  branding     BotBranding?
+  dailyStats   GuildDailyStats[]
+  hourlyStats  GuildHourlyStats[]
+  channelStats ChannelDailyStats[]
+  cardImages   CardImage[]
 }
 
 /// Modulstatus und JSON-Konfiguration (validiert durch Zod-Schemas in @nexora/shared).
@@ -465,6 +468,55 @@ model QuizScore {
   @@index([userId])
 }
 
+/// Mitspielersuche (/lfg). Offen, solange closedAt leer ist.
+model LfgPost {
+  id             String    @id @default(cuid())
+  guildId        String
+  channelId      String
+  messageId      String?
+  hostId         String
+  game           String
+  note           String?
+  slots          Int
+  /// Alle Mitspieler einschließlich der Person, die sucht
+  playerIds      String[]
+  voiceChannelId String?   @unique
+  /// Seit wann der Sprachkanal nach der ersten Nutzung leer ist
+  emptySince     DateTime?
+  /// Die volle Gruppe wurde schon benachrichtigt
+  notifiedAt     DateTime?
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  closedAt       DateTime?
+
+  @@index([guildId, closedAt])
+  @@index([hostId])
+}
+
+/// Stand der Frage des Tages.
+model QotdState {
+  guildId      String    @id
+  /// Datum der letzten planmäßigen Frage in der Zeitzone des Servers (JJJJ-MM-TT)
+  lastDay      String?
+  lastQuestion String?
+  lastPostedAt DateTime?
+  /// Kennungen der schon gestellten Fragen; geleert, sobald alle dran waren
+  usedKeys     String[]
+}
+
+/// Eigener Hintergrund der Rang- oder Willkommenskarte (JPEG).
+model CardImage {
+  guildId   String
+  /// "rank" oder "welcome"
+  kind      String
+  data      Bytes
+  updatedAt DateTime @updatedAt
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@id([guildId, kind])
+}
+
 enum GiveawayStatus {
   RUNNING
   ENDED
@@ -735,19 +787,47 @@ model EmbedTemplate {
 // ───────────────────────────── Statistik, Audit, Plattform ─────────────────────────────
 
 model GuildDailyStats {
-  guildId     String
-  day         DateTime @db.Date
-  messages    Int      @default(0)
-  joins       Int      @default(0)
-  leaves      Int      @default(0)
-  commands    Int      @default(0)
-  modActions  Int      @default(0)
-  automodHits Int      @default(0)
-  memberCount Int      @default(0)
+  guildId      String
+  day          DateTime @db.Date
+  messages     Int      @default(0)
+  joins        Int      @default(0)
+  leaves       Int      @default(0)
+  commands     Int      @default(0)
+  modActions   Int      @default(0)
+  automodHits  Int      @default(0)
+  memberCount  Int      @default(0)
+  /// Summe der Minuten aller Mitglieder in Sprachkanälen
+  voiceMinutes Int      @default(0)
 
   guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
 
   @@id([guildId, day])
+}
+
+/// Nachrichten je Stunde (Beginn der Stunde in UTC). Nur Summen, keine Personen.
+model GuildHourlyStats {
+  guildId  String
+  hour     DateTime
+  messages Int      @default(0)
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@id([guildId, hour])
+  @@index([hour])
+}
+
+/// Aktivität je Kanal und Tag; Threads zählen zum Kanal darüber. Nur Summen, keine Personen.
+model ChannelDailyStats {
+  guildId      String
+  channelId    String
+  day          DateTime @db.Date
+  messages     Int      @default(0)
+  voiceMinutes Int      @default(0)
+
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  @@id([guildId, day, channelId])
+  @@index([day])
 }
 
 model AuditLog {

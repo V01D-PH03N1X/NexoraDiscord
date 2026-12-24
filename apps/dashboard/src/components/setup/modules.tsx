@@ -33,6 +33,7 @@ import type { ZodType } from 'zod';
 import { FormatField } from '@/components/discord/format-field';
 import { cleanMessage } from '@/components/discord/message-editor';
 import { MessagePreview } from '@/components/discord/message-preview';
+import { LinesInput } from '@/components/forms/lines-input';
 import { Field, NumberInput, RoleMultiSelect, RoleSelect, ToggleRow } from '@/components/forms/fields';
 import { FEED_LABEL } from '@/components/modules/automation';
 import { newRule, RULE_META } from '@/components/modules/automod';
@@ -662,9 +663,41 @@ function Greeting() {
             variables={['user', 'server', 'channel', 'position']}
             channel="config.messages.0.channelId"
           />
+          <SwitchRow
+            name="config.messages.0.card"
+            label={t('Willkommenskarte anhängen')}
+            description={t(
+              'Ein Bild mit Profilbild und Name. Das Aussehen änderst du später auf der Seite Welcome.',
+            )}
+          />
         </>
       )}
     </>
+  );
+}
+
+function SetupLines({
+  name,
+  label,
+  description,
+  maxLength,
+}: {
+  name: 'config.games' | 'config.questions';
+  label: string;
+  description: string;
+  maxLength: number;
+}) {
+  const { control } = useSetupForm();
+  return (
+    <Field label={label} description={description}>
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <LinesInput value={field.value} onChange={field.onChange} maxLength={maxLength} />
+        )}
+      />
+    </Field>
   );
 }
 
@@ -1471,6 +1504,7 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
                     'Willkommen {user(mention)} auf **{server(name)}**! Du bist Mitglied Nr. {membercount}.',
                   ),
                 },
+                card: true,
               },
             ],
           },
@@ -2231,6 +2265,117 @@ export const SETUP: Record<ModuleKey, SetupModule> = {
               kind="messages"
             />
             <SwitchRow name="config.useBuiltin" label={t('Mitgelieferte Fragen verwenden')} />
+          </>
+        ),
+      },
+    ],
+  },
+  lfg: {
+    config: 'lfg',
+    about: () =>
+      t(
+        'Mitglieder suchen mit /lfg Mitspieler. Andere treten per Knopf bei, und Yukora legt gleich einen passenden Sprachkanal an.',
+      ),
+    example: () =>
+      t('Kim schreibt /lfg für Minecraft mit 4 Plätzen. Ist die Gruppe voll, ruft Yukora alle zusammen.'),
+    needs: () => t('Für die Sprachkanäle braucht Yukora das Recht „Kanäle verwalten“.'),
+    steps: [
+      {
+        title: () => t('Wo erscheinen die Suchen?'),
+        text: () =>
+          t(
+            'Ein eigener Kanal hält die Suchen zusammen. Ohne Auswahl erscheinen sie dort, wo jemand /lfg benutzt.',
+          ),
+        fields: ['channelId', 'pingRoleId'],
+        render: () => (
+          <>
+            <ChannelField name="config.channelId" label={t('Kanal für Suchen')} />
+            <RoleField
+              name="config.pingRoleId"
+              label={t('Rolle erwähnen')}
+              description={t('Höchstens einmal in 10 Minuten, damit es nicht nervt.')}
+              any
+            />
+          </>
+        ),
+      },
+      {
+        title: () => t('Welche Spiele spielt ihr?'),
+        text: () => t('Yukora schlägt sie beim Tippen vor. Du kannst diesen Schritt auch überspringen.'),
+        fields: ['games'],
+        render: () => (
+          <SetupLines
+            name="config.games"
+            label={t('Spiele als Vorschläge')}
+            description={t('Ein Spiel pro Zeile. Andere Spiele bleiben trotzdem möglich.')}
+            maxLength={60}
+          />
+        ),
+      },
+      {
+        title: () => t('Soll es einen Sprachkanal geben?'),
+        text: () => t('Er verschwindet, sobald die Suche beendet und der Kanal leer ist.'),
+        fields: ['voiceCategoryId'],
+        render: () => (
+          <>
+            <SwitchRow name="config.createVoice" label={t('Zu jeder Suche einen Sprachkanal anlegen')} />
+            <SwitchRow
+              name="config.playersOnly"
+              label={t('Nur für die Gruppe')}
+              description={t('Andere sehen den Kanal, können aber nicht beitreten.')}
+            />
+            <ChannelField
+              name="config.voiceCategoryId"
+              label={t('Kategorie der Sprachkanäle')}
+              description={t('Leer = dieselbe Kategorie wie die Suche.')}
+              kind="category"
+            />
+          </>
+        ),
+      },
+    ],
+  },
+  qotd: {
+    config: 'qotd',
+    about: () =>
+      t('Yukora stellt jeden Tag eine Frage und bringt so Gespräche in Gang. 100 Fragen sind schon dabei.'),
+    example: () => t('Um 12 Uhr fragt Yukora: „Welchen Film kannst du immer wieder schauen?“'),
+    needs: () => t('Ein Textkanal, in dem alle schreiben dürfen.'),
+    steps: [
+      {
+        title: () => t('Wann und wo kommt die Frage?'),
+        text: () => t('Die Uhrzeit gilt in der Zeitzone deines Servers.'),
+        fields: ['channelId', 'time'],
+        check: (v) => (v.config.channelId ? null : channelMissing()),
+        render: () => (
+          <>
+            <ChannelField name="config.channelId" label={t('Kanal')} />
+            <TextField name="config.time" type="time" label={t('Uhrzeit')} />
+            <SwitchRow
+              name="config.createThread"
+              label={t('Thread zu jeder Frage öffnen')}
+              description={t('Die Antworten sammeln sich dort, und der Kanal bleibt übersichtlich.')}
+            />
+          </>
+        ),
+      },
+      {
+        title: () => t('Welche Fragen?'),
+        text: () => t('Bis alle Fragen dran waren, wiederholt sich keine.'),
+        fields: ['questions'],
+        check: (v) =>
+          v.config.useBuiltin || v.config.questions.length
+            ? null
+            : t('Ohne mitgelieferte Fragen brauchst du mindestens eine eigene.'),
+        render: () => (
+          <>
+            <SwitchRow name="config.useBuiltin" label={t('Mitgelieferte Fragen verwenden')} />
+            <SetupLines
+              name="config.questions"
+              label={t('Eigene Fragen')}
+              description={t('Eine Frage pro Zeile.')}
+              maxLength={300}
+            />
           </>
         ),
       },

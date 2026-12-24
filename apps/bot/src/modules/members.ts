@@ -1,10 +1,17 @@
 import type { DelayedAutoroleJob, MessageTemplate } from '@nexora/shared';
-import type { GuildBan, GuildMember, PartialGuildMember } from 'discord.js';
+import {
+  PermissionFlagsBits,
+  type AttachmentBuilder,
+  type GuildBan,
+  type GuildMember,
+  type PartialGuildMember,
+} from 'discord.js';
+import { cardName, createCard } from '../lib/cards.js';
 import type { BotContext } from '../lib/context.js';
 import { buildMessage } from '../lib/send.js';
 import type { GuildRuntime } from '../lib/settings-cache.js';
 import { buildTagContext } from '../lib/tag-context.js';
-import { t } from '@nexora/shared';
+import { cardText, renderTagScript, t } from '@nexora/shared';
 
 function ordinalPosition(member: GuildMember): number {
   return member.guild.memberCount;
@@ -16,16 +23,31 @@ export async function sendWelcome(ctx: BotContext, rt: GuildRuntime, member: Gui
   const cfg = rt.settings.configs.welcome;
   const vars = { position: ordinalPosition(member), membercount: member.guild.memberCount };
   const opts = { ent: rt.entitlements, defaultColor: rt.settings.configs.general.embedColor };
+  let card: AttachmentBuilder | null = null;
   for (const w of cfg.messages) {
     if (!w.enabled) continue;
     const ch = member.guild.channels.cache.get(w.channelId);
     if (!ch?.isTextBased()) continue;
-    const msg = buildMessage(
-      w.message,
-      buildTagContext({ guild: member.guild, user: member.user, member, channel: ch, vars }),
-      opts,
-    );
-    if (msg) await ch.send(msg).catch((err) => ctx.logger.debug({ err }, 'Welcome fehlgeschlagen'));
+    const tagCtx = buildTagContext({ guild: member.guild, user: member.user, member, channel: ch, vars });
+    const msg = buildMessage(w.message, tagCtx, opts);
+    const me = member.guild.members.me;
+    // Einmal gezeichnet, auch wenn mehrere Begrüßungen die Karte verwenden
+    if (w.card && me && ch.permissionsFor(me).has(PermissionFlagsBits.AttachFiles))
+      card ??= await createCard(
+        ctx,
+        rt,
+        'welcome',
+        {
+          name: cardName(member.user, member),
+          headline: cardText(renderTagScript(t(cfg.card.headline), tagCtx).output),
+          subline: cardText(renderTagScript(t(cfg.card.subline), tagCtx).output),
+        },
+        member.user,
+        member,
+      );
+    const files = w.card && card ? [card] : [];
+    if (msg || files.length)
+      await ch.send({ ...msg, files }).catch((err) => ctx.logger.debug({ err }, 'Welcome fehlgeschlagen'));
   }
   if (cfg.dm.enabled && cfg.dm.message && !member.user.bot) {
     const msg = buildMessage(

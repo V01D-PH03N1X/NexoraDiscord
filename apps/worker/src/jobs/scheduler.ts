@@ -164,6 +164,8 @@ export async function processRetention(ctx: WorkerContext): Promise<void> {
       where: { guildId: m.guildId, status: { not: 'RUNNING' }, endedAt: { lt: before } },
     });
     await ctx.prisma.guildDailyStats.deleteMany({ where: { guildId: m.guildId, day: { lt: before } } });
+    await ctx.prisma.guildHourlyStats.deleteMany({ where: { guildId: m.guildId, hour: { lt: before } } });
+    await ctx.prisma.channelDailyStats.deleteMany({ where: { guildId: m.guildId, day: { lt: before } } });
     await ctx.prisma.auditLog.deleteMany({ where: { guildId: m.guildId, createdAt: { lt: before } } });
   }
   // Plattformweite Fristen
@@ -173,6 +175,13 @@ export async function processRetention(ctx: WorkerContext): Promise<void> {
   // Beendete Gewinnspiele samt Teilnahmen: danach will niemand mehr neu auslosen
   await ctx.prisma.giveaway.deleteMany({
     where: { status: { not: 'RUNNING' }, endedAt: { lt: new Date(Date.now() - 90 * 86_400_000) } },
+  });
+  // Stunden- und Kanalsummen: länger als ein Jahr zeigt das Dashboard sie nicht an
+  const yearAgo = new Date(Date.now() - 366 * 86_400_000);
+  await ctx.prisma.guildHourlyStats.deleteMany({ where: { hour: { lt: yearAgo } } });
+  await ctx.prisma.channelDailyStats.deleteMany({ where: { day: { lt: yearAgo } } });
+  await ctx.prisma.lfgPost.deleteMany({
+    where: { closedAt: { lt: new Date(Date.now() - 7 * 86_400_000) } },
   });
   // Kündigungen und Widerrufe: Nachweis bis zum Ende der Verjährung (drei Jahre ab Jahresende)
   await ctx.prisma.contractDeclaration.deleteMany({
@@ -209,6 +218,8 @@ export async function purgeGuild(ctx: WorkerContext, guildId: string): Promise<v
     ctx.prisma.countingState.deleteMany({ where }),
     ctx.prisma.quizScore.deleteMany({ where }),
     ctx.prisma.statChannel.deleteMany({ where }),
+    ctx.prisma.lfgPost.deleteMany({ where }),
+    ctx.prisma.qotdState.deleteMany({ where }),
     ctx.prisma.guildBackup.deleteMany({ where }),
     ctx.prisma.starboardEntry.deleteMany({ where }),
     ctx.prisma.stickyMessage.deleteMany({ where }),

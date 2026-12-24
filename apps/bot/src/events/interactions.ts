@@ -1,5 +1,11 @@
 import { t, EntitlementError, cacheKeys } from '@nexora/shared';
-import { PermissionFlagsBits, type ChatInputCommandInteraction, type Interaction } from 'discord.js';
+import {
+  DiscordAPIError,
+  PermissionFlagsBits,
+  RESTJSONErrorCodes,
+  type ChatInputCommandInteraction,
+  type Interaction,
+} from 'discord.js';
 import { COMMAND_MAP } from '../commands/index.js';
 import { handleFunButton } from '../commands/fun.js';
 import { handleTagModal } from '../commands/community.js';
@@ -10,6 +16,7 @@ import { incShardMetric } from '../lib/metrics.js';
 import { ModerationError } from '../lib/moderation.js';
 import { LIST_PREFIX, handleBirthdayListButton } from '../modules/birthday-list.js';
 import { GIVEAWAY_PREFIX, handleGiveawayButton } from '../modules/giveaways.js';
+import { LFG_PREFIX, handleLfgButton } from '../modules/lfg.js';
 import { MODULE_ON_PREFIX, handleModuleOnButton, moduleOffReply } from '../modules/module-switch.js';
 import { QUIZ_PREFIX, handleQuizButton } from '../modules/quiz.js';
 import { handleRoleButton, handleRoleSelect } from '../modules/reaction-roles.js';
@@ -104,6 +111,7 @@ export async function handleInteraction(ctx: BotContext, i: Interaction): Promis
       if (i.customId.startsWith(MODULE_ON_PREFIX)) return await handleModuleOnButton(ctx, i);
       if (i.customId.startsWith(GIVEAWAY_PREFIX)) return await handleGiveawayButton(ctx, i);
       if (i.customId.startsWith(QUIZ_PREFIX)) return await handleQuizButton(ctx, i);
+      if (i.customId.startsWith(LFG_PREFIX)) return await handleLfgButton(ctx, i);
       if (i.customId.startsWith('sug:')) return await handleVote(ctx, i);
       if (i.customId.startsWith('fun:')) {
         const rt = await ctx.settings.get(i.guildId);
@@ -124,6 +132,20 @@ export async function handleInteraction(ctx: BotContext, i: Interaction): Promis
     if (i.isModalSubmit() && i.customId.startsWith('tv:m:')) return await handleTempVoiceModal(ctx, i);
     if (i.isModalSubmit() && i.customId === 'tag:create') return await handleTagModal(ctx, i);
   } catch (err) {
+    // Wir haben nicht geantwortet, Discord kennt aber schon eine Antwort: Es läuft ein zweiter Bot
+    if (
+      err instanceof DiscordAPIError &&
+      err.code === RESTJSONErrorCodes.InteractionHasAlreadyBeenAcknowledged &&
+      i.isRepliable() &&
+      !i.replied &&
+      !i.deferred
+    ) {
+      ctx.logger.error(
+        { guildId: i.guildId },
+        'Eine andere Instanz mit demselben Bot-Token hat zuerst geantwortet. Bitte die zweite Instanz beenden.',
+      );
+      return;
+    }
     const msg = userMessage(err);
     if (!msg) {
       ctx.logger.error(

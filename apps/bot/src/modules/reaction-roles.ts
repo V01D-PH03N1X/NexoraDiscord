@@ -1,13 +1,17 @@
 import type { ReactionRole } from '@nexora/database';
 import type { MessageTemplate } from '@nexora/shared';
 import {
+  ActionRow,
   ActionRowBuilder,
   ButtonBuilder,
+  ButtonComponent,
   ButtonStyle,
   StringSelectMenuBuilder,
+  StringSelectMenuComponent,
   type ButtonInteraction,
   type Guild,
   type GuildMember,
+  type Message,
   type MessageReaction,
   type PartialMessageReaction,
   type PartialUser,
@@ -235,9 +239,58 @@ export async function handleReaction(
   }
 }
 
+/** Rollen, die die Knöpfe oder das Menü einer Nachricht anbieten. */
+function offeredRoles(message: Message): string[] {
+  return message.components
+    .flatMap((row) => (row instanceof ActionRow ? row.components : []))
+    .flatMap((c) => {
+      if (c instanceof StringSelectMenuComponent) return c.options.map((o) => o.value);
+      return c instanceof ButtonComponent && c.customId?.startsWith('rr:') ? [c.customId.split(':')[2]!] : [];
+    });
+}
+
+/**
+ * Konfiguration zu einem Knopf oder Menü. Nach dem Wiederherstellen eines Backups hat der Eintrag eine neue
+ * ID und kennt seine Nachricht nicht mehr. Dann zählt die Nachricht, danach genau dieselbe Rollenauswahl im
+ * selben Kanal. Gelöschte Einträge bleiben ungültig.
+ */
+async function findRoleConfig(
+  ctx: BotContext,
+  i: ButtonInteraction<'cached'> | StringSelectMenuInteraction<'cached'>,
+  id: string | undefined,
+): Promise<ReactionRole | null> {
+  const { guildId, channelId, message } = i;
+  const type = i.isButton() ? 'button' : 'select';
+  const known =
+    (id && (await ctx.prisma.reactionRole.findFirst({ where: { id, guildId } }))) ||
+    (await ctx.prisma.reactionRole.findFirst({ where: { messageId: message.id, guildId, type } }));
+  if (known) return known;
+  const offered = offeredRoles(message).sort().join();
+  const loose = await ctx.prisma.reactionRole.findMany({
+    where: { guildId, channelId, type, messageId: null },
+  });
+  const same = loose.filter(
+    (r) =>
+      (r.options as unknown as Option[])
+        .map((o) => o.roleId)
+        .sort()
+        .join() === offered,
+  );
+  if (same.length !== 1) {
+    ctx.logger.warn(
+      { guildId, channelId, messageId: message.id, reactionRoleId: id },
+      'Reaction Role nicht in der Datenbank: Eintrag gelöscht, oder dieser Bot nutzt eine andere Datenbank als das Dashboard',
+    );
+    return null;
+  }
+  await ctx.prisma.reactionRole.update({ where: { id: same[0]!.id }, data: { messageId: message.id } });
+  ctx.settings.invalidate(guildId);
+  return same[0]!;
+}
+
 export async function handleRoleButton(ctx: BotContext, i: ButtonInteraction<'cached'>): Promise<void> {
   const [, rrId, roleId] = i.customId.split(':');
-  const rr = await ctx.prisma.reactionRole.findFirst({ where: { id: rrId, guildId: i.guildId } });
+  const rr = await findRoleConfig(ctx, i, rrId);
   if (!rr || !roleId) {
     await i.reply({ content: t('Diese Auswahl ist nicht mehr gültig.'), ephemeral: true });
     return;
@@ -251,8 +304,7 @@ export async function handleRoleSelect(
   ctx: BotContext,
   i: StringSelectMenuInteraction<'cached'>,
 ): Promise<void> {
-  const rrId = i.customId.split(':')[1];
-  const rr = await ctx.prisma.reactionRole.findFirst({ where: { id: rrId, guildId: i.guildId } });
+  const rr = await findRoleConfig(ctx, i, i.customId.split(':')[1]);
   if (!rr) {
     await i.reply({ content: t('Diese Auswahl ist nicht mehr gültig.'), ephemeral: true });
     return;

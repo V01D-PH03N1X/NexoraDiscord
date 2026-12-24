@@ -9,15 +9,16 @@ import { EN_DASHBOARD } from './en/dashboard.js';
 import { SAME_IN_EN } from './en/same.js';
 
 const ROOT = resolve(__dirname, '../../../..');
-const DIRS = [
-  'apps/bot/src',
-  'apps/worker/src',
-  'apps/api/src',
-  'apps/dashboard/src',
-  'packages/ui/src',
-  'packages/shared/src',
-  'packages/discord/src',
-];
+/** Was die Programme laden. Gemeinsame Pakete dürfen nur den gemeinsamen Katalog voraussetzen. */
+const DIRS: Record<string, Record<string, string>> = {
+  'apps/bot/src': EN_BOT,
+  'apps/worker/src': EN_BOT,
+  'apps/api/src': EN_API,
+  'apps/dashboard/src': EN_DASHBOARD,
+  'packages/ui/src': EN_DASHBOARD,
+  'packages/shared/src': {},
+  'packages/discord/src': {},
+};
 
 function* files(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -27,19 +28,20 @@ function* files(dir: string): Generator<string> {
   }
 }
 
-/** Liest die wörtlichen Schlüssel aus t('…') und tl(locale, '…'). */
-function usedKeys(): Map<string, string> {
-  const found = new Map<string, string>();
+/** Wörtliche Schlüssel aus t('…') und tl(locale, '…'), die im Katalog ihres Programms fehlen. */
+function missingKeys(same: Set<string>): string[] {
+  const found = new Set<string>();
   const re = /(?:\bt\(\s*|\btl\(\s*[\w.]+\s*,\s*)'((?:[^'\\]|\\.)*)'/g;
-  for (const dir of DIRS)
+  for (const [dir, own] of Object.entries(DIRS))
     for (const file of files(join(ROOT, dir))) {
       if (file.includes(`${join('i18n', 'en')}`)) continue;
       for (const m of readFileSync(file, 'utf8').matchAll(re)) {
         const key = m[1]!.replace(/\\n/g, '\n').replace(/\\(.)/g, '$1');
-        if (!found.has(key)) found.set(key, file.slice(ROOT.length + 1));
+        if (!(key in own) && !(key in EN_COMMON) && !same.has(key))
+          found.add(`${file.slice(ROOT.length + 1)}: ${key}`);
       }
     }
-  return found;
+  return [...found];
 }
 
 describe('englische Kataloge', () => {
@@ -47,10 +49,7 @@ describe('englische Kataloge', () => {
   const same = new Set(SAME_IN_EN);
 
   it('haben für jeden verwendeten Text eine Übersetzung', () => {
-    const missing = [...usedKeys()]
-      .filter(([k]) => !(k in all) && !same.has(k))
-      .map(([k, f]) => `${f}: ${k}`);
-    expect(missing).toEqual([]);
+    expect(missingKeys(same)).toEqual([]);
   });
 
   it('behalten alle Platzhalter bei', () => {

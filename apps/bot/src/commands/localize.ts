@@ -56,6 +56,9 @@ export const COMMAND_NAMES_EN: Record<string, string> = {
   gewinnspiel: 'giveaway',
   rolle: 'role',
   beschreibung: 'description',
+  spiel: 'game',
+  plaetze: 'slots',
+  sprachkanal: 'voice_channel',
 };
 
 type Node = {

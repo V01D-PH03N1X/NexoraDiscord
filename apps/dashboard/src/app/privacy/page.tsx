@@ -64,6 +64,16 @@ export default async function Privacy() {
         </li>
         <li>
           {t(
+            'Mitspielersuche: Spiel, dein Text dazu und die Discord-IDs der Gruppe. Beendete Suchen löschen wir nach 7 Tagen.',
+          )}
+        </li>
+        <li>
+          {t(
+            'Rang- und Willkommenskarten: Dein Profilbild und Name werden zum Zeichnen des Bildes kurz geladen, aber nicht gespeichert. Hintergrundbilder, die ein Server hochlädt, bleiben bis zum Entfernen gespeichert.',
+          )}
+        </li>
+        <li>
+          {t(
             'Server-Backups: Rollen, Kanäle, Kanalrechte von Rollen und Einstellungen eines Servers sowie die Discord-ID der Person, die das Backup erstellt hat. Nachrichten und Mitglieder sind nicht enthalten. Sie bleiben gespeichert, bis die Server-Administration sie löscht oder die Daten des Servers gelöscht werden.',
           )}
         </li>
@@ -79,7 +89,7 @@ export default async function Privacy() {
         </li>
         <li>
           {t(
-            'Statistiken: Tageszahlen pro Server, etwa Nachrichten und Beitritte, ohne Inhalte und ohne Bezug zu einzelnen Personen.',
+            'Statistiken: Summen pro Server und Tag, pro Stunde und pro Kanal, etwa Nachrichten, Beitritte und Minuten in Sprachkanälen, ohne Inhalte und ohne Bezug zu einzelnen Personen.',
           )}
         </li>
         <li>

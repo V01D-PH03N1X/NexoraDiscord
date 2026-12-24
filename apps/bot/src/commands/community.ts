@@ -3,6 +3,7 @@ import {
   assertWithinLimit,
   commandNameSchema,
   getLimit,
+  intlLocale,
   levelFromXp,
   parseDuration,
   type CustomCommandInput,
@@ -17,6 +18,7 @@ import {
   TextInputStyle,
   type ModalSubmitInteraction,
 } from 'discord.js';
+import { cardName, createCard } from '../lib/cards.js';
 import type { BotContext } from '../lib/context.js';
 import { COLORS, errEmbed, okEmbed, truncate } from '../lib/embeds.js';
 import { ModerationError } from '../lib/moderation.js';
@@ -123,6 +125,28 @@ export const communityCommands: SlashCommand[] = [
           where: { guildId: i.guildId, excluded: false, xp: { gt: row.xp } },
         })) + 1;
       const lv = levelFromXp(row.xp, rt.settings.configs.levels.curve);
+      const locale = intlLocale();
+      const design = rt.settings.configs.levels.card;
+      if (design.enabled) {
+        await i.deferReply();
+        const member = i.options.getMember('mitglied') ?? (user.id === i.user.id ? i.member : null);
+        const card = await createCard(
+          ctx,
+          rt,
+          'rank',
+          { name: cardName(user, member), rank, ...lv, locale },
+          user,
+          member,
+        );
+        // Ohne Bild (z. B. fehlendes Recht „Dateien anhängen“) folgt unten die Textfassung
+        const sent =
+          card &&
+          (await i.editReply({ files: [card] }).catch((err: unknown) => {
+            ctx.logger.debug({ err }, 'Rangkarte nicht gesendet');
+            return null;
+          }));
+        if (sent) return sent;
+      }
       const pct = Math.floor((lv.current / lv.needed) * 20);
       const bar = '▰'.repeat(pct) + '▱'.repeat(20 - pct);
       const e = new EmbedBuilder()
@@ -131,12 +155,16 @@ export const communityCommands: SlashCommand[] = [
         .addFields(
           { name: t('Rang'), value: `#${rank}`, inline: true },
           { name: t('Level'), value: String(lv.level), inline: true },
-          { name: t('XP gesamt'), value: row.xp.toLocaleString('de-DE'), inline: true },
+          { name: t('XP gesamt'), value: row.xp.toLocaleString(locale), inline: true },
         )
         .setDescription(
-          `${bar}\n${lv.current.toLocaleString('de-DE')} / ${lv.needed.toLocaleString('de-DE')} XP bis Level ${lv.level + 1}`,
+          `${bar}\n${t('{current} / {needed} XP bis Level {level}', {
+            current: lv.current.toLocaleString(locale),
+            needed: lv.needed.toLocaleString(locale),
+            level: lv.level + 1,
+          })}`,
         );
-      return i.reply({ embeds: [e] });
+      return i.deferred ? i.editReply({ embeds: [e] }) : i.reply({ embeds: [e] });
     },
   },
   {

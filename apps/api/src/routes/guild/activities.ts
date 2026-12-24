@@ -69,6 +69,37 @@ export async function guildActivityRoutes(app: FastifyInstance) {
     return reply.code(204).send();
   });
 
+  /* ---------------------------------------------------------------- Mitspielersuche und Frage des Tages */
+  app.get('/lfg', async (req) => {
+    const { guildId } = req.params as { guildId: string };
+    return prisma.lfgPost.findMany({
+      where: { guildId, closedAt: null },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+  });
+
+  app.post('/lfg/:id/close', async (req, reply) => {
+    const { guildId, id } = req.params as { guildId: string; id: string };
+    if (!(await prisma.lfgPost.findFirst({ where: { id, guildId } }))) throw notFound(t('Mitspielersuche'));
+    await sendBotCommand(app, { type: 'lfg.close', guildId, lfgId: id });
+    await audit(app, { guildId, actorId: req.session!.userId, action: 'lfg.close', target: id });
+    return reply.code(204).send();
+  });
+
+  app.get('/qotd', async (req) => {
+    const { guildId } = req.params as { guildId: string };
+    const s = await prisma.qotdState.findUnique({ where: { guildId } });
+    return { lastQuestion: s?.lastQuestion ?? null, lastPostedAt: s?.lastPostedAt ?? null };
+  });
+
+  app.post('/qotd/post', async (req, reply) => {
+    const { guildId } = req.params as { guildId: string };
+    const res = await sendBotCommand(app, { type: 'qotd.post', guildId });
+    await audit(app, { guildId, actorId: req.session!.userId, action: 'qotd.post' });
+    return reply.code(201).send(res.data);
+  });
+
   /* ---------------------------------------------------------------- Statistik-Kanäle */
   /** Sofort abgleichen; anders als beim Speichern kommen Fehler von Discord zurück. */
   app.post('/stat-channels/sync', async (req, reply) => {

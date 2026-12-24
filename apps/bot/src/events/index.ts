@@ -8,6 +8,7 @@ import { handleCamOnlyVoiceState, startCamOnly } from '../modules/cam-only.js';
 import { startBackups } from '../modules/backup.js';
 import { handleCountingChanged } from '../modules/counting.js';
 import { startGiveaways } from '../modules/giveaways.js';
+import { handleLfgVoiceDeleted, startLfg } from '../modules/lfg.js';
 import { registerAuditLogging } from '../modules/logging-audit.js';
 import { registerLogging } from '../modules/logging.js';
 import {
@@ -17,6 +18,7 @@ import {
   sendWelcome,
   snapshotRoles,
 } from '../modules/members.js';
+import { startQotd } from '../modules/qotd.js';
 import { handleReaction } from '../modules/reaction-roles.js';
 import { handleStatChannelDeleted, startStatChannels } from '../modules/stat-channels.js';
 import { handleStarboard } from '../modules/starboard.js';
@@ -27,6 +29,7 @@ import {
   syncTempTextAccess,
 } from '../modules/temp-voice.js';
 import { handleTicketChannelDeleted, startTickets } from '../modules/tickets.js';
+import { startVoiceStats } from '../modules/voice-stats.js';
 import { runTriggers } from '../modules/triggers.js';
 import { handleInteraction } from './interactions.js';
 import { handleMessage } from './messages.js';
@@ -184,6 +187,7 @@ export function registerEvents(ctx: BotContext, client: Client): void {
       await handleTempChannelDeleted(ctx, c.guild, c.id);
       await handleTicketChannelDeleted(ctx, c.guild.id, c.id);
       await handleStatChannelDeleted(ctx, c.id);
+      await handleLfgVoiceDeleted(ctx, c.guild, c.id);
     }),
   );
 
@@ -209,6 +213,9 @@ export function registerEvents(ctx: BotContext, client: Client): void {
       await ctx.settings.loadLocales([...c.guilds.cache.keys()]);
       startTickets(ctx);
       startGiveaways(ctx);
+      startLfg(ctx);
+      startQotd(ctx);
+      startVoiceStats(ctx);
       await startBackups(ctx).catch((err) => ctx.logger.warn({ err }, 'Backups nicht gestartet'));
       await startStatChannels(ctx).catch((err) =>
         ctx.logger.warn({ err }, 'Statistik-Kanäle nicht gestartet'),

@@ -76,6 +76,28 @@ export interface CaseDTO {
   createdAt: string;
 }
 
+/** Auswertung der Server-Statistiken: nur Summen, keine Personen und keine Nachrichteninhalte. */
+export interface InsightsDTO {
+  /** Tatsächlicher Zeitraum in Tagen, begrenzt durch den Tarif. */
+  days: number;
+  maxDays: number;
+  timezone: string;
+  daily: {
+    day: string;
+    messages: number;
+    voiceMinutes: number;
+    joins: number;
+    leaves: number;
+    /** null = an diesem Tag nicht erfasst */
+    memberCount: number | null;
+  }[];
+  /** Leere `channelId` = alle inzwischen gelöschten Kanäle zusammen. */
+  channels: { channelId: string; messages: number; voiceMinutes: number }[];
+  /** Nachrichten je Wochentag (0 = Montag) und Stunde in der Zeitzone des Servers. */
+  hours: number[][];
+}
+export const INSIGHT_DAYS = [7, 30, 90, 365] as const;
+
 export interface OverviewDTO {
   memberCount: number;
   botOnline: boolean;

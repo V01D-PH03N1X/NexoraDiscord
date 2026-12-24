@@ -23,7 +23,9 @@ import {
 import { GeneralSettings } from '@/components/modules/general';
 import { GiveawaysPage } from '@/components/modules/giveaways';
 import { ImportPage } from '@/components/modules/import-carl';
+import { InsightsPage } from '@/components/modules/insights';
 import { LevelsPage } from '@/components/modules/levels';
+import { LfgPage, QotdPage } from '@/components/modules/lfg-qotd';
 import { LoggingPage } from '@/components/modules/logging';
 import { CasesPage, ModerationSettings } from '@/components/modules/moderation';
 import { ReactionRolesPage } from '@/components/modules/reaction-roles';
@@ -37,6 +39,7 @@ import { t } from '@nexora/shared';
 /** Zuordnung Navigationspfad → Seite (siehe components/layout/nav.ts). */
 const PAGES: Record<string, ComponentType> = {
   setup: SetupPage,
+  insights: InsightsPage,
   settings: GeneralSettings,
   commands: CommandsPage,
   import: ImportPage,
@@ -59,6 +62,8 @@ const PAGES: Record<string, ComponentType> = {
   giveaways: GiveawaysPage,
   counting: CountingPage,
   quiz: QuizPage,
+  lfg: LfgPage,
+  qotd: QotdPage,
   'stat-channels': StatChannelsPage,
   backups: BackupsPage,
   fun: FunPage,

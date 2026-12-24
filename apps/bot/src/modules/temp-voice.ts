@@ -25,6 +25,7 @@ import {
 } from 'discord.js';
 import type { BotContext } from '../lib/context.js';
 import { COLORS, errEmbed, okEmbed } from '../lib/embeds.js';
+import { UserError } from '../lib/errors.js';
 import { incShardMetric } from '../lib/metrics.js';
 import { buildTagContext } from '../lib/tag-context.js';
 
@@ -57,7 +58,10 @@ export const VOICE_REGIONS: { value: string; label: string }[] = [
   { value: 'sydney', label: 'Sydney' },
 ];
 
-export class TempVoiceError extends Error {}
+/** `generatorId` der Sprachkanäle, die zu einer Mitspielersuche gehören. */
+export const LFG_GENERATOR = 'lfg';
+
+export class TempVoiceError extends UserError {}
 
 /* ------------------------------------------------------------------ Rechte */
 
@@ -187,7 +191,8 @@ async function savePreference(
   row: TempChannel,
   channel: VoiceBasedChannel,
 ): Promise<void> {
-  if (!cfg.rememberSettings) return;
+  // Kanäle der Mitspielersuche heißen nach dem Spiel, das soll keine Vorliebe werden
+  if (!cfg.rememberSettings || row.generatorId === LFG_GENERATOR) return;
   const data = {
     name: channel.name,
     userLimit: channel.userLimit,
@@ -207,7 +212,7 @@ async function savePreference(
     .catch((err) => ctx.logger.warn({ err }, 'Temp-Voice-Einstellungen nicht gespeichert'));
 }
 
-async function applyRow(
+export async function applyRow(
   ctx: BotContext,
   channel: VoiceBasedChannel,
   row: TempChannel,
@@ -442,6 +447,8 @@ async function createTempChannel(
   }
 }
 
+const openSearch = (row: TempChannel) => ({ voiceChannelId: row.channelId, closedAt: null });
+
 export async function deleteTempChannel(ctx: BotContext, guild: Guild, channelId: string): Promise<void> {
   const row = await ctx.prisma.tempChannel.findUnique({ where: { channelId } });
   await ctx.prisma.tempChannel.deleteMany({ where: { channelId } });
@@ -461,7 +468,12 @@ export async function cleanupTempChannels(ctx: BotContext, guildIds: string[]): 
     const ch = guild?.channels.cache.get(r.channelId);
     if (!guild) continue;
     if (!ch?.isVoiceBased()) await handleTempChannelDeleted(ctx, guild, r.channelId);
-    else if (humans(ch).size === 0) await deleteTempChannel(ctx, guild, r.channelId);
+    else if (humans(ch).size === 0) {
+      // Zu einer offenen Mitspielersuche gehört der Kanal, bevor jemand darin war
+      if (r.generatorId === LFG_GENERATOR && (await ctx.prisma.lfgPost.count({ where: openSearch(r) })))
+        continue;
+      await deleteTempChannel(ctx, guild, r.channelId);
+    }
   }
 }
 
@@ -480,8 +492,15 @@ export async function handleTempVoiceState(
     const row = await ctx.prisma.tempChannel.findUnique({ where: { channelId: oldState.channelId } });
     if (row) {
       const left = humans(oldState.channel);
-      if (left.size === 0) await deleteTempChannel(ctx, guild, row.channelId);
-      else if (row.ownerId === oldState.id && cfg.transferOnOwnerLeave) {
+      if (left.size === 0) {
+        // Bei einer offenen Mitspielersuche entscheidet deren Durchlauf nach einer kurzen Frist
+        const kept =
+          row.generatorId === LFG_GENERATOR &&
+          (await ctx.prisma.lfgPost.updateMany({ where: openSearch(row), data: { emptySince: new Date() } }))
+            .count > 0;
+        if (!kept) await deleteTempChannel(ctx, guild, row.channelId);
+      }
+      if (left.size > 0 && row.ownerId === oldState.id && cfg.transferOnOwnerLeave) {
         const next = left.first()!;
         const updated = await ctx.prisma.tempChannel.update({
           where: { channelId: row.channelId },

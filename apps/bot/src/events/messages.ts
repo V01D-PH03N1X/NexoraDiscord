@@ -11,7 +11,11 @@ import { runTriggers } from '../modules/triggers.js';
 /** Zentrale Nachrichtenverarbeitung. Reihenfolge: Automod → Zählkanal → Custom Commands → Trigger → XP → Sticky. */
 export async function handleMessage(ctx: BotContext, message: Message): Promise<void> {
   if (!message.inGuild() || message.author.bot || message.system || message.webhookId) return;
-  ctx.stats.inc(message.guildId, 'messages');
+  // Threads zählen zum Kanal, in dem sie liegen
+  ctx.stats.message(
+    message.guildId,
+    message.channel.isThread() ? (message.channel.parentId ?? message.channelId) : message.channelId,
+  );
   const rt = await ctx.settings.get(message.guildId);
 
   if (await handleAutomod(ctx, rt, message)) return;

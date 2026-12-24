@@ -3,7 +3,7 @@ import { Logo } from '@/components/logo';
 import { getServerT } from '@/lib/i18n-server';
 
 /** Datum der letzten inhaltlichen Änderung an Datenschutzerklärung und AGB. */
-export const LEGAL_UPDATED = '23.12.2026';
+export const LEGAL_UPDATED = '24.12.2026';
 
 /**
  * Betreiberangaben aus der Umgebung. Sie stehen bewusst nicht im Code: Jede Instanz hat eigene,

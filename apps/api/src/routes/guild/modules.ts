@@ -12,9 +12,21 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../../lib/audit.js';
-import { assertAssignableRoles, assertChannelTypes, assertGuildChannels } from '../../lib/discord-data.js';
+import {
+  assertAssignableRoles,
+  assertChannelTypes,
+  assertGuildChannels,
+  getGuildRoles,
+} from '../../lib/discord-data.js';
 import { ApiError, badRequest, parse } from '../../lib/errors.js';
 import { getEntitlements, getSettings, publishConfigChange } from '../../lib/guild-cache.js';
+
+/** Eine Rolle zum Erwähnen muss zum Server gehören; @everyone (ID des Servers) ist ausgeschlossen. */
+async function assertPingRole(app: FastifyInstance, guildId: string, roleId: string | null) {
+  if (!roleId) return;
+  if (roleId === guildId || !(await getGuildRoles(app, guildId)).some((r) => r.id === roleId))
+    throw new ApiError(400, 'INVALID_ROLE', t('Rolle {id} existiert nicht', { id: roleId }));
+}
 
 /**
  * Modulspezifische serverseitige Prüfungen: Premium-Limits sowie Zugehörigkeit von Kanälen/Rollen.
@@ -109,6 +121,19 @@ async function validateModule(
     case 'quiz': {
       const c = cfg as ModuleConfig<'quiz'>;
       await assertGuildChannels(app, guildId, c.channelIds);
+      break;
+    }
+    case 'lfg': {
+      const c = cfg as ModuleConfig<'lfg'>;
+      if (c.channelId) await assertChannelTypes(app, guildId, [c.channelId], [0, 5]);
+      if (c.voiceCategoryId) await assertChannelTypes(app, guildId, [c.voiceCategoryId], [4]);
+      await assertPingRole(app, guildId, c.pingRoleId);
+      break;
+    }
+    case 'qotd': {
+      const c = cfg as ModuleConfig<'qotd'>;
+      if (c.channelId) await assertChannelTypes(app, guildId, [c.channelId], [0, 5]);
+      await assertPingRole(app, guildId, c.pingRoleId);
       break;
     }
     case 'statChannels': {

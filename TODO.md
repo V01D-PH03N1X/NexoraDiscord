@@ -40,6 +40,7 @@ Stand: 15.12.2026
 - [ ] **End-to-End-Test mit echtem Discord-Bot und echter Datenbank** in einer Staging-Umgebung (lokal nur mit Mocks/Stubs getestet)
 - [ ] Integrationstests der Bot-Module gegen eine Test-Guild
 - [x] Tickets: Nachricht mit Knöpfen oder Menü, mehrere Arten, Übernehmen, Mitglieder hinzufügen, Protokoll, automatisches Schließen, `/ticket`
+- [x] Rang- und Willkommenskarten als Bild (eigener Hintergrund mit Premium), Server-Statistiken, Mitspielersuche (`/lfg`), Frage des Tages (`/qotd`)
 - [x] Gewinnspiele (`/giveaway`), Zählkanal (`/counting`), Quiz (`/quiz`), Statistik-Kanäle
 - [x] Server-Backup: Rollen, Kanäle, Rechte und Einstellungen sichern, Fehlendes wiederherstellen (nur Administratoren)
 - [x] AutoPurge (Premium), CamOnly-Kanäle, 17 weitere Spaß-Befehle
@@ -47,7 +48,7 @@ Stand: 15.12.2026
 - [x] Carl-bot-Ausgaben (`/reactionrole show`, `/level leaderboard`) per Nachrichtenlink einlesen
 - [x] Mehrsprachigkeit Deutsch/Englisch (Dashboard, API, Bot, Worker, Slash Commands)
 - [ ] Englische Rechtstexte (Datenschutz, Nutzungsbedingungen) rechtlich prüfen lassen
-- [ ] Live-Tests gegen Discord: Tickets, Gewinnspiele, Quiz, Zählkanal, Statistik-Kanäle, Server-Backup (Wiederherstellung zuerst auf einem Testserver), Temp Voice (inkl. Warteraum), Geburtstage, Bot-Branding (Avatar/Banner/Nickname, Rate-Limits) – Hilfe: `doctor.js` prüft Intents, Commands, Rechte
+- [ ] Live-Tests gegen Discord: Tickets, Gewinnspiele, Quiz, Zählkanal, Statistik-Kanäle, Karten (Zeichnen unter Alpine), Mitspielersuche, Frage des Tages, Server-Backup (Wiederherstellung zuerst auf einem Testserver), Temp Voice (inkl. Warteraum), Geburtstage, Bot-Branding (Avatar/Banner/Nickname, Rate-Limits) – Hilfe: `doctor.js` prüft Intents, Commands, Rechte
 - [ ] Manueller Barrierefreiheits-Test mit Screenreader (automatisch geprüft: axe/WCAG 2.1 AA auf öffentlichen Seiten und einer Modulseite, Dialog-Tastaturbedienung)
 - [x] Sharding über mehrere Hosts (`SHARD_LIST`, hostübergreifende IDENTIFY-Drosselung über Redis)
 - [x] Prometheus-Metriken (`/metrics`) für API, Bot und Worker, optionales Compose-Profil `monitoring`

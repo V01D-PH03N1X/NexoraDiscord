@@ -5,11 +5,13 @@ import { z } from 'zod';
 import { ApiError, parse } from '../lib/errors.js';
 import { requireSession } from '../lib/session.js';
 import { assertGuildAccess, getUserGuilds, hasManagerRole } from '../lib/users.js';
+import { guildInsightRoutes } from './guild/insights.js';
 import { guildModuleRoutes } from './guild/modules.js';
 import { guildModerationRoutes } from './guild/moderation.js';
 import { guildOverviewRoutes } from './guild/overview.js';
 import { guildResourceRoutes } from './guild/resources.js';
 import { guildActivityRoutes } from './guild/activities.js';
+import { guildCardRoutes } from './guild/cards.js';
 import { guildCommunityRoutes } from './guild/community.js';
 import { guildExtraRoutes } from './guild/extras.js';
 import { guildImportRoutes } from './guild/import.js';
@@ -96,6 +98,8 @@ export async function guildRoutes(app: FastifyInstance) {
       await scoped.register(guildResourceRoutes);
       await scoped.register(guildCommunityRoutes);
       await scoped.register(guildActivityRoutes);
+      await scoped.register(guildCardRoutes);
+      await scoped.register(guildInsightRoutes);
       await scoped.register(guildExtraRoutes);
       await scoped.register(guildImportRoutes);
     },

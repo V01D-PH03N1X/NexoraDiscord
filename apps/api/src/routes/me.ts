@@ -65,6 +65,7 @@ export async function meRoutes(app: FastifyInstance) {
       giveawaysHosted,
       giveawaysWon,
       backupsCreated,
+      playerSearches,
       contractDeclarations,
     ] = await Promise.all([
       prisma.user.findUnique({
@@ -109,6 +110,11 @@ export async function meRoutes(app: FastifyInstance) {
         where: { createdBy: uid },
         select: { id: true, guildId: true, name: true, createdAt: true },
       }),
+      // Ohne die Kennungen der anderen Mitspieler
+      prisma.lfgPost.findMany({
+        where: { OR: [{ hostId: uid }, { playerIds: { has: uid } }] },
+        select: { id: true, guildId: true, game: true, createdAt: true, closedAt: true },
+      }),
       prisma.contractDeclaration.findMany({ where: { userId: uid } }),
     ]);
     await audit(app, { actorId: uid, action: 'gdpr.export' });
@@ -135,6 +141,7 @@ export async function meRoutes(app: FastifyInstance) {
       giveawaysHosted,
       giveawaysWon,
       backupsCreated,
+      playerSearches,
       contractDeclarations,
     };
   });
@@ -178,6 +185,12 @@ export async function meRoutes(app: FastifyInstance) {
       prisma.giveawayEntry.deleteMany({ where: { userId: uid } }),
       prisma.giveaway.updateMany({ where: { hostId: uid }, data: { hostId: '0' } }),
       prisma.$executeRaw`UPDATE "Giveaway" SET "winnerIds" = array_remove("winnerIds", ${uid}) WHERE ${uid} = ANY("winnerIds")`,
+      prisma.$executeRaw`UPDATE "LfgPost" SET "playerIds" = array_remove("playerIds", ${uid}) WHERE ${uid} = ANY("playerIds")`,
+      // Offene Suchen beendet der nächste Durchlauf des Bots
+      prisma.lfgPost.updateMany({
+        where: { hostId: uid },
+        data: { hostId: '0', note: null, expiresAt: new Date() },
+      }),
       prisma.countingState.updateMany({ where: { lastUserId: uid }, data: { lastUserId: null } }),
       prisma.guildBackup.updateMany({ where: { createdBy: uid }, data: { createdBy: '0' } }),
       prisma.stickyRoleSnapshot.deleteMany({ where: { userId: uid } }),

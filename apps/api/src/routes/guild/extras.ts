@@ -47,6 +47,8 @@ export const BUILTIN_COMMANDS = [
   'giveaway',
   'counting',
   'quiz',
+  'lfg',
+  'qotd',
 ] as const;
 
 const dataUrl = z

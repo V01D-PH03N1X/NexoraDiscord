@@ -139,4 +139,6 @@ export const SAME_IN_EN: readonly string[] = [
   '💎 Boosts: {count}',
   'Backup',
   'Backups',
+  'LEVEL',
+  '{current} / {needed} XP',
 ];

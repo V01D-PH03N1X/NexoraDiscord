@@ -42,7 +42,12 @@ export function Sidebar({
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{meta.guild.name}</p>
-            <p className={cn('text-xs', tier === 'FREE' ? 'text-muted-foreground' : 'text-amber-500')}>
+            <p
+              className={cn(
+                'text-xs',
+                tier === 'FREE' ? 'text-muted-foreground' : 'text-amber-700 dark:text-amber-500',
+              )}
+            >
               {TIER_LABEL[tier]}
             </p>
           </div>
@@ -76,7 +81,7 @@ export function Sidebar({
                         className={cn(
                           'flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors',
                           active
-                            ? 'bg-primary/15 font-medium text-primary'
+                            ? 'bg-primary/15 font-medium text-secondary-foreground dark:text-primary'
                             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                         )}
                       >

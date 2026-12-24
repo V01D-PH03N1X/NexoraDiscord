@@ -16,6 +16,8 @@ import { assertAdministrator, createBackup, previewRestore, startRestore } from 
 import { refreshAllBirthdayLists, refreshBirthdayList } from './birthday-list.js';
 import { reconcileCamOnly } from './cam-only.js';
 import { cancelGiveaway, endGiveaway, rerollGiveaway, startGiveaway } from './giveaways.js';
+import { closeLfg } from './lfg.js';
+import { postQuestion } from './qotd.js';
 import { deleteReactionRoleMessage, publishReactionRole } from './reaction-roles.js';
 import { refreshStatChannels, syncStatChannels } from './stat-channels.js';
 import { repostSticky } from './sticky.js';
@@ -147,6 +149,12 @@ async function handle(ctx: BotContext, cmd: BotCommandMessage, guild: Guild): Pr
       case 'giveaway.cancel':
         await cancelGiveaway(ctx, guild, cmd.giveawayId);
         return { requestId: cmd.requestId, ok: true };
+      case 'lfg.close':
+        await closeLfg(ctx, guild, cmd.lfgId);
+        return { requestId: cmd.requestId, ok: true };
+      case 'qotd.post':
+        ctx.settings.invalidate(guild.id);
+        return { requestId: cmd.requestId, ok: true, data: await postQuestion(ctx, guild) };
       case 'backup.create':
         return {
           requestId: cmd.requestId,

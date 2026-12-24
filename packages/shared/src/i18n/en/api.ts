@@ -97,7 +97,6 @@ export const EN_API: Catalog = {
   'E-Mail für die Bestätigung: {email}': 'Email for the confirmation: {email}',
   'Gewünschtes Ende: {end}': 'Requested end: {end}',
   'zum frühestmöglichen Zeitpunkt': 'at the earliest possible date',
-  'Grund: {reason}': 'Reason: {reason}',
   'Abgegeben über die Schaltfläche „Widerruf bestätigen“ und eingegangen am {date}.':
     'Submitted via the “Confirm withdrawal” button and received on {date}.',
   'Abgegeben über die Schaltfläche „jetzt kündigen“ und eingegangen am {date}.':
@@ -153,7 +152,8 @@ export const EN_API: Catalog = {
   'Bitte bestätige zuerst den sofortigen Beginn von Premium':
     'Please confirm the immediate start of Premium first',
   Mitglied: 'Member',
-  'Wähle einen Kanal für die Geburtstagsliste': 'Choose a channel for the birthday list',
   'Lege mindestens eine Ticket-Art an': 'Create at least one ticket type',
   Gewinnspiel: 'Giveaway',
+  Bild: 'Image',
+  'Das Bild muss {width} × {height} Pixel groß sein': 'The image must be {width} × {height} pixels',
 };

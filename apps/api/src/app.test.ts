@@ -1,10 +1,11 @@
 import { createLogger } from '@nexora/config';
-import { cacheKeys } from '@nexora/shared';
+import { CARD_IMAGE_MAX_BYTES, cacheKeys } from '@nexora/shared';
 import RedisMock from 'ioredis-mock';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildApp } from './app.js';
 import type { AppDeps } from './lib/context.js';
 import { decrypt, encrypt } from './lib/crypto.js';
+import { hourGrid } from './routes/guild/insights.js';
 import { assertGuildAccess } from './lib/users.js';
 import { DiscordOAuth } from './lib/discord-oauth.js';
 
@@ -55,6 +56,7 @@ const activityTable = {
   deleteMany: async ({ where }: { where: unknown }) => (activityQueries.push(where), { count: 0 }),
   count: async ({ where }: { where: unknown }) => (activityQueries.push(where), 99),
 };
+const insightRows = { days: [] as object[], channels: [] as object[] };
 const GONE_USER = '900000000000000404';
 const THREAD = '500000000000000005';
 const FOREIGN_THREAD = '500000000000000006';
@@ -135,6 +137,23 @@ const prismaStub = {
   countingState: activityTable,
   quizScore: activityTable,
   guildBackup: activityTable,
+  lfgPost: activityTable,
+  qotdState: activityTable,
+  guildDailyStats: {
+    findMany: async ({ where }: { where: unknown }) => (activityQueries.push(where), insightRows.days),
+  },
+  guildHourlyStats: activityTable,
+  channelDailyStats: {
+    groupBy: async ({ where }: { where: unknown }) => (activityQueries.push(where), insightRows.channels),
+  },
+  cardImage: {
+    findUnique: async (q: { where: { guildId_kind: object } }) => (
+      activityQueries.push(q.where.guildId_kind),
+      null
+    ),
+    deleteMany: async ({ where }: { where: unknown }) => (activityQueries.push(where), { count: 0 }),
+    upsert: async ({ create }: { create: object }) => (activityQueries.push(create), create),
+  },
   $queryRaw: async () => 1,
 };
 
@@ -401,7 +420,7 @@ describe('Sicherheit der API', () => {
     const headers = { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' };
     const giveaway = { channelId: TEXT, prize: 'Spiel', winnerCount: 1, durationSeconds: 3600 };
     // [Methode, Pfad, Körper, Antwort auf dem eigenen Server]
-    const routes: ['GET' | 'POST' | 'DELETE', string, object | undefined, number][] = [
+    const routes: ['GET' | 'POST' | 'PUT' | 'DELETE', string, object | undefined, number][] = [
       ['GET', '/giveaways', undefined, 200],
       ['POST', '/giveaways', giveaway, 402],
       ['POST', '/giveaways/fremd/end', {}, 404],
@@ -414,11 +433,23 @@ describe('Sicherheit der API', () => {
       ['GET', '/backups/fremd/preview', undefined, 404],
       ['POST', '/backups/fremd/restore', { settings: true }, 404],
       ['DELETE', '/backups/fremd', undefined, 404],
+      ['GET', '/lfg', undefined, 200],
+      ['POST', '/lfg/fremd/close', {}, 404],
+      ['GET', '/qotd', undefined, 200],
+      ['GET', '/insights', undefined, 200],
+      ['GET', '/cards/rank/image', undefined, 404],
+      ['DELETE', '/cards/rank/image', undefined, 204],
+      ['PUT', '/cards/rank/image', { image: 'data:image/jpeg;base64,AAAA' }, 402],
+      ['GET', '/cards/quatsch/image', undefined, 400],
     ];
     const call = (guild: string, [method, path, payload]: (typeof routes)[number]) =>
       app.inject({ method, url: `/guilds/${guild}${path}`, headers, ...(payload && { payload }) });
     activityQueries.length = 0;
-    for (const r of [...routes, ['POST', '/stat-channels/sync', {}, 0] as (typeof routes)[number]])
+    for (const r of [
+      ...routes,
+      ['POST', '/stat-channels/sync', {}, 0] as (typeof routes)[number],
+      ['POST', '/qotd/post', {}, 0] as (typeof routes)[number],
+    ])
       expect((await call(GUILD_NO_PERMS, r)).statusCode, r[1]).toBe(403);
     expect(activityQueries).toEqual([]);
     for (const r of routes) expect((await call(GUILD_OK, r)).statusCode, `${r[0]} ${r[1]}`).toBe(r[3]);
@@ -448,6 +479,102 @@ describe('Sicherheit der API', () => {
     });
     expect((await put('backups', { interval: 'daily' })).error).toMatch(/^ENTITLEMENT/);
     expect((await put('backups', { interval: 'off' })).error).toBeUndefined();
+    expect(await put('lfg', { channelId: VOICE })).toMatchObject({ error: 'INVALID_CHANNEL_TYPE' });
+    expect(await put('lfg', { voiceCategoryId: TEXT })).toMatchObject({ error: 'INVALID_CHANNEL_TYPE' });
+    // Die Rolle mit der Server-ID ist @everyone
+    expect(await put('lfg', { pingRoleId: GUILD_OK })).toMatchObject({ error: 'INVALID_ROLE' });
+    expect(await put('qotd', { channelId: VOICE })).toMatchObject({ error: 'INVALID_CHANNEL_TYPE' });
+    const many = Array.from({ length: 31 }, (_, i) => `Frage ${i}?`);
+    expect(await put('qotd', { questions: many })).toMatchObject({ error: 'ENTITLEMENT_LIMIT' });
+    expect((await put('qotd', { channelId: TEXT, questions: many.slice(1) })).error).toBeUndefined();
+    // Ein eigenes Kartenbild darf eingestellt bleiben, wenn Premium endet
+    expect((await put('levels', { card: { background: 'image' } })).error).toBeUndefined();
+  });
+
+  it('nimmt Kartenbilder nur mit Premium und in exakter Größe an', async () => {
+    const { cookie, csrf } = await sessionCookie();
+    // Kopf einer JPEG-Datei mit den angegebenen Maßen
+    const jpeg = (width: number, height: number) =>
+      Buffer.from([
+        ...[0xff, 0xd8, 0xff, 0xc0, 0, 17, 8],
+        ...[height >> 8, height & 255, width >> 8, width & 255],
+        ...Array<number>(12).fill(0),
+      ]);
+    const put = async (kind: string, data: Buffer, type = 'image/jpeg') =>
+      (
+        await app.inject({
+          method: 'PUT',
+          url: `/guilds/${GUILD_OK}/cards/${kind}/image`,
+          headers: { cookie, 'x-csrf-token': csrf, origin: 'http://localhost:3000' },
+          payload: { image: `data:${type};base64,${data.toString('base64')}` },
+        })
+      ).statusCode;
+    expect(await put('rank', jpeg(1000, 300))).toBe(402);
+    const spy = vi
+      .spyOn(prismaStub.entitlementOverride, 'findMany')
+      .mockResolvedValue([{ feature: 'cards.image', limit: 1 }] as never);
+    await redis.flushall();
+    const again = await sessionCookie();
+    expect(again.cookie).toBe(cookie);
+    try {
+      expect(await put('rank', jpeg(1000, 300))).toBe(204);
+      // Knapp unter der Grenze: Das Größenlimit für Anfragen darf nicht vorher greifen
+      const large = Buffer.concat([jpeg(1000, 300), Buffer.alloc(CARD_IMAGE_MAX_BYTES - 100)]);
+      expect(await put('rank', large)).toBe(204);
+      expect(await put('rank', Buffer.concat([large, Buffer.alloc(200)]))).toBe(400);
+      expect(await put('welcome', jpeg(1000, 300))).toBe(400);
+      expect(await put('rank', jpeg(30000, 30000))).toBe(400);
+      expect(await put('rank', Buffer.from('<svg/>'), 'image/svg+xml')).toBe(400);
+      expect(await put('rank', Buffer.from('kein Bild'))).toBe(400);
+    } finally {
+      spy.mockRestore();
+      await redis.flushall();
+    }
+  });
+
+  it('begrenzt den Statistik-Zeitraum auf den Tarif und füllt Lücken', async () => {
+    const { cookie } = await sessionCookie();
+    const get = (days: string) =>
+      app.inject({ method: 'GET', url: `/guilds/${GUILD_OK}/insights?days=${days}`, headers: { cookie } });
+    const day = (ago: number) => new Date(new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10));
+    const row = { messages: 5, voiceMinutes: 3, joins: 1, leaves: 0 };
+    insightRows.days = [
+      { ...row, day: day(3), memberCount: 0 },
+      { ...row, day: day(1), memberCount: 42 },
+    ];
+    insightRows.channels = [
+      { channelId: TEXT, _sum: { messages: 9, voiceMinutes: 0 } },
+      { channelId: 'weg1', _sum: { messages: 2, voiceMinutes: 30 } },
+      { channelId: 'weg2', _sum: { messages: 1, voiceMinutes: 10 } },
+    ];
+    activityQueries.length = 0;
+    try {
+      const body = (await get('365')).json();
+      expect(body).toMatchObject({ days: 7, maxDays: 7 });
+      expect(activityQueries).toContainEqual({ guildId: GUILD_OK, day: { gte: day(6) } });
+      expect(body.daily.map((d: { messages: number }) => d.messages)).toEqual([5, 0, 5, 0]);
+      expect(body.daily.map((d: { memberCount: number | null }) => d.memberCount)).toEqual([
+        null,
+        null,
+        42,
+        null,
+      ]);
+      expect(body.channels).toEqual([
+        { channelId: TEXT, messages: 9, voiceMinutes: 0 },
+        { channelId: '', messages: 3, voiceMinutes: 40 },
+      ]);
+      expect((await get('8')).statusCode).toBe(400);
+    } finally {
+      insightRows.days = [];
+      insightRows.channels = [];
+    }
+  });
+
+  it('ordnet Stunden der Zeitzone des Servers zu', () => {
+    // Sonntag, 23:00 UTC ist in Berlin schon Montag, 0:00
+    const grid = hourGrid([{ hour: new Date('2026-12-20T23:00:00Z'), messages: 4 }], 'Europe/Berlin');
+    expect(grid[0]![0]).toBe(4);
+    expect(grid.flat().reduce((a, b) => a + b)).toBe(4);
   });
 
   it('findet Mitglieder für Erwähnungen, aber nur auf verwaltbaren Servern', async () => {

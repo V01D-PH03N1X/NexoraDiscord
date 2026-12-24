@@ -31,6 +31,8 @@ import {
 } from '@/components/forms/fields';
 import { useGuild } from '@/hooks/use-guild';
 import { api, errorMessage } from '@/lib/api';
+import { CardDesign } from './card-design';
+import { FormSwitch } from './counting-quiz';
 import { ConfirmDialog, ModuleConfigForm, PageHeader, Section } from './page';
 import { t, intlLocale } from '@nexora/shared';
 
@@ -152,6 +154,17 @@ function LevelsForm({ f, rewardLimit, multipliers }: { f: any; rewardLimit: numb
               )}
             />
           </Field>
+        )}
+      </Section>
+      <Section title={t('Rangkarte')} description={t('So sieht die Antwort auf /rank aus.')}>
+        <ToggleRow
+          label={t('Rang als Bild zeigen')}
+          description={t('Aus = Antwort als Text. Yukora braucht im Kanal das Recht „Dateien anhängen“.')}
+        >
+          <FormSwitch control={f.control} name="card.enabled" />
+        </ToggleRow>
+        {f.watch('card.enabled') && (
+          <CardDesign control={f.control} watch={f.watch} name="card" kind="rank" />
         )}
       </Section>
       <Section

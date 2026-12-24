@@ -39,6 +39,8 @@ export default function GuildLayout({
       void qc.invalidateQueries({ queryKey: ['guild', guildId, 'suggestions'] });
     } else if (ev.type === 'giveaway.updated') {
       void qc.invalidateQueries({ queryKey: ['guild', guildId, 'giveaways'] });
+    } else if (ev.type === 'lfg.updated') {
+      void qc.invalidateQueries({ queryKey: ['guild', guildId, 'lfg'] });
     } else if (ev.type === 'backup.updated') {
       // Eine Wiederherstellung ändert auch Einstellungen, die auf neue Kanäle zeigen
       void qc.invalidateQueries({ queryKey: ['guild', guildId, 'backups'] });
